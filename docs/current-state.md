@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v1 implemented (tag `v1.0.0`) and known-defect experiment complete. v2 change proposal drafted, awaiting approval.
+Stage: v1 complete (tag `v1.0.0`, known-defect experiment done, known limitation KL-1 documented). v2 change proposal drafted, awaiting approval.
 
 ## Approvals
 
@@ -33,7 +33,7 @@ The skeleton checks ran in a temporary Git repository before the baseline commit
 | Accepted candidate | `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d`, tagged `v1.0.0` |
 | acceptance-test | ACCEPTED, 35 of 35 |
 | Unit tests | 22 of 22 passed |
-| Codex review | APPROVED, 0 blocking findings, 1 medium finding (input over 2 GiB) |
+| Codex review | APPROVED, 0 blocking findings, 1 medium finding, recorded as known limitation KL-1 in `docs/known-limitations.md` |
 | Evidence | `evidence/runs/2026-12-28T12-15-47-127Z.json`, `evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/` |
 
 ## Known-defect experiment (factory plan stage 4)

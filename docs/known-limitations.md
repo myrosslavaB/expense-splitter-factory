@@ -1,0 +1,14 @@
+# Known Limitations
+
+## KL-1 Standard input larger than about 2 GiB ends with an unhandled exception (v1.0.0)
+
+| Item | Detail |
+|---|---|
+| Release | `v1.0.0` (`4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d`) |
+| Source | Codex review of the accepted candidate, severity **medium**, category edge-case, not blocking (only critical and high findings block acceptance). Evidence: `evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/review.json` |
+| Location | `src/ExpenseSplitter/App.cs`, `ReadToEnd` and `Run` |
+| Behavior | `App.ReadToEnd` copies all of standard input into a `MemoryStream`, and `App.Run` catches only `InputException`. If standard input is larger than the `MemoryStream` capacity (about 2 GiB), for example a document padded with whitespace, the program ends with an unhandled exception. It should return the `INVALID_JSON` error document with exit code 2. |
+| Requirements affected | NFR-3 (invalid input never ends with an unhandled exception). The specification sets no input size limit. |
+| Acceptance coverage | None. No acceptance case uses input of this size, so `acceptance-test` doesn't detect it. |
+| Impact | Low. Normal inputs are a few kilobytes. It only happens with deliberately oversized input. Nothing is written to standard output, so no wrong result is reported. |
+| Status | Accepted for v1.0.0 and out of scope for the approved v2 change (design R9). A fix needs a new requirement, for example an input size limit with a defined error, and its own acceptance case. |
