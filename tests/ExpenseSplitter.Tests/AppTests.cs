@@ -263,6 +263,36 @@ public static class AppTests
         CheckError("DUPLICATE_SPLIT_PARTICIPANT", Document("1,2", WeightedExpense(("1", "1"), ("1", "0"))));
     }
 
+    [UnitTest]
+    public static void WritesSettlementsOnlyWhenRequested()
+    {
+        const string result =
+            """{"total":1000,"participants":[{"id":1,"paid":1000,"share":500,"balance":500},{"id":2,"paid":0,"share":500,"balance":-500}]""";
+        const string settled = result + ""","settlements":[{"from":2,"to":1,"amount":500}]}""" + "\n";
+
+        CheckSuccess("""{"participants":[1,2],"expenses":[{"payerId":1,"amount":1000}],"settle":true}""", settled);
+        CheckSuccess("""{"settle":true,"expenses":[{"payerId":1,"amount":1000}],"participants":[2,1]}""", settled);
+        CheckSuccess("""{"participants":[1,2],"expenses":[{"payerId":1,"amount":1000}],"settle":false}""", result + "}\n");
+        CheckSuccess(
+            """{"participants":[1],"expenses":[],"settle":true}""",
+            """{"total":0,"participants":[{"id":1,"paid":0,"share":0,"balance":0}],"settlements":[]}""" + "\n");
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidSettle()
+    {
+        foreach (var value in new[] { "\"yes\"", "\"true\"", "null", "1", "0", "[]", "{}", "true,\"settle\":true" })
+            CheckError("INVALID_SCHEMA", "{\"participants\":[1],\"expenses\":[],\"settle\":" + value + "}");
+
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[],"Settle":true}""");
+        // The structure is checked before any range.
+        CheckError("INVALID_SCHEMA", """{"participants":[9223372036854775808],"expenses":[],"settle":1}""");
+    }
+
+    [UnitTest]
+    public static void ValidatesInputWhenSettlementIsRequested() =>
+        CheckError("UNKNOWN_PAYER", """{"participants":[1],"expenses":[{"payerId":2,"amount":10}],"settle":true}""");
+
     private static string WeightedExpense(params (string Id, string Weight)[] entries) =>
         "{\"payerId\":1,\"amount\":10,\"split\":{\"type\":\"weighted\",\"weights\":["
         + string.Join(",", entries.Select(e => "{\"participantId\":" + e.Id + ",\"weight\":" + e.Weight + "}"))

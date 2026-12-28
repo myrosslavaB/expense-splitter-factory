@@ -19,6 +19,20 @@ internal static class OutputWriter
             json.WriteEndObject();
         }
         json.WriteEndArray();
+
+        if (result.Settlements is null)
+            return;
+
+        json.WriteStartArray("settlements");
+        foreach (var settlement in result.Settlements)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("from", settlement.From);
+            json.WriteNumber("to", settlement.To);
+            json.WriteNumber("amount", settlement.Amount);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
     });
 
     public static byte[] WriteError(string code, string message) => Write(json =>

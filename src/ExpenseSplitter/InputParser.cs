@@ -15,9 +15,10 @@ internal static class InputParser
         using var document = ParseJson(utf8);
 
         // The whole structure is checked before any range, so integers stay unconverted until then.
-        var root = ReadObject(document.RootElement, "The document", ["participants", "expenses"]);
+        var root = ReadObject(document.RootElement, "The document", ["participants", "expenses"], "settle");
         var participants = ReadIntegerArray(root[0], "participants");
         var expenses = ReadArray(root[1], "expenses");
+        var settle = ReadOptionalBoolean(root[2], "settle");
 
         var rawExpenses = new List<RawExpense>(expenses.Count);
         for (var i = 0; i < expenses.Count; i++)
@@ -35,7 +36,7 @@ internal static class InputParser
             parsedExpenses.Add(new Expense(payerId, amount, split));
         }
 
-        return new SplitInput(ids, parsedExpenses);
+        return new SplitInput(ids, parsedExpenses, settle);
     }
 
     /// <summary>An expense whose structure is checked but whose integers are not yet converted.</summary>
@@ -174,6 +175,14 @@ internal static class InputParser
             throw SchemaError($"{path} must be an array.");
         return [.. element.EnumerateArray()];
     }
+
+    /// <summary>Returns the boolean value, or false when the property is absent.</summary>
+    private static bool ReadOptionalBoolean(JsonElement element, string path) => element.ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.False or JsonValueKind.Undefined => false,
+        _ => throw SchemaError($"{path} must be true or false."),
+    };
 
     private static void RequireInteger(JsonElement element, string path)
     {

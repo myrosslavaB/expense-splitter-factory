@@ -19,7 +19,7 @@ internal static class Splitter
             results[i] = new ParticipantResult(id, paid[id], shares[id], checked(paid[id] - shares[id]));
         }
 
-        return new SplitResult(total, results);
+        return new SplitResult(total, results, input.Settle ? Settler.Settle(results) : null);
     }
 
     private static Dictionary<long, long> RegisterParticipants(IReadOnlyList<long> participants)

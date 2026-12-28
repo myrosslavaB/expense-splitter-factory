@@ -17,10 +17,18 @@ internal readonly record struct Expense(long PayerId, long Amount, IReadOnlyList
 }
 
 /// <summary>A structurally valid input document whose business rules are not yet checked.</summary>
-internal sealed record SplitInput(IReadOnlyList<long> Participants, IReadOnlyList<Expense> Expenses);
+internal sealed record SplitInput(
+    IReadOnlyList<long> Participants, IReadOnlyList<Expense> Expenses, bool Settle = false);
 
 /// <summary>One participant's result; money is in minor units.</summary>
 internal readonly record struct ParticipantResult(long Id, long Paid, long Share, long Balance);
 
-/// <summary>The calculation result, with participants in ascending ID order.</summary>
-internal sealed record SplitResult(long Total, IReadOnlyList<ParticipantResult> Participants);
+/// <summary>A transfer in which <paramref name="From"/> pays the amount, in minor units, to <paramref name="To"/>.</summary>
+internal readonly record struct Settlement(long From, long To, long Amount);
+
+/// <summary>
+/// The calculation result, with participants in ascending ID order.
+/// <paramref name="Settlements"/> is null when settlement was not requested.
+/// </summary>
+internal sealed record SplitResult(
+    long Total, IReadOnlyList<ParticipantResult> Participants, IReadOnlyList<Settlement>? Settlements = null);
