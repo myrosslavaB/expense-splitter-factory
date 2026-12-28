@@ -74,6 +74,60 @@ public static class SplitterTests
         CheckSplit([1, 2], [new(1, long.MaxValue - 1, [2]), new(1, 1, [2])], long.MaxValue,
             new(1, long.MaxValue, 0, long.MaxValue), new(2, 0, long.MaxValue, -long.MaxValue));
 
+    [UnitTest]
+    public static void SplitsInProportionToWeights() =>
+        CheckSplit([1, 2, 3], [new(1, 1000, Weights((1, 1), (2, 2), (3, 2)))], 1000,
+            new(1, 1000, 200, 800), new(2, 0, 400, -400), new(3, 0, 400, -400));
+
+    [UnitTest]
+    public static void GivesWeightedUnitsToLargestRemainders()
+    {
+        CheckSplit([1, 2, 3], [new(1, 100, Weights((1, 1), (2, 2), (3, 4)))], 100,
+            new(1, 100, 14, 86), new(2, 0, 29, -29), new(3, 0, 57, -57));
+        // Remainders 3, 3, 4 of 5 leave two units: one for the largest remainder, one for the lower tied ID.
+        CheckSplit([1, 2, 3], [new(1, 3, Weights((2, 1), (3, 3), (1, 1)))], 3,
+            new(1, 3, 1, 2), new(2, 0, 0, 0), new(3, 0, 2, -2));
+    }
+
+    [UnitTest]
+    public static void BreaksRemainderTiesByLowestId() =>
+        CheckSplit([5, 6, 7], [new(7, 10, Weights((7, 1), (6, 1), (5, 2)))], 10,
+            new(5, 0, 5, -5), new(6, 0, 3, -3), new(7, 10, 2, 8));
+
+    [UnitTest]
+    public static void TreatsEqualWeightsAsEqualSplit() =>
+        CheckSplit([1, 2, 3], [new(3, 100, Weights((3, 7), (2, 7), (1, 7)))], 100,
+            new(1, 0, 34, -34), new(2, 0, 33, -33), new(3, 100, 33, 67));
+
+    [UnitTest]
+    public static void CombinesPoolWithEqualAndWeightedSplits()
+    {
+        ParticipantResult[] expected =
+            [new(1, 1003, 327, 676), new(2, 200, 276, -76), new(3, 101, 351, -250), new(4, 0, 350, -350)];
+
+        CheckSplit([1, 2, 3, 4],
+            [new(1, 1003), new(2, 200, [3, 4]), new(3, 101, Weights((1, 3), (2, 1)))], 1304, expected);
+        CheckSplit([4, 3, 2, 1],
+            [new(3, 101, Weights((2, 1), (1, 3))), new(2, 200, [4, 3]), new(1, 1003)], 1304, expected);
+    }
+
+    [UnitTest]
+    public static void AllocatesMaximumAmountExactly()
+    {
+        CheckSplit([1, 2],
+            [new(1, long.MaxValue, Weights((1, 4611686018427387903), (2, 4611686018427387904)))], long.MaxValue,
+            new(1, long.MaxValue, 4611686018427387903, 4611686018427387904),
+            new(2, 0, 4611686018427387904, -4611686018427387904));
+        CheckSplit([1, 2], [new(1, long.MaxValue, Weights((1, 3), (2, 5)))], long.MaxValue,
+            new(1, long.MaxValue, 3458764513820540928, 5764607523034234879),
+            new(2, 0, 5764607523034234879, -5764607523034234879));
+        CheckSplit([1, 2], [new(1, long.MaxValue, Weights((2, long.MaxValue)))], long.MaxValue,
+            new(1, long.MaxValue, 0, long.MaxValue), new(2, 0, long.MaxValue, -long.MaxValue));
+    }
+
+    private static SplitEntry[] Weights(params (long Id, long Weight)[] entries) =>
+        Array.ConvertAll(entries, entry => new SplitEntry(entry.Id, entry.Weight));
+
     private static void CheckSplit(long[] participants, Expense[] expenses, long total, params ParticipantResult[] expected)
     {
         var result = Splitter.Split(new SplitInput(participants, expenses));
