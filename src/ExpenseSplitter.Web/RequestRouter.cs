@@ -155,19 +155,22 @@ internal static class RequestRouter
     }
 
     /// <summary>
-    /// Walks from the web root through every path component. Each intermediate component must be an
-    /// existing real directory and the last one an existing real file; a symbolic link, junction or other
-    /// reparse point anywhere below the web root is refused, so no component can lead outside it.
+    /// Walks from the web root through every path component. The web root and each intermediate component
+    /// must be an existing real directory and the last one an existing real file; a symbolic link, junction
+    /// or other reparse point at any of them is refused, so no component can lead outside the web root.
     /// </summary>
     private static string? ResolveContained(string webRoot, string[] segments)
     {
         try
         {
             var root = NormalizeRoot(webRoot);
-            if (!Directory.Exists(root))
+            var current = Path.TrimEndingDirectorySeparator(root);
+
+            // Without the trailing separator, so the link itself is inspected and not its target.
+            var rootInfo = new DirectoryInfo(current);
+            if (!rootInfo.Exists || IsLink(rootInfo))
                 return null;
 
-            var current = root.TrimEnd(Path.DirectorySeparatorChar);
             for (var i = 0; i < segments.Length; i++)
             {
                 var segment = segments[i];
@@ -181,8 +184,7 @@ internal static class RequestRouter
                     return null;
 
                 FileSystemInfo info = i == segments.Length - 1 ? new FileInfo(current) : new DirectoryInfo(current);
-                if (!info.Exists || info.LinkTarget is not null
-                    || info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                if (!info.Exists || IsLink(info))
                     return null;
                 var isDirectory = info.Attributes.HasFlag(FileAttributes.Directory);
                 if (isDirectory != (i < segments.Length - 1))
@@ -197,6 +199,9 @@ internal static class RequestRouter
             return null;
         }
     }
+
+    private static bool IsLink(FileSystemInfo info) =>
+        info.LinkTarget is not null || info.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
     private static string NormalizeRoot(string webRoot)
     {

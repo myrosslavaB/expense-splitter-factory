@@ -7,7 +7,8 @@ internal sealed class WebServer(int port, string webRoot, EngineRunner engine)
 {
     public const string JsonContentType = "application/json; charset=utf-8";
     private const long MaxDrainBytes = 1_048_576;
-    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(2);
+    // Well below 1 second, so that the connection is also closed within the limit of requirements 9.3 step 5.
+    private static readonly TimeSpan LingerTimeout = TimeSpan.FromMilliseconds(400);
     private static readonly TimeSpan BodyReadTimeout = TimeSpan.FromSeconds(10);
 
     public static readonly IReadOnlyList<KeyValuePair<string, string>> SecurityHeaders =
@@ -160,11 +161,14 @@ internal sealed class WebServer(int port, string webRoot, EngineRunner engine)
 
         if (body is null)
         {
-            // Step 5: the engine is not started.
-            await BodyReader.DrainAsync(request.InputStream, MaxDrainBytes, DrainTimeout);
+            // Step 5: the engine is not started and the complete response is sent at once.
             response.KeepAlive = false;
             await WriteErrorAsync(response, 413, ErrorDocument.RequestTooLarge,
                 $"The request body is larger than {BodyReader.MaxBodyBytes} bytes.", true);
+
+            // Closing a socket with unread input resets the connection, which can destroy the response before
+            // the client has read it. So, only after answering, discard what is still arriving for a short time.
+            await BodyReader.DrainAsync(request.InputStream, MaxDrainBytes, LingerTimeout);
             return;
         }
 

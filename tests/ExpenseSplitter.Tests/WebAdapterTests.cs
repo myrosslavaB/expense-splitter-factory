@@ -173,14 +173,21 @@ public static class RequestRouterTests
             File.WriteAllText(Path.Combine(outside, "secret.html"), "secret");
             File.WriteAllText(Path.Combine(outside, "secret.js"), "secret");
 
-            var linked = TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "linkdir"), outside));
-            linked &= TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "img", "deep"), outside));
-            linked &= TryCreateLink(() =>
+            // Test change: the test now fails instead of returning early when links can't be created
+            // (requirements 9.6), and also covers relative links and links that stay inside the web root.
+            CreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "linkdir"), outside));
+            CreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "img", "deep"), outside));
+            CreateLink(() =>
                 File.CreateSymbolicLink(Path.Combine(root, "link.js"), Path.Combine(outside, "secret.js")));
-            if (!linked)
-                return; // Symbolic links can't be created here (for example without the Windows privilege).
+            CreateLink(() =>
+                File.CreateSymbolicLink(Path.Combine(root, "relative.js"), Path.Combine("..", "outside", "secret.js")));
+            CreateLink(() => File.CreateSymbolicLink(Path.Combine(root, "inside.html"), "index.html"));
 
-            foreach (var path in new[] { "/linkdir/secret.html", "/linkdir/secret.js", "/img/deep/secret.html", "/link.js" })
+            foreach (var path in new[]
+                     {
+                         "/linkdir/secret.html", "/linkdir/secret.js", "/img/deep/secret.html", "/link.js",
+                         "/relative.js", "/inside.html",
+                     })
             {
                 var decision = Route("GET", path, root: root);
                 Check.True(decision.Kind == RouteKind.NotFound, $"Expected 404 for '{path}', got {decision.Kind}.");
@@ -208,16 +215,38 @@ public static class RequestRouterTests
         });
     }
 
-    private static bool TryCreateLink(Action create)
+    [UnitTest]
+    public static void RefusesEveryFileWhenWebRootIsALink()
+    {
+        WithWebRoot(root =>
+        {
+            var link = Path.Combine(Path.GetDirectoryName(root)!, "linked-root");
+            CreateLink(() => Directory.CreateSymbolicLink(link, root));
+
+            foreach (var webRoot in new[] { link, link + Path.DirectorySeparatorChar })
+            {
+                foreach (var path in new[] { "/", "/index.html", "/app.css", "/img/logo.svg" })
+                {
+                    var decision = Route("GET", path, root: webRoot);
+                    Check.True(decision.Kind == RouteKind.NotFound, $"Expected 404 for '{path}', got {decision.Kind}.");
+                }
+                Check.True(!RequestRouter.IsContainedFile(Path.Combine(link, "index.html"), webRoot),
+                    "Expected a linked web root to be refused before reading.");
+                Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate", root: webRoot).Kind);
+            }
+        });
+    }
+
+    private static void CreateLink(Action create)
     {
         try
         {
             create();
-            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
         {
-            return false;
+            throw new InvalidOperationException(
+                $"This test needs permission to create symbolic links: {e.Message}", e);
         }
     }
 
@@ -389,18 +418,9 @@ public static class EngineRunnerTests
     [UnitTest]
     public static void RunsEngineProcessAndReturnsItsBytes()
     {
-        var engine = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.dll");
-        var runtimeConfig = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.runtimeconfig.json");
-        if (!File.Exists(engine) || !File.Exists(runtimeConfig))
-            return; // The engine is only checked end to end where its runtime configuration was copied.
-
-        // Test change: DotnetHost.Resolve no longer reads DOTNET_HOST_PATH (fixed host, requirements 9.2)
-        // and returns null when the host is unavailable, so the call and the guard below were adjusted.
-        var host = DotnetHost.Resolve(
-            Environment.ProcessPath,
-            System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
-        if (host is null)
-            return;
+        // Test change: a missing engine, runtime configuration or host now fails the test instead of
+        // returning early (requirements 9.6).
+        var (host, engine) = RequireEngine();
         var runner = new EngineRunner(host, engine, TimeSpan.FromSeconds(30));
 
         var success = runner.RunAsync(
@@ -415,6 +435,84 @@ public static class EngineRunnerTests
         Check.Equal(EngineOutcome.InvalidInput, invalid.Outcome);
         using var document = JsonDocument.Parse(invalid.Body);
         Check.Equal("INVALID_JSON", document.RootElement.GetProperty("error").GetProperty("code").GetString());
+    }
+
+    // The tests below use a zero timeout, which expires while the engine process is still starting.
+
+    [UnitTest]
+    public static void ReportsTimeoutOnlyAfterTheEngineHasExited()
+    {
+        var (host, engine) = RequireEngine();
+        var processId = 0;
+        using var log = new StringWriter();
+        var runner = new EngineRunner(host, engine, TimeSpan.Zero, kill: process =>
+        {
+            processId = process.Id;
+            process.Kill(entireProcessTree: true);
+        }, exitTimeout: TimeSpan.FromSeconds(30), errorLog: log);
+
+        var result = runner.RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Timeout, result.Outcome);
+        Check.Equal("", log.ToString());
+        Check.True(processId != 0, "Expected the engine to be killed.");
+        Check.True(!IsRunning(processId), "Expected the engine process to have exited.");
+    }
+
+    [UnitTest]
+    public static void ReportsFailureWhenTheExitIsNotConfirmed()
+    {
+        var (host, engine) = RequireEngine();
+        var processId = 0;
+        using var log = new StringWriter();
+        var runner = new EngineRunner(host, engine, TimeSpan.Zero, kill: process => processId = process.Id,
+            exitTimeout: TimeSpan.Zero, errorLog: log);
+
+        var result = runner.RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Failure, result.Outcome);
+        Check.True(log.ToString().Contains($"process {processId} "), "Expected the process ID in the error log.");
+    }
+
+    [UnitTest]
+    public static void ReportsFailureWhenTheKillFails()
+    {
+        var (host, engine) = RequireEngine();
+        var processId = 0;
+        using var log = new StringWriter();
+        var runner = new EngineRunner(host, engine, TimeSpan.Zero, kill: process =>
+        {
+            processId = process.Id;
+            throw new InvalidOperationException("Simulated failure.");
+        }, errorLog: log);
+
+        var result = runner.RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Failure, result.Outcome);
+        Check.True(log.ToString().Contains($"process {processId} "), "Expected the process ID in the error log.");
+    }
+
+    private static bool IsRunning(int processId)
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static (string Host, string Engine) RequireEngine()
+    {
+        var engine = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.dll");
+        var runtimeConfig = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.runtimeconfig.json");
+        Check.True(File.Exists(engine), $"The engine is missing: {engine}");
+        Check.True(File.Exists(runtimeConfig), $"The engine's runtime configuration is missing: {runtimeConfig}");
+        var host = DotnetHost.Resolve(
+            Environment.ProcessPath,
+            System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+        Check.True(host is not null, "The .NET host that runs the tests could not be found.");
+        return (host!, engine);
     }
 }
 

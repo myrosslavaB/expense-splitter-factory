@@ -11,10 +11,13 @@ internal enum EngineOutcome
     /// <summary>Exit code 2; the body is the engine's standard error.</summary>
     InvalidInput,
 
-    /// <summary>The engine ran longer than the timeout and was killed.</summary>
+    /// <summary>The engine ran longer than the timeout, was killed, and is confirmed to have exited.</summary>
     Timeout,
 
-    /// <summary>The engine could not be started or ended with another exit code.</summary>
+    /// <summary>
+    /// The engine could not be started, ended with another exit code, or could not be confirmed as stopped
+    /// after the timeout.
+    /// </summary>
     Failure,
 }
 
@@ -23,9 +26,15 @@ internal sealed record EngineResult(EngineOutcome Outcome, byte[] Body);
 /// <summary>
 /// Runs the unchanged console engine as a child process: the fixed .NET host with the engine DLL
 /// as its only argument, no shell, the request body on standard input, and a timeout.
+/// The optional parameters replace the kill, the wait for the exit after it, and standard error in unit tests.
 /// </summary>
-internal sealed class EngineRunner(string? hostPath, string enginePath, TimeSpan timeout)
+internal sealed class EngineRunner(
+    string? hostPath, string enginePath, TimeSpan timeout,
+    Action<Process>? kill = null, TimeSpan? exitTimeout = null, TextWriter? errorLog = null)
 {
+    /// <summary>How long a killed engine may take to exit before its termination counts as unconfirmed.</summary>
+    public static readonly TimeSpan DefaultExitTimeout = TimeSpan.FromSeconds(2);
+
     /// <summary>The fixed .NET host, or null when it is unavailable (then no process is ever started).</summary>
     public string? HostPath { get; } = string.IsNullOrEmpty(hostPath) ? null : hostPath;
     public string EnginePath { get; } = enginePath;
@@ -74,13 +83,13 @@ internal sealed class EngineRunner(string? hostPath, string enginePath, TimeSpan
             }
             catch (TimeoutException)
             {
-                Kill(process);
                 _ = exchange.ContinueWith(t => { _ = t.Exception; }, TaskScheduler.Default);
-                return new EngineResult(EngineOutcome.Timeout, []);
+                var stopped = await TerminateAsync(process);
+                return new EngineResult(stopped ? EngineOutcome.Timeout : EngineOutcome.Failure, []);
             }
             catch (Exception)
             {
-                Kill(process);
+                await TerminateAsync(process);
                 return new EngineResult(EngineOutcome.Failure, []);
             }
 
@@ -131,16 +140,30 @@ internal sealed class EngineRunner(string? hostPath, string enginePath, TimeSpan
         return buffer.ToArray();
     }
 
-    private static void Kill(Process process)
+    /// <summary>
+    /// Kills the engine's process tree and waits until the engine has exited. Returns false, and writes the
+    /// process ID to standard error, when the kill fails or the exit is not confirmed in time.
+    /// </summary>
+    private async Task<bool> TerminateAsync(Process process)
     {
+        var processId = process.Id;
         try
         {
-            if (!process.HasExited)
+            // Killing a process that has already exited does nothing.
+            if (kill is null)
                 process.Kill(entireProcessTree: true);
+            else
+                kill(process);
+
+            using var cancellation = new CancellationTokenSource(exitTimeout ?? DefaultExitTimeout);
+            await process.WaitForExitAsync(cancellation.Token);
+            return true;
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // The process may already have exited.
+            (errorLog ?? Console.Error).WriteLine(
+                $"Engine process {processId} could not be confirmed as stopped ({e.GetType().Name}).");
+            return false;
         }
     }
 }

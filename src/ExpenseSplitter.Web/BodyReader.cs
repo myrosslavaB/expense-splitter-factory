@@ -19,7 +19,7 @@ internal static class BodyReader
         var count = 0;
         while (count < buffer.Length)
         {
-            var read = await input.ReadAsync(buffer.AsMemory(count), cancellationToken);
+            var read = await ReadAsync(input, buffer.AsMemory(count), cancellationToken);
             if (read == 0)
                 break;
             count += read;
@@ -28,7 +28,17 @@ internal static class BodyReader
         return count > limit ? null : buffer.AsSpan(0, count).ToArray();
     }
 
-    /// <summary>Reads and discards up to <paramref name="maxBytes"/> remaining bytes, ignoring errors.</summary>
+    /// <summary>
+    /// The request streams of <c>HttpListener</c> ignore cancellation once a read is pending, so the wait
+    /// itself is cancelled. The abandoned read ends when the connection is closed.
+    /// </summary>
+    private static Task<int> ReadAsync(Stream input, Memory<byte> buffer, CancellationToken cancellationToken) =>
+        input.ReadAsync(buffer, cancellationToken).AsTask().WaitAsync(cancellationToken);
+
+    /// <summary>
+    /// Reads and discards up to <paramref name="maxBytes"/> remaining bytes for at most
+    /// <paramref name="timeout"/>, ignoring errors.
+    /// </summary>
     public static async Task DrainAsync(Stream input, long maxBytes, TimeSpan timeout)
     {
         try
@@ -38,7 +48,7 @@ internal static class BodyReader
             long total = 0;
             while (total < maxBytes)
             {
-                var read = await input.ReadAsync(buffer, cancellation.Token);
+                var read = await ReadAsync(input, buffer, cancellation.Token);
                 if (read == 0)
                     break;
                 total += read;
