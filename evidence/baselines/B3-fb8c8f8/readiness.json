@@ -1,0 +1,77 @@
+{
+  "baseline": "fb8c8f8220e48f50db2f915c78e3ed343d7f358f",
+  "slice": "add-settlement",
+  "parent": "37fb110 (v2-planning merged with the accepted S2 candidate 0f5c0846ca0000b4a29baaab900459c8a5824846, tag v2-s2-accepted)",
+  "applicationSource": "src/ and tests/ byte-identical to 0f5c084",
+  "expectedCaseCount": 84,
+  "caseRanges": {
+    "v1Unchanged": "AC-1..AC-35",
+    "slice1Unchanged": "AC-36..AC-53",
+    "slice2Unchanged": "AC-54..AC-71",
+    "slice3": "AC-72..AC-83",
+    "regression": "AC-84"
+  },
+  "regressionCase": {
+    "id": "AC-84",
+    "reason": "The B2 independent review found that no approved case detected an implementation that checks every weight before any split participant. Added at B3 by human direction.",
+    "input": "participants [1,2]; 1 pays 10 with weights {1: 1, 3: 0}",
+    "expected": "UNKNOWN_SPLIT_PARTICIPANT"
+  },
+  "requirementsActivated": ["FR-12", "FR-19", "FR-20", "FR-21"],
+  "requirementsRevised": ["FR-1", "FR-10", "NFR-5", "NFR-7", "BC-2"],
+  "requirementsStillFuture": [],
+  "outOfScope": "Graphical user interface (BC-2)",
+  "node": "v24.21.0",
+  "gates": [
+    { "command": "npm run build", "exitCode": 0, "durationMs": 3853, "result": "0 warnings, 0 errors" },
+    { "command": "npm run spec:validate", "exitCode": 0, "durationMs": 1526, "result": "2 passed, 0 failed" },
+    { "command": "npm run check:trace", "exitCode": 0, "durationMs": 895, "result": "28 requirements, 0 failures, 1 warning (active OpenSpec change not archived, expected)" },
+    { "command": "npm run factory:test", "exitCode": 0, "durationMs": 32015, "result": "19 of 19 passed (suite self-test pinned to 84 cases)" },
+    {
+      "command": "npm run factory:preflight", "exitCode": 0, "durationMs": 13120, "result": "23 of 23 checks passed",
+      "at": "2026-12-28T13:29:07.122Z",
+      "file": "docs/qa/preflight.json (identical copy: evidence/baselines/B3-fb8c8f8/preflight.json)",
+      "note": "Sanitized before commit: the home directory is replaced by %USERPROFILE%. The raw file is kept locally in evidence-raw/."
+    },
+    {
+      "command": "node docs/qa/reference-oracle.mjs acceptance/cases.json docs/qa/acceptance-review-s3.json",
+      "exitCode": 0,
+      "result": "84 of 84 agree, suite sha256 0e57bb2424b0078d827b9037ebc7dbcbe870c91225a7c5e0c2fa7275dcd70731 (equal to the suite committed in B3)",
+      "note": "The oracle was extended with the S3 rules (optional boolean settle, greedy settlement matching of business rule 12). Expected outputs in acceptance/cases.json were transcribed from the approved acceptance-criteria.md, not computed by the oracle."
+    },
+    {
+      "command": "node docs/qa/s3-independent-check.mjs . docs/qa/s3-independent-check.json",
+      "exitCode": 0,
+      "result": "50 of 50 checks passed",
+      "covers": {
+        "settlementInvariants": "For every expected settlement list (AC-72..AC-79, AC-83): known participant IDs, from != to, debtor to creditor, integer amounts of at least 1, no zero-balance participant, no repeated pair, strictly ascending (from, to), at most non-zero balances - 1 transfers, final balances all zero, root properties total, participants, settlements. The verifier's own F2 settlementViolation also returns no violation.",
+        "noSettlementsUnlessRequested": "AC-80 output has no settlements property.",
+        "recomputation": "Balances and transfers of every successful new case recomputed from the input with separate pool, split and matching code.",
+        "determinism": "5226 reorderings of root properties, participants, expenses and split entries give identical output; AC-76 additionally runs twice in the verifier.",
+        "plantedErrors": "5 of 5 deliberately wrong expectations flagged (AC-74, AC-75, AC-77, AC-80, AC-84).",
+        "mutants": "11 of 11 killed: largest-first matching, descending creditors, reversed transfer order, reversed direction, debtor paying only one creditor, settlements always or never output, settle not validated as boolean, settle rejected (S2 behaviour), weights checked before membership (AC-84), memberships checked before weights (AC-71)."
+      },
+      "equivalentMutant": "Sorting transfers by recipient then payer never changes the output, because ascending greedy matching yields transfers non-decreasing in both from and to. Recorded, not counted."
+    },
+    {
+      "command": "npm run acceptance-test -- --baseline fb8c8f8220e48f50db2f915c78e3ed343d7f358f --candidate 0f5c0846ca0000b4a29baaab900459c8a5824846 --evidence evidence/baselines/B3-fb8c8f8",
+      "exitCode": 1,
+      "durationMs": 34959,
+      "result": "REJECTED 73/84 (expected 84, executed 84)",
+      "earlierCasesFailed": [],
+      "earlierCasesPassed": "AC-1..AC-71, 71 of 71",
+      "newCasesFailed": ["AC-72", "AC-73", "AC-74", "AC-75", "AC-76", "AC-77", "AC-78", "AC-79", "AC-80", "AC-82", "AC-83"],
+      "newCasesFailedWith": "exit 2, INVALID_SCHEMA: the S2 candidate rejects the unknown root property settle",
+      "newCasesPassedOnS2": ["AC-81", "AC-84"],
+      "interpretation": "Expected. All 71 earlier cases pass. Every case that sends settle (true or false) fails because S2 has no settlement, including AC-82, where S2 reports INVALID_SCHEMA instead of UNKNOWN_PAYER. AC-81 passes because it expects INVALID_SCHEMA for settle \"yes\". AC-84 passes because the S2 candidate already validates each split entry completely and in order; the case keeps that behaviour fixed for S3."
+    }
+  ],
+  "checks": {
+    "integrityViolations": [],
+    "workingTreeClean": true,
+    "earlierCasesByteIdentical": true,
+    "applicationSourceChangedSinceS2": false,
+    "factoryChanges": "factory/factory.test.mjs EXPECTED_CASES 71 -> 84 only (approved F1). Verifier, runner, agents, sandbox, MAX_ATTEMPTS and timeouts unchanged."
+  },
+  "launchCommand": "npm run factory:run -- --baseline fb8c8f8220e48f50db2f915c78e3ed343d7f358f --slice add-settlement"
+}

@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 accepted on B2 (candidate `0f5c084`). Waiting for slice approval. Slice S3 not started.
+Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). Baseline B3 for slice S3 ready; S3 factory run launched.
 
 ## Approvals
 
@@ -10,7 +10,8 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 accepted on B2 (c
 - v1 final delivery: pending.
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
 - v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
-- v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approval pending.
+- v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s2-accepted`.
+- v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass.
 
 ## Checks executed during setup
 
@@ -99,3 +100,16 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Unit tests | 41 of 41 passed. All 31 earlier tests kept, no line deleted or changed, 10 added (`unit-test-comparison.json`) |
 | Codex review | APPROVED, 0 blocking. 1 medium finding: input over 2 GiB is not answered with `INVALID_JSON` (known limitation KL-1, unchanged since v1) |
 | Evidence | `evidence/runs/2026-12-28T13-19-22-999Z.json`, `evidence/0f5c0846ca0000b4a29baaab900459c8a5824846/` |
+
+## v2 slice S3 baseline B3
+
+| Item | Result |
+|---|---|
+| Baseline | `fb8c8f8220e48f50db2f915c78e3ed343d7f358f` (slice `add-settlement`), built on the accepted S2 candidate `0f5c084` (src/ and tests/ unchanged) |
+| Specification | FR-12 and FR-19 to FR-21 moved to v2; FR-1, FR-10, NFR-5, NFR-7 and BC-2 revised. No Future requirement left. The graphical interface stays out of scope. |
+| Acceptance suite | 84 cases expected and present: AC-1 to AC-71 unchanged, AC-72 to AC-83 approved settlement cases, AC-84 regression case for the validation order (unknown split participant before invalid weight) |
+| Factory changes | F1 only: self-test pinned to 84 cases |
+| Gates | build, spec:validate (2 of 2), check:trace (28 requirements), factory:test (19 of 19) and factory:preflight (23 of 23) passed |
+| Independent review | Reference oracle agrees 84 of 84. Independent check passes 50 of 50: settlement invariants and verifier F2 on every expected settlement, recomputation from the input, 5226 reorderings, 5 of 5 planted errors flagged, 11 of 11 mutants failed (`docs/qa/s3-independent-check.json`) |
+| S2 candidate against B3 | REJECTED 73 of 84: all 71 earlier cases pass; 11 settle cases fail with `INVALID_SCHEMA`; AC-81 and AC-84 pass |
+| Evidence | `evidence/baselines/B3-fb8c8f8/readiness.json` |
