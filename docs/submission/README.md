@@ -1,5 +1,7 @@
 # Software Factories assignment: submission guide
 
+> **In the public repository** `expense-splitter-factory`, this guide is on `main` (there is no `submission` branch). The SHAs below are the SHAs recorded at run time. Before running a command, replace each SHA with its published SHA from [docs/publication/sha-map.md](../publication/sha-map.md). The root [README.md](../../README.md) lists the reproduction commands with published SHAs.
+
 **Product:** Expense Splitter `v2.0.0`. It is a .NET 10 console application that splits shared expenses and settles balances, built by a software factory. **Read this on branch `submission`**; the product release is tag `v2.0.0` (commit `46844c8`, release commit `c902339`).
 
 Everything below was produced by the factory in this repository. No application code was written or repaired by hand. Numbers are taken from committed evidence, and the commands in section 4 were re-run on 2026-12-28.

@@ -1,0 +1,338 @@
+{
+  "description": "Map from the commit SHAs recorded in this repository's evidence (the private original repository) to the SHAs of this public copy. The history was rewritten only to replace the author, committer and tagger email with a placeholder and to sanitize four old blobs (docs/qa/preflight.json x3, evidence/runs/2026-12-28T13-30-56-520Z/attempt-1.log x1). Commit messages, dates and every other file are unchanged. The evidence files keep the recorded SHAs.",
+  "rewrittenOn": "2026-12-28",
+  "commits": [
+    {
+      "recorded": "f8bf527d3e6a1ec8cb42a7636a82e88dd84cdc1c",
+      "published": "1268a39a7f47e70c8c1010155a2009ab47d91a63",
+      "committedAt": "2026-12-28T13:58:43+02:00",
+      "subject": "Add Expense Splitter factory baseline",
+      "originalRefs": []
+    },
+    {
+      "recorded": "4015027629acca8860ca482920dbdb4179a16327",
+      "published": "27309ab994cafb926a410b5e80b1461c5723b089",
+      "committedAt": "2026-12-28T14:14:52+02:00",
+      "subject": "Run candidate code in a Docker sandbox",
+      "originalRefs": [
+        "factory/docker-sandbox"
+      ]
+    },
+    {
+      "recorded": "4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d",
+      "published": "b4d4cf3712a3ced861db402a10deca6f90aa6a42",
+      "committedAt": "2026-12-28T14:17:30+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "factory/2026-12-28T12-15-47-127Z",
+        "tag v1.0.0"
+      ]
+    },
+    {
+      "recorded": "39c469e55bb269da6596b08263cdd55b3b34844a",
+      "published": "bd2cc6d2f967bc4e9ec58d98ff6d4d31f6730a1a",
+      "committedAt": "2026-12-28T14:35:15+02:00",
+      "subject": "experiment: drop remainder allocation (known v1 rounding defect)",
+      "originalRefs": [
+        "experiment/v1-rounding-defect"
+      ]
+    },
+    {
+      "recorded": "4db909788caeec42e69fef22f77c6465322b52fd",
+      "published": "b111c6e7af5c5f3d3c0b35493997bc3b65b40b08",
+      "committedAt": "2026-12-28T14:37:22+02:00",
+      "subject": "Preserve v1 evidence and the known-defect experiment",
+      "originalRefs": []
+    },
+    {
+      "recorded": "7d6fac546aad953728b80abce2b8b7723ed2d670",
+      "published": "be208fa1e50d43408d07c4f2b5cf27e35f65c9ca",
+      "committedAt": "2026-12-28T14:37:23+02:00",
+      "subject": "Add v2 change proposal: flexible splits and settlement (draft)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "71f5fe42db113e9ac3c643212ccc3e1bdc230c95",
+      "published": "4ee7c7e78aa172c9fbb4a90aba3e9732d85ad6cf",
+      "committedAt": "2026-12-28T14:43:03+02:00",
+      "subject": "Document v1 known limitation KL-1",
+      "originalRefs": []
+    },
+    {
+      "recorded": "62daac3d6123ab97dacdcc6d57d804d2e6d64368",
+      "published": "ea121fe4e551f2ab573c4de1029e5c3faf2efb47",
+      "committedAt": "2026-12-28T14:49:57+02:00",
+      "subject": "Baseline B1: v2 slice S1 (add-expense-scope)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "cf0b7ea520a7b92b1df6c515ab74d76638ac7ec0",
+      "published": "7c2a116f161ecddcb8be5b9c09e6840df98849b1",
+      "committedAt": "2026-12-28T14:51:07+02:00",
+      "subject": "Record B1 readiness evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "73d7bb9cb1552c5c62f1748a556728db067da930",
+      "published": "57948d4cb2df4e52ae68d366b6a99fcf5c08f962",
+      "committedAt": "2026-12-28T14:59:14+02:00",
+      "subject": "Record v2 slice S1 run evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "9c6eb60ce48ec1140b5321457dcfaeb287bd2c02",
+      "published": "f8c988a420ddcc9e6f3906072c02a455187ac026",
+      "committedAt": "2026-12-28T14:59:23+02:00",
+      "subject": "Keep protected OpenSpec tasks identical to baseline B1",
+      "originalRefs": []
+    },
+    {
+      "recorded": "d6c9fafff63328387f0e25f197f95692fe81fa3a",
+      "published": "0a5be96135c864107b07b1f30e9b75deaff4d6f4",
+      "committedAt": "2026-12-28T15:08:49+02:00",
+      "subject": "Add read-only local factory evidence dashboard",
+      "originalRefs": []
+    },
+    {
+      "recorded": "d50defe46cd73c109e4ef5a3adc41ff430eb9585",
+      "published": "5cc3633c9ea95d5b264440a3f6912163ca00e7ab",
+      "committedAt": "2026-12-28T14:57:17+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "factory/2026-12-28T12-55-52-001Z",
+        "tag v2-s1-accepted"
+      ]
+    },
+    {
+      "recorded": "bf5b0c3fb6c3486714144dd36c8a5fb4753db999",
+      "published": "33dca99d0f86e93ccbfbcf34027cbd0e5f5523c1",
+      "committedAt": "2026-12-28T15:12:46+02:00",
+      "subject": "Start slice S2 from the accepted S1 candidate d50defe",
+      "originalRefs": []
+    },
+    {
+      "recorded": "d5032442aaaadd9e715e00b87f4ed2415f4e39fe",
+      "published": "2900576bfa2b6a1fff2bbe515cc12f0c883cee8f",
+      "committedAt": "2026-12-28T15:17:17+02:00",
+      "subject": "Baseline B2: v2 slice S2 (add-weighted-splitting)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "b02d7154b73a6f462b0e8b660de3817ae33510db",
+      "published": "0d440a2785d4e6e8d0daf9563a1dc9c441db3a4c",
+      "committedAt": "2026-12-28T15:19:01+02:00",
+      "subject": "Record B2 readiness evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "48b3ee3216f45283df6497d7dafb8de9ac53044e",
+      "published": "c20fb58c3e1c03a969093c572f5ed30c891d460c",
+      "committedAt": "2026-12-28T15:22:37+02:00",
+      "subject": "Record v2 slice S2 run evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "0f5c0846ca0000b4a29baaab900459c8a5824846",
+      "published": "15b7d749b5af39074644b2527ed1645dc55e9b8b",
+      "committedAt": "2026-12-28T15:21:05+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "factory/2026-12-28T13-19-22-999Z",
+        "tag v2-s2-accepted"
+      ]
+    },
+    {
+      "recorded": "37fb110ef2b9ee3fb804fba34b3f98600c4b3f56",
+      "published": "65d9bf58e1de81396b84b0147042d82152f018b2",
+      "committedAt": "2026-12-28T15:25:14+02:00",
+      "subject": "Start slice S3 from the accepted S2 candidate 0f5c084",
+      "originalRefs": []
+    },
+    {
+      "recorded": "fb8c8f8220e48f50db2f915c78e3ed343d7f358f",
+      "published": "2b010fdd440379e3983fc1736f7bc438bc1ef6a4",
+      "committedAt": "2026-12-28T15:29:26+02:00",
+      "subject": "Baseline B3: v2 slice S3 (add-settlement)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "a561eb3eefc7e9cb1b960cf1eb018357c642c589",
+      "published": "cb0bdb30cde50be0e610381c3c2df90c15740e32",
+      "committedAt": "2026-12-28T15:30:40+02:00",
+      "subject": "Record B3 readiness evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "b68b4605fb580463643ad0d72c8e3c6572060d59",
+      "published": "16a7035ee08c18afaff784fe997b7605446979b9",
+      "committedAt": "2026-12-28T15:33:25+02:00",
+      "subject": "Record v2 slice S3 run evidence",
+      "originalRefs": []
+    },
+    {
+      "recorded": "881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b",
+      "published": "fe9cc2e5c0939f4c8225846300996b5d83850cc6",
+      "committedAt": "2026-12-28T15:32:00+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "factory/2026-12-28T13-30-56-520Z",
+        "tag v2-s3-accepted"
+      ]
+    },
+    {
+      "recorded": "d6e026e109d5927811a337e4c4893a92e831d126",
+      "published": "6cea2464a728633df79d996d6157ecb845741eb8",
+      "committedAt": "2026-12-28T15:39:33+02:00",
+      "subject": "Integrate the accepted S3 candidate 881ccff",
+      "originalRefs": []
+    },
+    {
+      "recorded": "c902339bb6b81be3302040f0ddd798160d945163",
+      "published": "699cc836b7c5b5ef06a3e5f0c15abffc5a174756",
+      "committedAt": "2026-12-28T15:43:22+02:00",
+      "subject": "Release v2.0.0: archive the v2 change and update delivery docs",
+      "originalRefs": []
+    },
+    {
+      "recorded": "37e6fa183051324f595f27094c1db71bc6f80730",
+      "published": "23ab6f2b976070ab11c06802b481fc220f8ebbe2",
+      "committedAt": "2026-12-28T15:45:16+02:00",
+      "subject": "Record v2.0.0 release verification, privacy audit and current state",
+      "originalRefs": []
+    },
+    {
+      "recorded": "46844c830b30df1b589f3dbd791241b800ef6988",
+      "published": "7bcaf8b58811b97d6c6b94e7a54720893fd9a99b",
+      "committedAt": "2026-12-28T15:45:27+02:00",
+      "subject": "Correct blob reachability in the v2.0.0 privacy audit",
+      "originalRefs": [
+        "main",
+        "v2-planning",
+        "tag v2.0.0"
+      ]
+    },
+    {
+      "recorded": "b9bb5555e305b557e896d5944968426cf4aebe97",
+      "published": "cec4e32006947f53368a6506d2b5cbdad1c3f95d",
+      "committedAt": "2026-12-28T16:02:32+02:00",
+      "subject": "Propose web interface (OpenSpec change add-web-interface)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "f81b380c0c1a9ca003bf9b8f1a86651cc0ca4201",
+      "published": "2bbcdcdcb06de2d618b70b5a42cf5e3edb3f514d",
+      "committedAt": "2026-12-28T16:32:49+02:00",
+      "subject": "Baseline WB1: web slice W-S1 (add-web-adapter)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "d8688e6c6fc4e3b5d6e5953472e68690d04e822c",
+      "published": "3c01f508bd54b134bd18c049ec427ed3ac959e79",
+      "committedAt": "2026-12-28T16:37:11+02:00",
+      "subject": "Baseline WB1: report why the web stage could not run (F6)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "6fe49e8ea2271572dde510e9074adfe755474810",
+      "published": "70320f2ef239c139d9e7915a46efec31f9d69cb1",
+      "committedAt": "2026-12-28T16:54:00+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "tag w-s1-run1-attempt1"
+      ]
+    },
+    {
+      "recorded": "670e19d7cd3a3a70cd2bcf469c6cef75516d1bcc",
+      "published": "03604ec3ceb99a7170567f3cafdae8dcc6b82875",
+      "committedAt": "2026-12-28T16:55:16+02:00",
+      "subject": "factory: attempt 2",
+      "originalRefs": [
+        "tag w-s1-run1-attempt2"
+      ]
+    },
+    {
+      "recorded": "2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c",
+      "published": "167da83f18bed048ce74f396118da5337eaaca43",
+      "committedAt": "2026-12-28T16:58:49+02:00",
+      "subject": "factory: attempt 3",
+      "originalRefs": [
+        "factory/2026-12-28T14-47-55-208Z",
+        "tag w-s1-run1-attempt3"
+      ]
+    },
+    {
+      "recorded": "f258d468fd7398f970fc37de9a1eab0706401118",
+      "published": "17049a74ee5444b588e7c447f27431a69d5dcc43",
+      "committedAt": "2026-12-28T17:25:59+02:00",
+      "subject": "Evidence: W-S1 factory run 2026-12-28T14-47-55-208Z (ATTEMPTS_EXHAUSTED)",
+      "originalRefs": []
+    },
+    {
+      "recorded": "94668d77ae21ba5f9fd0a27f7b3d340662048202",
+      "published": "95103ae66971ef61007eaa6b6b415bb0561a2976",
+      "committedAt": "2026-12-28T17:34:32+02:00",
+      "subject": "Baseline WB1': W-S1 regression cases after run 1 review findings",
+      "originalRefs": []
+    },
+    {
+      "recorded": "4e5ea4ebcc62075ccca5f2a851b4d435b19f402d",
+      "published": "7d90fab2449da789b413005706edc6b9be90d3e9",
+      "committedAt": "2026-12-28T17:40:25+02:00",
+      "subject": "factory: attempt 1",
+      "originalRefs": [
+        "tag w-s1-run2-attempt1"
+      ]
+    },
+    {
+      "recorded": "87d0bb3f7a5e6d8425829be569b2158263af7b2a",
+      "published": "c09b661fb53fea19768b611eac262ca9d92975b5",
+      "committedAt": "2026-12-28T17:44:01+02:00",
+      "subject": "factory: attempt 2",
+      "originalRefs": [
+        "tag w-s1-run2-attempt2"
+      ]
+    },
+    {
+      "recorded": "ab3ed7e702e961120ed14f5d73dbf05fbb852010",
+      "published": "397f15455e0b1bfa32e4572c424771e120fe2bcf",
+      "committedAt": "2026-12-28T17:47:16+02:00",
+      "subject": "factory: attempt 3",
+      "originalRefs": [
+        "factory/2026-12-28T15-37-28-391Z",
+        "tag w-s1-run2-attempt3"
+      ]
+    },
+    {
+      "recorded": "1fffd56c166478fc7b6f430c94e020d0eab3d692",
+      "published": "8bd5372f8d2bba83f71018c9b6ea97a6a3474e84",
+      "committedAt": "2026-12-28T17:56:57+02:00",
+      "subject": "Evidence: W-S1 run 2 (ATTEMPTS_EXHAUSTED) and WB1' readiness",
+      "originalRefs": [
+        "web-ui-planning"
+      ]
+    },
+    {
+      "recorded": "70e6216462f14bfadd5ff4407980b9c33821feaa",
+      "published": "5b21af5fbdcad89d30a9102f6744c43f54882a0b",
+      "committedAt": "2026-12-28T18:09:06+02:00",
+      "subject": "Submission package: v2.0.0 delivered, Web UI deferred",
+      "originalRefs": []
+    },
+    {
+      "recorded": "f9145ddb443a6fcbd72c6a1a1609c3d50e62c18b",
+      "published": "bc35d3a1e9cabc00fca227448eb92553b15ef3ce",
+      "committedAt": "2026-12-28T18:30:02+02:00",
+      "subject": "Dashboard presentation mode for the homework video",
+      "originalRefs": []
+    },
+    {
+      "recorded": "d79e200d526ba45cd15f8ab51944a9ffcc6ce473",
+      "published": "d2808148175082741cca2e7b02abca200eaa016b",
+      "committedAt": "2026-12-28T19:21:16+02:00",
+      "subject": "Final submission: assessment, video script, publication SHA map support",
+      "originalRefs": [
+        "submission"
+      ]
+    }
+  ]
+}

@@ -155,8 +155,13 @@ test("a publication SHA map translates git lookups and keeps the recorded SHAs",
   const dir = mkdtempSync(join(tmpdir(), "dashboard-shamap-"));
   try {
     assert.equal(loadShaMap(dir).arg("abc1234:x"), "abc1234:x");
-    const rec = "1".repeat(40), pub = "2".repeat(40);
+    const g = (...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8" });
+    g("init", "-q"); g("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "published");
+    const rec = "1".repeat(40), pub = g("rev-parse", "HEAD").stdout.trim();
     mkdirSync(join(dir, "docs/publication"), { recursive: true });
+    // A map whose published commits are absent (the original repository) is not applied.
+    writeFileSync(join(dir, "docs/publication/sha-map.json"), JSON.stringify({ commits: [{ recorded: rec, published: "2".repeat(40) }] }));
+    assert.equal(loadShaMap(dir).size, 0);
     writeFileSync(join(dir, "docs/publication/sha-map.json"), JSON.stringify({ commits: [{ recorded: rec, published: pub }] }));
     const m = loadShaMap(dir);
     assert.equal(m.arg("1111111:acceptance/cases.json"), `${pub}:acceptance/cases.json`);
