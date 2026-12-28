@@ -15,13 +15,13 @@ Dependency order: 0 → 1 → 2 → 3 → 4. Each slice is one factory run on it
   - Add the `split` (equal only), validation order and calculation rules to the specification.
   - Add AC-36 to AC-53 to `acceptance/cases.json`. Update `docs/mvp-capability-plan.md`.
   - Make F1, plus F2 and F3 if approved.
-- [ ] 1.2 Run `npm run spec:validate`, `npm run check:trace`, `npm run factory:test` and `npm run factory:preflight`. Review the expected results independently with `docs/qa/reference-oracle.mjs`. Run `acceptance-test` on `4e7cce8` against B1: AC-1 to AC-35 pass; the new successful and business-rule cases fail; the new `INVALID_SCHEMA` cases pass, because v1 already rejects any `split`.
-- [ ] 1.3 (human) Approve B1 and start implementation.
-- [ ] 1.4 Run `npm run factory:run -- --baseline <B1>`. Record the verdict, commands, exit codes, durations, candidate SHAs, test results, review findings and unit test count compared with v1.
+- [x] 1.2 Run `npm run spec:validate`, `npm run check:trace`, `npm run factory:test` and `npm run factory:preflight`. Review the expected results independently with `docs/qa/reference-oracle.mjs`. Run `acceptance-test` on `4e7cce8` against B1: AC-1 to AC-35 pass; the new successful and business-rule cases fail; the new `INVALID_SCHEMA` cases pass, because v1 already rejects any `split`.
+- [x] 1.3 (human) Approve B1 and start implementation.
+- [x] 1.4 Run `npm run factory:run -- --baseline <B1>`. Record the verdict, commands, exit codes, durations, candidate SHAs, test results, review findings and unit test count compared with v1.
 
 ## 2. Slice S2: weighted splitting (depends on 1)
 
-- [ ] 2.1 Create baseline B2 from the accepted S1 candidate:
+- [x] 2.1 Create baseline B2 from the accepted S1 candidate:
   - Move FR-13, FR-18 and NFR-6 to `v2`.
   - Allow the `weighted` split type in the specification.
   - Add AC-54 to AC-71 and update F1 to AC-1 to AC-71.

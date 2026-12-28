@@ -9,8 +9,8 @@ import { reviewCandidate } from "./review.mjs";
 import { runFactory } from "./run.mjs";
 import { checkCase, parseExact, runCases, settlementViolation, suiteProblem } from "./verify.mjs";
 
-// Approved acceptance suite size for the current slice (S1 add-expense-scope). S2: 71, S3: 83.
-const EXPECTED_CASES = 53;
+// Approved acceptance suite size for the current slice (S2 add-weighted-splitting). S1: 53, S3: 83.
+const EXPECTED_CASES = 71;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(readFileSync(join(root, "acceptance/cases.json"), "utf8"));

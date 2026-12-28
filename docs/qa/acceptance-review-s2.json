@@ -1,0 +1,8 @@
+{
+  "suite": "acceptance/cases.json",
+  "sha256": "d677bf25c89049fbd9dec274f40051fd615d3b253c990e6d1cad5b2df724b712",
+  "expectedCaseCount": 71,
+  "cases": 71,
+  "agreed": 71,
+  "disagreements": []
+}

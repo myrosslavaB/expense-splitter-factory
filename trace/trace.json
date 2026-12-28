@@ -13,12 +13,12 @@
     "FR-10": "MVP",
     "FR-11": "MVP",
     "FR-12": "Future",
-    "FR-13": "Future",
+    "FR-13": "MVP",
     "FR-14": "MVP",
     "FR-15": "MVP",
     "FR-16": "MVP",
     "FR-17": "MVP",
-    "FR-18": "Future",
+    "FR-18": "MVP",
     "FR-19": "Future",
     "FR-20": "Future",
     "FR-21": "Future",
@@ -27,7 +27,7 @@
     "NFR-3": "MVP",
     "NFR-4": "MVP",
     "NFR-5": "MVP",
-    "NFR-6": "Future",
+    "NFR-6": "MVP",
     "NFR-7": "MVP",
     "TC-1": "MVP",
     "TC-2": "MVP",
@@ -48,7 +48,9 @@
         "acceptance/cases.json#AC-1",
         "acceptance/cases.json#AC-9",
         "acceptance/cases.json#AC-36",
-        "acceptance/cases.json#AC-37"
+        "acceptance/cases.json#AC-37",
+        "acceptance/cases.json#AC-54",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -76,7 +78,8 @@
         "acceptance/cases.json#AC-1",
         "acceptance/cases.json#AC-6",
         "acceptance/cases.json#AC-8",
-        "acceptance/cases.json#AC-36"
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -176,7 +179,9 @@
         "acceptance/cases.json#AC-46",
         "acceptance/cases.json#AC-47",
         "acceptance/cases.json#AC-48",
-        "acceptance/cases.json#AC-53"
+        "acceptance/cases.json#AC-53",
+        "acceptance/cases.json#AC-69",
+        "acceptance/cases.json#AC-70"
       ],
       "recordings": []
     },
@@ -202,7 +207,9 @@
         "acceptance/cases.json#AC-12",
         "acceptance/cases.json#AC-13",
         "acceptance/cases.json#AC-36",
-        "acceptance/cases.json#AC-37"
+        "acceptance/cases.json#AC-37",
+        "acceptance/cases.json#AC-54",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -228,7 +235,27 @@
         "acceptance/cases.json#AC-13",
         "acceptance/cases.json#AC-36",
         "acceptance/cases.json#AC-37",
-        "acceptance/cases.json#AC-38"
+        "acceptance/cases.json#AC-38",
+        "acceptance/cases.json#AC-54",
+        "acceptance/cases.json#AC-55",
+        "acceptance/cases.json#AC-56",
+        "acceptance/cases.json#AC-58",
+        "acceptance/cases.json#AC-60",
+        "acceptance/cases.json#AC-61"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-13",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-54",
+        "acceptance/cases.json#AC-55",
+        "acceptance/cases.json#AC-57",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -241,7 +268,8 @@
       "tests": [
         "acceptance/cases.json#AC-36",
         "acceptance/cases.json#AC-37",
-        "acceptance/cases.json#AC-39"
+        "acceptance/cases.json#AC-39",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -252,7 +280,8 @@
       ],
       "planned": true,
       "tests": [
-        "acceptance/cases.json#AC-36"
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-58"
       ],
       "recordings": []
     },
@@ -265,7 +294,11 @@
       "tests": [
         "acceptance/cases.json#AC-37",
         "acceptance/cases.json#AC-38",
-        "acceptance/cases.json#AC-39"
+        "acceptance/cases.json#AC-39",
+        "acceptance/cases.json#AC-55",
+        "acceptance/cases.json#AC-56",
+        "acceptance/cases.json#AC-57",
+        "acceptance/cases.json#AC-61"
       ],
       "recordings": []
     },
@@ -283,7 +316,26 @@
         "acceptance/cases.json#AC-50",
         "acceptance/cases.json#AC-51",
         "acceptance/cases.json#AC-52",
-        "acceptance/cases.json#AC-53"
+        "acceptance/cases.json#AC-53",
+        "acceptance/cases.json#AC-62",
+        "acceptance/cases.json#AC-63",
+        "acceptance/cases.json#AC-64",
+        "acceptance/cases.json#AC-71"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-18",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-65",
+        "acceptance/cases.json#AC-66",
+        "acceptance/cases.json#AC-67",
+        "acceptance/cases.json#AC-68",
+        "acceptance/cases.json#AC-71"
       ],
       "recordings": []
     },
@@ -306,7 +358,8 @@
       "planned": true,
       "tests": [
         "acceptance/cases.json#AC-13",
-        "acceptance/cases.json#AC-40"
+        "acceptance/cases.json#AC-40",
+        "acceptance/cases.json#AC-59"
       ],
       "recordings": []
     },
@@ -351,7 +404,17 @@
         "acceptance/cases.json#AC-50",
         "acceptance/cases.json#AC-51",
         "acceptance/cases.json#AC-52",
-        "acceptance/cases.json#AC-53"
+        "acceptance/cases.json#AC-53",
+        "acceptance/cases.json#AC-62",
+        "acceptance/cases.json#AC-63",
+        "acceptance/cases.json#AC-64",
+        "acceptance/cases.json#AC-65",
+        "acceptance/cases.json#AC-66",
+        "acceptance/cases.json#AC-67",
+        "acceptance/cases.json#AC-68",
+        "acceptance/cases.json#AC-69",
+        "acceptance/cases.json#AC-70",
+        "acceptance/cases.json#AC-71"
       ],
       "recordings": []
     },
@@ -366,7 +429,9 @@
         "acceptance/cases.json#AC-29",
         "acceptance/cases.json#AC-32",
         "acceptance/cases.json#AC-48",
-        "acceptance/cases.json#AC-52"
+        "acceptance/cases.json#AC-52",
+        "acceptance/cases.json#AC-60",
+        "acceptance/cases.json#AC-68"
       ],
       "recordings": []
     },
@@ -377,7 +442,22 @@
       ],
       "planned": true,
       "tests": [
-        "acceptance/cases.json#AC-40"
+        "acceptance/cases.json#AC-40",
+        "acceptance/cases.json#AC-56",
+        "acceptance/cases.json#AC-59"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-6",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-60",
+        "acceptance/cases.json#AC-61",
+        "acceptance/cases.json#AC-67"
       ],
       "recordings": []
     },
@@ -389,7 +469,8 @@
       "planned": true,
       "tests": [
         "acceptance/cases.json#AC-39",
-        "acceptance/cases.json#AC-47"
+        "acceptance/cases.json#AC-47",
+        "acceptance/cases.json#AC-57"
       ],
       "recordings": []
     }

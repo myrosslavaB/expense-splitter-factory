@@ -1,0 +1,449 @@
+{
+  "cases": [
+    "AC-54",
+    "AC-55",
+    "AC-56",
+    "AC-57",
+    "AC-58",
+    "AC-59",
+    "AC-60",
+    "AC-61",
+    "AC-62",
+    "AC-63",
+    "AC-64",
+    "AC-65",
+    "AC-66",
+    "AC-67",
+    "AC-68",
+    "AC-69",
+    "AC-70",
+    "AC-71"
+  ],
+  "checks": [
+    {
+      "name": "AC-54 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-54 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-54 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-55 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-55 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-55 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-56 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-56 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-56 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-57 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-57 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-57 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-58 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-58 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-58 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-58 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-59 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-59 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-59 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-59 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-60 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-60 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-60 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-61 remainder below entry count",
+      "ok": true
+    },
+    {
+      "name": "AC-61 matches independent Hamilton allocation",
+      "ok": true
+    },
+    {
+      "name": "AC-61 shares sum to total, balances sum to 0",
+      "ok": true
+    },
+    {
+      "name": "AC-54 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-55 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-56 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-57 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-58 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-59 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-60 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-61 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-60 A×w exceeds 64 bits but stays below 2^126",
+      "ok": true
+    },
+    {
+      "name": "AC-60 detects floating-point arithmetic",
+      "ok": true
+    },
+    {
+      "name": "AC-60 detects 64-bit wraparound",
+      "ok": true
+    },
+    {
+      "name": "AC-61 A×w exceeds 64 bits but stays below 2^126",
+      "ok": true
+    },
+    {
+      "name": "AC-61 detects floating-point arithmetic",
+      "ok": true
+    },
+    {
+      "name": "AC-61 detects 64-bit wraparound",
+      "ok": true
+    },
+    {
+      "name": "AC-67 weight sum is MAX + 1",
+      "ok": true
+    },
+    {
+      "name": "planted wrong expectations are all flagged",
+      "ok": true,
+      "detail": [
+        "AC-55",
+        "AC-56",
+        "AC-61",
+        "AC-65",
+        "AC-71"
+      ]
+    },
+    {
+      "name": "mutant killed: remainder to lowest IDs, ignoring fractions",
+      "ok": true,
+      "detail": [
+        "AC-55",
+        "AC-56"
+      ]
+    },
+    {
+      "name": "mutant killed: ties broken by higher ID",
+      "ok": true,
+      "detail": [
+        "AC-56",
+        "AC-57"
+      ]
+    },
+    {
+      "name": "mutant killed: remaining units dropped",
+      "ok": true,
+      "detail": [
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-61"
+      ]
+    },
+    {
+      "name": "mutant killed: weights ignored (equal split)",
+      "ok": true,
+      "detail": [
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61"
+      ]
+    },
+    {
+      "name": "mutant killed: 64-bit wraparound in A × w",
+      "ok": true,
+      "detail": [
+        "AC-60",
+        "AC-61"
+      ]
+    },
+    {
+      "name": "mutant killed: zero weight allowed",
+      "ok": true,
+      "detail": [
+        "AC-65",
+        "AC-71"
+      ]
+    },
+    {
+      "name": "mutant killed: negative weight allowed",
+      "ok": true,
+      "detail": [
+        "AC-66"
+      ]
+    },
+    {
+      "name": "mutant killed: weight sum not checked",
+      "ok": true,
+      "detail": [
+        "AC-67"
+      ]
+    },
+    {
+      "name": "mutant killed: all memberships checked before any weight",
+      "ok": true,
+      "detail": [
+        "AC-71"
+      ]
+    },
+    {
+      "name": "mutant killed: weights not range-checked",
+      "ok": true,
+      "detail": [
+        "AC-68"
+      ]
+    },
+    {
+      "name": "mutant killed: weighted split rejected as schema error (S1 behaviour)",
+      "ok": true,
+      "detail": [
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61",
+        "AC-62",
+        "AC-63",
+        "AC-64",
+        "AC-65",
+        "AC-66",
+        "AC-67",
+        "AC-68",
+        "AC-71"
+      ]
+    }
+  ],
+  "permutationVariants": 1304,
+  "plantedErrors": {
+    "planted": [
+      "AC-55",
+      "AC-56",
+      "AC-61",
+      "AC-65",
+      "AC-71"
+    ],
+    "flagged": [
+      "AC-55",
+      "AC-56",
+      "AC-61",
+      "AC-65",
+      "AC-71"
+    ]
+  },
+  "mutants": [
+    {
+      "mutant": "remainder to lowest IDs, ignoring fractions",
+      "killedBy": [
+        "AC-55",
+        "AC-56"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "ties broken by higher ID",
+      "killedBy": [
+        "AC-56",
+        "AC-57"
+      ],
+      "earlierCasesFailed": [
+        "AC-37",
+        "AC-38",
+        "AC-39"
+      ]
+    },
+    {
+      "mutant": "remaining units dropped",
+      "killedBy": [
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-61"
+      ],
+      "earlierCasesFailed": [
+        "AC-37",
+        "AC-38",
+        "AC-39"
+      ]
+    },
+    {
+      "mutant": "weights ignored (equal split)",
+      "killedBy": [
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "64-bit wraparound in A × w",
+      "killedBy": [
+        "AC-60",
+        "AC-61"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "zero weight allowed",
+      "killedBy": [
+        "AC-65",
+        "AC-71"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "negative weight allowed",
+      "killedBy": [
+        "AC-66"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "weight sum not checked",
+      "killedBy": [
+        "AC-67"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "all memberships checked before any weight",
+      "killedBy": [
+        "AC-71"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "weights not range-checked",
+      "killedBy": [
+        "AC-68"
+      ],
+      "earlierCasesFailed": []
+    },
+    {
+      "mutant": "weighted split rejected as schema error (S1 behaviour)",
+      "killedBy": [
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61",
+        "AC-62",
+        "AC-63",
+        "AC-64",
+        "AC-65",
+        "AC-66",
+        "AC-67",
+        "AC-68",
+        "AC-71"
+      ],
+      "earlierCasesFailed": []
+    }
+  ],
+  "observations": [
+    {
+      "mutant": "all weights checked before any membership",
+      "killedBy": [],
+      "note": "Not detected by the approved suite: it would answer INVALID_WEIGHT instead of UNKNOWN_SPLIT_PARTICIPANT for an input such as weights {1: 1, 3: 0}. The specified order (each entry completely, in order) is stated in docs/requirements.md 6.5 step 7; AC-71 detects only the opposite deviation. No case was added, because B2 adds exactly the 18 approved cases."
+    }
+  ],
+  "passed": 53,
+  "failed": 0
+}

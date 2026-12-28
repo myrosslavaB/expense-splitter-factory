@@ -1,7 +1,8 @@
 // Acceptance-author reference oracle (QA tooling, not application code).
 // It implements the rules in docs/requirements.md separately from the maker and from the
 // verifier, and recomputes every case in acceptance/cases.json. It is used to review the
-// expected results independently before a baseline is frozen. Usage:
+// expected results independently before a baseline is frozen. Rules as of baseline B2
+// (slice S2: equal and weighted splits). Usage:
 //   node docs/qa/reference-oracle.mjs [cases.json] [report.json]
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -88,14 +89,21 @@ export function evaluate(input, args = []) {
     const f = obj(e, ["payerId", "amount"], ["split"]);
     const x = { payer: int(f.get("payerId")), amount: int(f.get("amount")) };
     if (f.has("split")) {
-      const s = obj(f.get("split"), ["type", "participants"]);
-      if (s.get("type").kind !== "string" || s.get("type").value !== "equal") fail("INVALID_SCHEMA");
-      x.split = arr(s.get("participants")).map(int);
+      // A split has exactly "type" plus the one property its type requires (6.2).
+      const s = obj(f.get("split"), ["type"], ["participants", "weights"]);
+      const type = s.get("type").kind === "string" ? s.get("type").value : fail("INVALID_SCHEMA");
+      if (type === "equal" && s.has("participants") && !s.has("weights")) {
+        x.split = arr(s.get("participants")).map((t) => ({ id: int(t), w: "1" }));
+      } else if (type === "weighted" && s.has("weights") && !s.has("participants")) {
+        x.split = arr(s.get("weights")).map((e) => { const g = obj(e, ["participantId", "weight"]); return { id: int(g.get("participantId")), w: int(g.get("weight")) }; });
+        x.weighted = true;
+      } else fail("INVALID_SCHEMA");
     }
     return x;
   });
   const ids = pText.map(range);                                                // step 4
-  const expenses = eNodes.map((e) => ({ payer: range(e.payer), amount: range(e.amount), split: e.split?.map(range) }));
+  // Range order: payerId, amount, then each entry's participant ID followed by its weight.
+  const expenses = eNodes.map((e) => ({ payer: range(e.payer), amount: range(e.amount), split: e.split?.map((x) => ({ id: range(x.id), w: range(x.w) })) }));
   if (!ids.length) fail("NO_PARTICIPANTS");                                    // step 5
   const paid = new Map();
   for (const id of ids) {                                                      // step 6
@@ -113,20 +121,24 @@ export function evaluate(input, args = []) {
     if (e.split) {
       if (!e.split.length) fail("EMPTY_SPLIT");
       const listed = new Set();
-      for (const id of e.split) {
+      let weightSum = 0n;
+      for (const { id, w } of e.split) {                                       // each entry completely, in order
         if (!paid.has(id)) fail("UNKNOWN_SPLIT_PARTICIPANT");
         if (listed.has(id)) fail("DUPLICATE_SPLIT_PARTICIPANT");
         listed.add(id);
+        if (w < 1n) fail("INVALID_WEIGHT");
+        weightSum += w;
+        if (weightSum > MAX) fail("WEIGHT_OVERFLOW");
       }
     }
   }
-  // Calculation (business rules 6, 7, 9, 10).
+  // Calculation (business rules 6, 7, 9, 10). BigInt keeps A × w exact (NFR-6).
   const sorted = [...paid.keys()].sort((a, b) => (a < b ? -1 : 1));
   const share = new Map(sorted.map((id) => [id, 0n]));
   let pool = 0n;
   for (const e of expenses) {
     if (!e.split) { pool += e.amount; continue; }
-    const entries = e.split.map((id) => ({ id, w: 1n })).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const entries = e.split.map(({ id, w }) => ({ id, w })).sort((a, b) => (a.id < b.id ? -1 : 1));
     const W = entries.reduce((s, x) => s + x.w, 0n);
     for (const x of entries) { x.portion = (e.amount * x.w) / W; x.rem = (e.amount * x.w) % W; }
     let r = e.amount - entries.reduce((s, x) => s + x.portion, 0n);
