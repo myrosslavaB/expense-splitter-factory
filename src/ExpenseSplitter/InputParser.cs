@@ -15,35 +15,54 @@ internal static class InputParser
         using var document = ParseJson(utf8);
 
         // The whole structure is checked before any range, so integers stay unconverted until then.
-        var root = ReadObject(document.RootElement, "The document", "participants", "expenses");
-        var participants = ReadArray(root[0], "participants");
+        var root = ReadObject(document.RootElement, "The document", ["participants", "expenses"]);
+        var participants = ReadIntegerArray(root[0], "participants");
         var expenses = ReadArray(root[1], "expenses");
 
-        for (var i = 0; i < participants.Count; i++)
-            RequireInteger(participants[i], $"participants[{i}]");
-
-        var expenseFields = new List<JsonElement[]>(expenses.Count);
+        var rawExpenses = new List<RawExpense>(expenses.Count);
         for (var i = 0; i < expenses.Count; i++)
-        {
-            var fields = ReadObject(expenses[i], $"expenses[{i}]", "payerId", "amount");
-            RequireInteger(fields[0], $"expenses[{i}].payerId");
-            RequireInteger(fields[1], $"expenses[{i}].amount");
-            expenseFields.Add(fields);
-        }
+            rawExpenses.Add(ReadExpense(expenses[i], $"expenses[{i}]"));
 
-        var ids = new List<long>(participants.Count);
-        for (var i = 0; i < participants.Count; i++)
-            ids.Add(ToInt64(participants[i], $"participants[{i}]"));
+        var ids = ToInt64List(participants, "participants");
 
-        var parsedExpenses = new List<Expense>(expenseFields.Count);
-        for (var i = 0; i < expenseFields.Count; i++)
+        var parsedExpenses = new List<Expense>(rawExpenses.Count);
+        for (var i = 0; i < rawExpenses.Count; i++)
         {
-            var payerId = ToInt64(expenseFields[i][0], $"expenses[{i}].payerId");
-            var amount = ToInt64(expenseFields[i][1], $"expenses[{i}].amount");
-            parsedExpenses.Add(new Expense(payerId, amount));
+            var raw = rawExpenses[i];
+            var payerId = ToInt64(raw.PayerId, $"expenses[{i}].payerId");
+            var amount = ToInt64(raw.Amount, $"expenses[{i}].amount");
+            var split = raw.SplitParticipants is null
+                ? null
+                : ToInt64List(raw.SplitParticipants, $"expenses[{i}].split.participants");
+            parsedExpenses.Add(new Expense(payerId, amount, split));
         }
 
         return new SplitInput(ids, parsedExpenses);
+    }
+
+    /// <summary>An expense whose structure is checked but whose integers are not yet converted.</summary>
+    private readonly record struct RawExpense(
+        JsonElement PayerId, JsonElement Amount, List<JsonElement>? SplitParticipants);
+
+    private static RawExpense ReadExpense(JsonElement element, string path)
+    {
+        var fields = ReadObject(element, path, ["payerId", "amount"], "split");
+        RequireInteger(fields[0], $"{path}.payerId");
+        RequireInteger(fields[1], $"{path}.amount");
+
+        // An explicit null is a present split of the wrong type, not an omitted one.
+        var split = fields[2].ValueKind == JsonValueKind.Undefined
+            ? null
+            : ReadSplit(fields[2], $"{path}.split");
+        return new RawExpense(fields[0], fields[1], split);
+    }
+
+    private static List<JsonElement> ReadSplit(JsonElement element, string path)
+    {
+        var fields = ReadObject(element, path, ["type", "participants"]);
+        if (fields[0].ValueKind != JsonValueKind.String || StringOrNull(fields[0].GetString) != "equal")
+            throw SchemaError($"{path}.type must be \"equal\".");
+        return ReadIntegerArray(fields[1], $"{path}.participants");
     }
 
     private static JsonDocument ParseJson(byte[] utf8)
@@ -62,16 +81,21 @@ internal static class InputParser
         }
     }
 
-    /// <summary>Returns the values of exactly the named properties, in the order of <paramref name="names"/>.</summary>
-    private static JsonElement[] ReadObject(JsonElement element, string path, params string[] names)
+    /// <summary>
+    /// Returns the values of the required properties in the given order, followed by the value of the optional
+    /// property if one is named. An absent optional property has the kind <see cref="JsonValueKind.Undefined"/>.
+    /// </summary>
+    private static JsonElement[] ReadObject(
+        JsonElement element, string path, string[] required, string? optional = null)
     {
         if (element.ValueKind != JsonValueKind.Object)
             throw SchemaError($"{path} must be an object.");
 
+        string[] names = optional is null ? required : [.. required, optional];
         var values = new JsonElement[names.Length];
         foreach (var property in element.EnumerateObject())
         {
-            var index = Array.IndexOf(names, NameOf(property));
+            var index = Array.IndexOf(names, StringOrNull(() => property.Name));
             if (index < 0)
                 throw SchemaError($"{path} contains an unknown property.");
             if (values[index].ValueKind != JsonValueKind.Undefined)
@@ -79,26 +103,34 @@ internal static class InputParser
             values[index] = property.Value;
         }
 
-        for (var i = 0; i < names.Length; i++)
+        for (var i = 0; i < required.Length; i++)
         {
             if (values[i].ValueKind == JsonValueKind.Undefined)
-                throw SchemaError($"{path} is missing the property {names[i]}.");
+                throw SchemaError($"{path} is missing the property {required[i]}.");
         }
 
         return values;
     }
 
-    private static string? NameOf(JsonProperty property)
+    private static string? StringOrNull(Func<string?> read)
     {
         try
         {
-            return property.Name;
+            return read();
         }
         catch (InvalidOperationException)
         {
-            // An escaped lone surrogate is valid JSON syntax but has no string value, so it matches no known name.
+            // An escaped lone surrogate is valid JSON syntax but has no string value, so it matches no known text.
             return null;
         }
+    }
+
+    private static List<JsonElement> ReadIntegerArray(JsonElement element, string path)
+    {
+        var items = ReadArray(element, path);
+        for (var i = 0; i < items.Count; i++)
+            RequireInteger(items[i], $"{path}[{i}]");
+        return items;
     }
 
     private static List<JsonElement> ReadArray(JsonElement element, string path)
@@ -113,6 +145,14 @@ internal static class InputParser
         // The text is already a valid JSON number, so only a fraction or an exponent can disqualify it.
         if (element.ValueKind != JsonValueKind.Number || element.GetRawText().AsSpan().ContainsAny('.', 'e', 'E'))
             throw SchemaError($"{path} must be an integer.");
+    }
+
+    private static List<long> ToInt64List(List<JsonElement> elements, string path)
+    {
+        var values = new List<long>(elements.Count);
+        for (var i = 0; i < elements.Count; i++)
+            values.Add(ToInt64(elements[i], $"{path}[{i}]"));
+        return values;
     }
 
     private static long ToInt64(JsonElement element, string path)

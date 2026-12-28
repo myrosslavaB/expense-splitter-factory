@@ -43,6 +43,37 @@ public static class SplitterTests
             new(1, long.MaxValue, 4611686018427387904, 4611686018427387903),
             new(2, 0, 4611686018427387903, -4611686018427387903));
 
+    [UnitTest]
+    public static void CombinesPoolWithSplitExpense()
+    {
+        ParticipantResult[] expected = [new(1, 900, 300, 600), new(2, 300, 450, -150), new(3, 0, 450, -450)];
+
+        CheckSplit([1, 2, 3], [new(1, 900), new(2, 300, [2, 3])], 1200, expected);
+        CheckSplit([3, 2, 1], [new(2, 300, [3, 2]), new(1, 900)], 1200, expected);
+    }
+
+    [UnitTest]
+    public static void GivesSplitRemainderToLowestListedIds()
+    {
+        CheckSplit([1, 2, 3, 4], [new(4, 100, [3, 1, 2])], 100,
+            new(1, 0, 34, -34), new(2, 0, 33, -33), new(3, 0, 33, -33), new(4, 100, 0, 100));
+        CheckSplit([1, 2, 10, 9], [new(1, 5, [10, 9, 2])], 5,
+            new(1, 5, 0, 5), new(2, 0, 2, -2), new(9, 0, 2, -2), new(10, 0, 1, -1));
+    }
+
+    [UnitTest]
+    public static void RoundsEachSplitExpenseOnItsOwn() =>
+        CheckSplit([1, 2], [new(1, 1, [1, 2]), new(2, 1, [1, 2])], 2, new(1, 1, 2, -1), new(2, 1, 0, 1));
+
+    [UnitTest]
+    public static void PoolsUnsplitExpensesAroundSplitExpense() =>
+        CheckSplit([1, 2], [new(1, 1), new(1, 5, [2]), new(2, 1)], 7, new(1, 6, 1, 5), new(2, 1, 6, -5));
+
+    [UnitTest]
+    public static void HandlesMaximumTotalWithSplit() =>
+        CheckSplit([1, 2], [new(1, long.MaxValue - 1, [2]), new(1, 1, [2])], long.MaxValue,
+            new(1, long.MaxValue, 0, long.MaxValue), new(2, 0, long.MaxValue, -long.MaxValue));
+
     private static void CheckSplit(long[] participants, Expense[] expenses, long total, params ParticipantResult[] expected)
     {
         var result = Splitter.Split(new SplitInput(participants, expenses));

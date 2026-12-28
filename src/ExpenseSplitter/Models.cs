@@ -1,7 +1,10 @@
 namespace ExpenseSplitter;
 
-/// <summary>An expense; the amount is in minor units.</summary>
-internal readonly record struct Expense(long PayerId, long Amount);
+/// <summary>
+/// An expense; the amount is in minor units. <paramref name="SplitParticipants"/> lists who shares it equally,
+/// or is null when the whole group shares it through the pool.
+/// </summary>
+internal readonly record struct Expense(long PayerId, long Amount, IReadOnlyList<long>? SplitParticipants = null);
 
 /// <summary>A structurally valid input document whose business rules are not yet checked.</summary>
 internal sealed record SplitInput(IReadOnlyList<long> Participants, IReadOnlyList<Expense> Expenses);
