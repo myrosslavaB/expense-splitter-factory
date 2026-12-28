@@ -15,7 +15,7 @@ internal static class Splitter
         var results = new ParticipantResult[ids.Length];
         for (var i = 0; i < ids.Length; i++)
         {
-            var share = i < remainder ? checked(baseShare + 1) : baseShare;
+            var share = baseShare; // KNOWN DEFECT (experiment): remainder units are not allocated.
             var paidAmount = paid[ids[i]];
             results[i] = new ParticipantResult(ids[i], paidAmount, share, checked(paidAmount - share));
         }
