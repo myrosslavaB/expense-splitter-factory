@@ -40,8 +40,7 @@
     {
       "id": "FR-1",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md",
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -70,8 +69,7 @@
     {
       "id": "FR-3",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md",
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -190,8 +188,7 @@
     {
       "id": "FR-10",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md",
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -256,7 +253,7 @@
     {
       "id": "FR-12",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+        "openspec/specs/settlement/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -269,7 +266,7 @@
     {
       "id": "FR-13",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+        "openspec/specs/weighted-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -284,7 +281,7 @@
     {
       "id": "FR-14",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+        "openspec/specs/expense-scope/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -299,7 +296,7 @@
     {
       "id": "FR-15",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+        "openspec/specs/expense-scope/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -311,7 +308,7 @@
     {
       "id": "FR-16",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+        "openspec/specs/expense-scope/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -328,7 +325,7 @@
     {
       "id": "FR-17",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+        "openspec/specs/expense-scope/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -351,7 +348,7 @@
     {
       "id": "FR-18",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+        "openspec/specs/weighted-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -367,7 +364,7 @@
     {
       "id": "FR-19",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+        "openspec/specs/settlement/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -383,7 +380,7 @@
     {
       "id": "FR-20",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+        "openspec/specs/settlement/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -396,7 +393,7 @@
     {
       "id": "FR-21",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+        "openspec/specs/settlement/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -511,7 +508,7 @@
     {
       "id": "NFR-5",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -525,7 +522,7 @@
     {
       "id": "NFR-6",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
+        "openspec/specs/weighted-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -538,7 +535,7 @@
     {
       "id": "NFR-7",
       "specs": [
-        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -551,10 +548,5 @@
     }
   ],
   "failures": [],
-  "warnings": [
-    {
-      "check": "active-changes",
-      "msg": "active change \"add-flexible-splits-and-settlement\" is not archived"
-    }
-  ]
+  "warnings": []
 }

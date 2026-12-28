@@ -1,6 +1,6 @@
 # Expense Splitter — Product Specification and Acceptance Criteria
 
-Status: Approved. v1 (MVP) released as `v1.0.0`. v2 slices S1 (expense scope), S2 (weighted splitting) and S3 (settlement) approved as part of OpenSpec change `add-flexible-splits-and-settlement`.
+Status: Approved. v1 (MVP) released as `v1.0.0`. v2 (slices S1 expense scope, S2 weighted splitting, S3 settlement) released as `v2.0.0`; OpenSpec change archived as `openspec/changes/archive/2026-12-28-add-flexible-splits-and-settlement`.
 Date: 2026-12-28
 
 ## 1. Overview
