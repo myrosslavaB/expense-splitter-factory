@@ -309,6 +309,34 @@
       "redactions": {}
     },
     {
+      "file": "evidence/release/v2.0.0/final/c902339bb6b81be3302040f0ddd798160d945163/build.log",
+      "rawSha256": "8be9e2c470add992d434d6a2c65fafb6c440feabbe7169237268cccc021b3b9c",
+      "sanitizedSha256": "8be9e2c470add992d434d6a2c65fafb6c440feabbe7169237268cccc021b3b9c",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/release/v2.0.0/final/c902339bb6b81be3302040f0ddd798160d945163/unit-tests.json",
+      "rawSha256": "1ec23d6a635b6bdc1e848fb628e3fabcab1da3db41f70e0696662dc78b13b81d",
+      "sanitizedSha256": "655b8cd4e4f7f54fd9af5462e200d8c1ab3d70ddebc9ed55be95d80ee716b398",
+      "redactions": {
+        "%USERPROFILE%": 2
+      }
+    },
+    {
+      "file": "evidence/release/v2.0.0/final/c902339bb6b81be3302040f0ddd798160d945163/unit-tests.log",
+      "rawSha256": "c9b1f2b13d589e501529e164299f25a251a586e36512754a3d932fe10c3dcd7c",
+      "sanitizedSha256": "c9b1f2b13d589e501529e164299f25a251a586e36512754a3d932fe10c3dcd7c",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/release/v2.0.0/final/c902339bb6b81be3302040f0ddd798160d945163/verification.json",
+      "rawSha256": "c38efe00f91d7b295a5d45997a7d533cc104c28b4e8a1b3714a68801add6e081",
+      "sanitizedSha256": "a54de52b487b053f7088c58dc353a0a0e52a09c8688fe66b19ad6db448c09fe5",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
       "file": "evidence/release/v2.0.0/integration/d6e026e109d5927811a337e4c4893a92e831d126/build.log",
       "rawSha256": "432a4c309fe4e64cc21e626020333642529bca93bf0dad028bf8278056b4d725",
       "sanitizedSha256": "432a4c309fe4e64cc21e626020333642529bca93bf0dad028bf8278056b4d725",

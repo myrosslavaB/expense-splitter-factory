@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2 slice S3 accepted on B3 (candidate `881ccff`). Waiting for slice approval, then task 4 (regression, archive, delivery).
+Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2.0.0 released locally (release commit `c902339`). All four slices accepted; OpenSpec change archived. The repository has not been published.
 
 ## Approvals
 
@@ -11,7 +11,8 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candida
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
 - v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
 - v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s2-accepted`.
-- v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approval pending.
+- v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s3-accepted`.
+- v2 final delivery: approved 2026-12-28 (OpenSpec task 4.4), released as `v2.0.0`.
 
 ## Checks executed during setup
 
@@ -124,3 +125,16 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Unit tests | 52 of 52 passed. All 41 earlier tests kept, no line deleted or changed, 11 added (new file `SettlerTests.cs`) |
 | Codex review | APPROVED, 0 findings |
 | Evidence | `evidence/runs/2026-12-28T13-30-56-520Z.json`, `evidence/881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b/` |
+
+## v2.0.0 release
+
+| Item | Result |
+|---|---|
+| Release commit | `c902339bb6b81be3302040f0ddd798160d945163`, application code identical to the accepted S3 candidate `881ccff` |
+| Regression | B3 verifier on the release commit: ACCEPTED, 84 of 84. Sandboxed unit tests: 52 of 52. AC-1 to AC-35 identical to `v1.0.0` |
+| Tests kept | No acceptance case or unit test removed or changed since v1 |
+| Specification | `spec:validate` 4 of 4; `check:trace --release` 28 requirements, 0 failures, 0 warnings; change archived as `openspec/changes/archive/2026-12-28-add-flexible-splits-and-settlement` |
+| Known limitations | KL-1 (`docs/known-limitations.md`) |
+| Privacy audit | `docs/qa/privacy-audit-v2.0.0.md`: no secrets; two open items in history (P-1 old preflight files, P-2 commit metadata) |
+| Evidence | `evidence/release/v2.0.0/release.json`, `evidence/release/v2.0.0/final/`, `docs/release-notes-v2.0.0.md` |
+| Open human items | v1 final delivery approval is still recorded as pending. Publication decision (see the privacy audit). |

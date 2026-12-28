@@ -1,0 +1,33 @@
+{
+  "release": "v2.0.0",
+  "date": "2026-12-28",
+  "releaseCommit": "c902339bb6b81be3302040f0ddd798160d945163",
+  "applicationSource": "src/ and tests/ byte-identical to the accepted S3 candidate 881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b",
+  "verifierBaseline": "fb8c8f8220e48f50db2f915c78e3ed343d7f358f (B3)",
+  "slices": [
+    { "slice": "add-expense-splitting", "release": "v1.0.0", "baseline": "4015027629acca8860ca482920dbdb4179a16327", "candidate": "4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d", "run": "2026-12-28T12-15-47-127Z", "attempts": 1, "acceptance": "35/35", "unitTests": "22/22", "review": "APPROVED, 1 medium (KL-1)" },
+    { "slice": "add-expense-scope", "tag": "v2-s1-accepted", "baseline": "62daac3d6123ab97dacdcc6d57d804d2e6d64368", "candidate": "d50defe46cd73c109e4ef5a3adc41ff430eb9585", "run": "2026-12-28T12-55-52-001Z", "attempts": 1, "acceptance": "53/53", "unitTests": "31/31", "review": "APPROVED, 0 findings" },
+    { "slice": "add-weighted-splitting", "tag": "v2-s2-accepted", "baseline": "d5032442aaaadd9e715e00b87f4ed2415f4e39fe", "candidate": "0f5c0846ca0000b4a29baaab900459c8a5824846", "run": "2026-12-28T13-19-22-999Z", "attempts": 1, "acceptance": "71/71", "unitTests": "41/41", "review": "APPROVED, 1 medium (KL-1)" },
+    { "slice": "add-settlement", "tag": "v2-s3-accepted", "baseline": "fb8c8f8220e48f50db2f915c78e3ed343d7f358f", "candidate": "881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b", "run": "2026-12-28T13-30-56-520Z", "attempts": 1, "acceptance": "84/84", "unitTests": "52/52", "review": "APPROVED, 0 findings" }
+  ],
+  "regression": [
+    {
+      "target": "integration commit d6e026e109d5927811a337e4c4893a92e831d126",
+      "acceptance": { "command": "npm run acceptance-test -- --baseline fb8c8f8220e48f50db2f915c78e3ed343d7f358f --candidate d6e026e109d5927811a337e4c4893a92e831d126 --evidence evidence/release/v2.0.0/integration", "exitCode": 0, "durationMs": 35439, "verdict": "ACCEPTED", "expected": 84, "executed": 84, "passed": 84 },
+      "unitTests": { "stage": "factory/run.mjs runUnitTests (Docker sandbox)", "exitCode": 0, "total": 52, "failed": 0 }
+    },
+    {
+      "target": "release commit c902339bb6b81be3302040f0ddd798160d945163",
+      "acceptance": { "command": "npm run acceptance-test -- --baseline fb8c8f8220e48f50db2f915c78e3ed343d7f358f --candidate c902339bb6b81be3302040f0ddd798160d945163 --evidence evidence/release/v2.0.0/final", "exitCode": 0, "durationMs": 37522, "verdict": "ACCEPTED", "expected": 84, "executed": 84, "passed": 84 },
+      "unitTests": { "stage": "factory/run.mjs runUnitTests (Docker sandbox)", "exitCode": 0, "total": 52, "failed": 0, "buildMs": 4996, "runMs": 479 }
+    }
+  ],
+  "compatibility": "Exit code, standard output and error code of AC-1..AC-35 identical to v1.0.0 (35/35); AC-1..AC-53 identical to d50defe (53/53); AC-1..AC-71 identical to 0f5c084 (71/71).",
+  "noTestsRemovedOrWeakened": {
+    "acceptance": "Suites of 4015027 (35), B1 (53) and B2 (71) are byte-identical prefixes of the B3 suite (84); B3 suite unchanged at release.",
+    "unit": "0 deleted lines in test files between each accepted candidate (4e7cce8, d50defe, 0f5c084, 881ccff) and the release; test counts 22, 31, 41, 52; no '// Test change:' comments; TestHarness.cs and the test project unchanged since v1."
+  },
+  "specification": { "spec:validate": "4 passed, 0 failed", "check:trace --release": "28 requirements, 0 failures, 0 warnings", "openspecArchive": "openspec/changes/archive/2026-12-28-add-flexible-splits-and-settlement" },
+  "knownLimitations": ["KL-1 (docs/known-limitations.md)"],
+  "privacyAudit": "docs/qa/privacy-audit-v2.0.0.md"
+}
