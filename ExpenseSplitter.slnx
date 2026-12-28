@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ExpenseSplitter/ExpenseSplitter.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ExpenseSplitter.Tests/ExpenseSplitter.Tests.csproj" />
+  </Folder>
+</Solution>

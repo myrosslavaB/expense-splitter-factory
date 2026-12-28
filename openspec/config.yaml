@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  Expense Splitter is a .NET 10 console application.
+  The approved product contract is docs/requirements.md.
+  The verification method is acceptance-test.

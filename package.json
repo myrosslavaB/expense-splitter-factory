@@ -1,0 +1,21 @@
+{
+  "name": "expense-splitter-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "build": "dotnet build ExpenseSplitter.slnx -c Release",
+    "spec:validate": "openspec validate --all --strict",
+    "check:trace": "node scripts/check-traceability.mjs --strict-tests",
+    "acceptance-test": "node factory/verify.mjs",
+    "factory:test": "node --test factory/factory.test.mjs",
+    "factory:preflight": "node factory/preflight.mjs",
+    "factory:run": "node factory/run.mjs"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.2"
+  }
+}

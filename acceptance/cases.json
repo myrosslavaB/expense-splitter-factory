@@ -1,0 +1,416 @@
+{
+  "method": "acceptance-test",
+  "cases": [
+    {
+      "id": "AC-1",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":1000}]}",
+      "expect": {
+        "output": "{\"total\":1000,\"participants\":[{\"id\":1,\"paid\":1000,\"share\":500,\"balance\":500},{\"id\":2,\"paid\":0,\"share\":500,\"balance\":-500}]}"
+      }
+    },
+    {
+      "id": "AC-2",
+      "requirements": [
+        "FR-2",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":1,\"amount\":600},{\"payerId\":2,\"amount\":300},{\"payerId\":1,\"amount\":300}]}",
+      "expect": {
+        "output": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}"
+      }
+    },
+    {
+      "id": "AC-3",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":3,\"amount\":100}]}",
+      "expect": {
+        "output": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":34,\"balance\":-34},{\"id\":2,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":3,\"paid\":100,\"share\":33,\"balance\":67}]}"
+      }
+    },
+    {
+      "id": "AC-4",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[30,10,20],\"expenses\":[{\"payerId\":30,\"amount\":11}]}",
+      "expect": {
+        "output": "{\"total\":11,\"participants\":[{\"id\":10,\"paid\":0,\"share\":4,\"balance\":-4},{\"id\":20,\"paid\":0,\"share\":4,\"balance\":-4},{\"id\":30,\"paid\":11,\"share\":3,\"balance\":8}]}"
+      }
+    },
+    {
+      "id": "AC-5",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":2,\"amount\":2}]}",
+      "expect": {
+        "output": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":0,\"share\":1,\"balance\":-1},{\"id\":2,\"paid\":2,\"share\":1,\"balance\":1},{\"id\":3,\"paid\":0,\"share\":0,\"balance\":0}]}"
+      }
+    },
+    {
+      "id": "AC-6",
+      "requirements": [
+        "FR-3",
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":1},{\"payerId\":2,\"amount\":1}]}",
+      "expect": {
+        "output": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":1,\"share\":1,\"balance\":0},{\"id\":2,\"paid\":1,\"share\":1,\"balance\":0}]}"
+      }
+    },
+    {
+      "id": "AC-7",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[9,10,100],\"expenses\":[{\"payerId\":100,\"amount\":4}]}",
+      "expect": {
+        "output": "{\"total\":4,\"participants\":[{\"id\":9,\"paid\":0,\"share\":2,\"balance\":-2},{\"id\":10,\"paid\":0,\"share\":1,\"balance\":-1},{\"id\":100,\"paid\":4,\"share\":1,\"balance\":3}]}"
+      }
+    },
+    {
+      "id": "AC-8",
+      "requirements": [
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[7],\"expenses\":[{\"payerId\":7,\"amount\":250}]}",
+      "expect": {
+        "output": "{\"total\":250,\"participants\":[{\"id\":7,\"paid\":250,\"share\":250,\"balance\":0}]}"
+      }
+    },
+    {
+      "id": "AC-9",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[2,1],\"expenses\":[]}",
+      "expect": {
+        "output": "{\"total\":0,\"participants\":[{\"id\":1,\"paid\":0,\"share\":0,\"balance\":0},{\"id\":2,\"paid\":0,\"share\":0,\"balance\":0}]}"
+      }
+    },
+    {
+      "id": "AC-10",
+      "requirements": [
+        "FR-11",
+        "FR-10"
+      ],
+      "input": "{\"participants\":[4,8,15,16,23,42],\"expenses\":[{\"payerId\":4,\"amount\":1001},{\"payerId\":15,\"amount\":777},{\"payerId\":42,\"amount\":3}]}",
+      "expect": {
+        "output": "{\"total\":1781,\"participants\":[{\"id\":4,\"paid\":1001,\"share\":297,\"balance\":704},{\"id\":8,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":15,\"paid\":777,\"share\":297,\"balance\":480},{\"id\":16,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":23,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":42,\"paid\":3,\"share\":296,\"balance\":-293}]}"
+      }
+    },
+    {
+      "id": "AC-11",
+      "requirements": [
+        "NFR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":9223372036854775807}]}",
+      "expect": {
+        "output": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387904,\"balance\":4611686018427387903},{\"id\":2,\"paid\":0,\"share\":4611686018427387903,\"balance\":-4611686018427387903}]}"
+      }
+    },
+    {
+      "id": "AC-12",
+      "requirements": [
+        "NFR-1",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":1,\"amount\":600},{\"payerId\":2,\"amount\":300},{\"payerId\":1,\"amount\":300}]}",
+      "expect": {
+        "output": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}"
+      },
+      "repeat": true
+    },
+    {
+      "id": "AC-13",
+      "requirements": [
+        "NFR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "input": "{\"participants\":[3,2,1],\"expenses\":[{\"payerId\":1,\"amount\":300},{\"payerId\":2,\"amount\":300},{\"payerId\":1,\"amount\":600}]}",
+      "expect": {
+        "output": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}"
+      }
+    },
+    {
+      "id": "AC-14",
+      "requirements": [
+        "FR-6",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1,2,1],\"expenses\":[]}",
+      "expect": {
+        "error": "DUPLICATE_PARTICIPANT"
+      }
+    },
+    {
+      "id": "AC-15",
+      "requirements": [
+        "FR-7",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":3,\"amount\":100}]}",
+      "expect": {
+        "error": "UNKNOWN_PAYER"
+      }
+    },
+    {
+      "id": "AC-16",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":0}]}",
+      "expect": {
+        "error": "NON_POSITIVE_EXPENSE"
+      }
+    },
+    {
+      "id": "AC-17",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":-50}]}",
+      "expect": {
+        "error": "NON_POSITIVE_EXPENSE"
+      }
+    },
+    {
+      "id": "AC-18",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "",
+      "expect": {
+        "error": "INVALID_JSON"
+      }
+    },
+    {
+      "id": "AC-19",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{ \"participants\": [1] ",
+      "expect": {
+        "error": "INVALID_JSON"
+      }
+    },
+    {
+      "id": "AC-20",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[]}{}",
+      "expect": {
+        "error": "INVALID_JSON"
+      }
+    },
+    {
+      "id": "AC-21",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "[]",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-22",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-23",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[],\"currency\":\"EUR\"}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-24",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":10.5}]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-25",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":\"100\"}]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-26",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":1e2}]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-27",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[null],\"expenses\":[]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-28",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"participants\":[2],\"expenses\":[]}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-29",
+      "requirements": [
+        "FR-9",
+        "NFR-4",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":9223372036854775808}]}",
+      "expect": {
+        "error": "OUT_OF_RANGE"
+      }
+    },
+    {
+      "id": "AC-30",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[],\"expenses\":[]}",
+      "expect": {
+        "error": "NO_PARTICIPANTS"
+      }
+    },
+    {
+      "id": "AC-31",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[0,1],\"expenses\":[]}",
+      "expect": {
+        "error": "INVALID_PARTICIPANT_ID"
+      }
+    },
+    {
+      "id": "AC-32",
+      "requirements": [
+        "NFR-4",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":1,\"amount\":9223372036854775807},{\"payerId\":1,\"amount\":1}]}",
+      "expect": {
+        "error": "TOTAL_OVERFLOW"
+      }
+    },
+    {
+      "id": "AC-33",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[]}",
+      "expect": {
+        "error": "INVALID_ARGUMENTS"
+      },
+      "args": [
+        "unexpected"
+      ]
+    },
+    {
+      "id": "AC-34",
+      "requirements": [
+        "FR-6",
+        "FR-7",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1,1],\"expenses\":[{\"payerId\":9,\"amount\":100}]}",
+      "expect": {
+        "error": "DUPLICATE_PARTICIPANT"
+      }
+    },
+    {
+      "id": "AC-35",
+      "requirements": [
+        "FR-7",
+        "FR-8",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":9,\"amount\":0}]}",
+      "expect": {
+        "error": "UNKNOWN_PAYER"
+      }
+    }
+  ]
+}
