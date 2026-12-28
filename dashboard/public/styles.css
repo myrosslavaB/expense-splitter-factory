@@ -147,3 +147,9 @@ details > summary { cursor: pointer; color: var(--text-secondary); font-size: 0.
 
 #tooltip { position: fixed; z-index: 20; pointer-events: none; max-width: 340px; padding: 6px 9px; border-radius: 6px; background: var(--text-primary); color: var(--surface-1); font-size: 0.78rem; white-space: pre-line; display: none; }
 td code { overflow-wrap: normal; white-space: nowrap; }
+
+/* Run history filter and deferred capabilities */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+.toolbar select { font: inherit; padding: 2px 6px; }
+.progress > div.deferred { border-top: 4px dashed var(--warning); }
+tr[hidden] { display: none; }

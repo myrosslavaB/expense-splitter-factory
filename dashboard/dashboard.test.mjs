@@ -33,6 +33,23 @@ test("exports the repository's real run evidence without changing numbers", asyn
   for (const k of ["stdout", "stderr", "log", "prompt"]) assert.ok(!keys.has(k), `exported data must not contain ${k}`);
 });
 
+test("accepted and rejected runs are counted from the run records", async () => {
+  const d = await buildEvidence({ repo: DEFAULT_REPO });
+  const records = readdirSync(join(DEFAULT_REPO, "evidence/runs")).filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/runs", f), "utf8")));
+  const s = d.runSummary;
+  assert.equal(s.runs, records.length);
+  assert.equal(s.accepted, records.filter((r) => r.outcome === "ACCEPTED").length);
+  assert.equal(s.rejected, records.filter((r) => r.outcome !== "ACCEPTED").length);
+  assert.equal(s.attempts, records.reduce((n, r) => n + r.attempts.length, 0));
+  assert.ok(s.rejected > 0, "rejected runs must be shown, not hidden");
+  for (const r of d.runs.filter((x) => x.state === "finished")) {
+    assert.equal(r.stopCondition.outcome, r.outcome);
+    assert.equal(r.stopCondition.attemptsUsed, r.attempts.length);
+    if (r.outcome === "ATTEMPTS_EXHAUSTED") assert.equal(r.stopCondition.attemptsFailed, r.maxAttempts);
+  }
+});
+
 test("review stage duration is reported as not recorded, never estimated", async () => {
   const d = await buildEvidence({ repo: DEFAULT_REPO });
   for (const r of d.runs) for (const a of r.attempts) {
@@ -78,6 +95,7 @@ test("missing and in-progress evidence is reported explicitly", async () => {
   assert.deepEqual(d.capabilities.missing, ["docs/mvp-capability-plan.md"]);
   assert.equal(d.verification.preflight, null);
   assert.deepEqual(d.experiments, []);
+  assert.deepEqual({ runs: d.runSummary.runs, accepted: d.runSummary.accepted, rejected: d.runSummary.rejected, unfinished: d.runSummary.unfinished }, { runs: 1, accepted: 1, rejected: 0, unfinished: 1 });
 });
 
 test("server is read-only and serves only its public files", async () => {

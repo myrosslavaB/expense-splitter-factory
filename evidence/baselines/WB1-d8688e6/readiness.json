@@ -1,0 +1,22 @@
+{
+  "baseline": "d8688e6c6fc4e3b5d6e5953472e68690d04e822c",
+  "slice": "add-web-adapter",
+  "parent": "f81b380 (first WB1 commit, superseded by d8688e6 to report why the web stage could not run, F6)",
+  "applicationSource": "engine src/ExpenseSplitter byte-identical to v2.0.0 (tree 9312a0e); src/ExpenseSplitter.Web is an empty skeleton",
+  "expectedCaseCount": 98,
+  "caseRanges": { "console": "AC-1..AC-84 (unchanged)", "web": "API-1..API-14" },
+  "pendingSlices": { "add-web-interface": "UI-1..UI-20, slice W-S2" },
+  "recordedAfterTheFact": "Written on 2026-12-28 from the results reported in the session and the verification files in this folder. Durations were not recorded.",
+  "gates": [
+    { "command": "npm run spec:validate", "exitCode": 0, "result": "5 passed, 0 failed" },
+    { "command": "npm run check:trace", "exitCode": 0, "result": "33 requirements, 0 failures" },
+    { "command": "npm run factory:test", "exitCode": 0, "result": "27 of 27 passed" },
+    { "command": "npm run factory:preflight", "exitCode": 0, "result": "32 of 32 checks passed" },
+    { "command": "npm run acceptance-test -- --baseline d8688e6 --candidate v2.0.0", "exitCode": 1, "result": "REJECTED 84 of 98", "interpretation": "Expected: all 84 console cases pass, the web project does not build, so API-1 to API-14 fail." },
+    { "command": "npm run acceptance-test -- --baseline d8688e6 --candidate d8688e6", "exitCode": 1, "result": "REJECTED 83 of 98 (AC-6 and API-1 to API-14)", "interpretation": "AC-6 exceeded its 10 s limit while the laptop was in Modern Standby (Windows logs). Rerun: REJECTED 84 of 98, all console cases pass, the skeleton passes no web case (folder WB1-d8688e6-rerun)." },
+    { "command": "sandboxed unit tests, baseline and candidate d8688e6", "exitCode": 0, "result": "52 of 52 passed" },
+    { "command": "reference adapter and planted defects (docs/qa/wb1-independent-check.json)", "exitCode": 0, "result": "Reference 14 of 14; all 15 planted defects rejected by the expected cases" }
+  ],
+  "launchCommand": "npm run factory:run -- --baseline d8688e6c6fc4e3b5d6e5953472e68690d04e822c --slice add-web-adapter",
+  "outcome": "Run 2026-12-28T14-47-55-208Z: ATTEMPTS_EXHAUSTED"
+}

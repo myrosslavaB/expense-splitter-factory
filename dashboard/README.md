@@ -1,6 +1,6 @@
 # Factory dashboard
 
-A local, read-only web page that shows the factory's evidence: runs, pipeline stages, durations, acceptance and unit-test results, Codex findings, known-defect experiments, capability progress, baseline readiness, preflight and sandbox checks.
+A local, read-only web page that shows the factory's evidence: every run, accepted or rejected, with its attempts and stop condition, pipeline stages, durations, acceptance and unit-test results, Codex findings, known-defect experiments, capability progress, baseline readiness, preflight and sandbox checks.
 
 ## Open it
 
@@ -19,6 +19,8 @@ To print the exported data without the server:
 ```sh
 node dashboard/export.mjs > factory-evidence.json
 ```
+
+The run history counts accepted and rejected runs and can be filtered to either. Capabilities whose plan status says "Deferred" are marked as deferred.
 
 ## What it reads
 

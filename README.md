@@ -22,7 +22,11 @@ echo '{"participants":[1,2],"expenses":[{"payerId":1,"amount":1000}],"settle":tr
 | `v1.0.0` | Equal split of the combined total | `evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/` |
 | `v2.0.0` | Expense-specific participants, weighted splitting, settlement | `docs/release-notes-v2.0.0.md`, `evidence/release/v2.0.0/` |
 
-Known limitations are listed in `docs/known-limitations.md`.
+Known limitations are listed in `docs/known-limitations.md`. The Web UI initiative (OpenSpec change `add-web-interface`) is deferred: `docs/web-ui-deferred.md`.
+
+## Course submission
+
+The submission guide is `docs/submission/README.md`. It covers the factory architecture, agent roles and isolation boundaries, reproduction commands, the rounding-defect experiment, retry and stop-condition evidence, evidence paths and SHAs, and known limitations. The same folder has the publication plan (`publication-plan.md`) and the video script (`video-script.md`).
 
 ## Prerequisites
 

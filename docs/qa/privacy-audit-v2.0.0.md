@@ -40,3 +40,7 @@ Decide on P-1 and P-2 before pushing any branch or tag. Options:
 ## Addendum, 2026-12-28 (after the W-S1 factory run)
 
 **P-3.** `evidence/runs/2026-12-28T13-30-56-520Z/attempt-1.log` (the S3 run log, committed in `b68b460`) contains the Windows user name in Claude Code's encoded project-folder form (`C--Users-<name>-AppData-...`), which the sanitizer did not match. The sanitizer now replaces this form with `C--Users-<user>`, and the current copy of the file is sanitized. The earlier blob stays in history, like P-1; the options above apply to it as well. No other tracked file contains the user name.
+
+## Addendum, 2026-12-28 (submission scan)
+
+All 707 blobs and annotated tag objects reachable from the 23 local refs, and the metadata of all 39 commits, were scanned again with the patterns above. No secret, token, key, session ID, credential expiry or rate-limit value was found. The only private values are P-1 (blobs `d8ed1af`, `2d3a36f`, `b70ec22`), P-3 (blob `a36c1c0`) and P-2. P-2 also covers the tagger line of the 11 annotated tags (`v1.0.0`, `v2-s1-accepted`, `v2-s2-accepted`, `v2-s3-accepted`, `v2.0.0` and `w-s1-run1-attempt1..3`, `w-s1-run2-attempt1..3`). Options for sharing: `docs/submission/publication-plan.md`.

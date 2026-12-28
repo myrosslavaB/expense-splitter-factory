@@ -1,0 +1,26 @@
+{
+  "baseline": "94668d77ae21ba5f9fd0a27f7b3d340662048202",
+  "slice": "add-web-adapter",
+  "parent": "f258d46 (run 1 evidence); web sources and tests taken from run 1 attempt 3 candidate 2c4d3d5, not accepted",
+  "applicationSource": "engine src/ExpenseSplitter byte-identical to v2.0.0 (tree 9312a0e); the 52 original unit tests unchanged; 29 tests from 2c4d3d5 added (81)",
+  "expectedCaseCount": 101,
+  "caseRanges": { "console": "AC-1..AC-84 (unchanged)", "web": "API-1..API-14 (unchanged)", "regression": "API-15..API-17 (symbolic links below wwwroot, wwwroot as a link, immediate 413)" },
+  "pendingSlices": { "add-web-interface": "UI-1..UI-20, slice W-S2 (deferred)" },
+  "recordedAfterTheFact": "Written on 2026-12-28 from the results reported in the session and the verification files in this folder. Durations were not recorded.",
+  "gates": [
+    { "command": "npm run build", "exitCode": 0, "result": "0 warnings, 0 errors" },
+    { "command": "npm run spec:validate", "exitCode": 0, "result": "5 passed, 0 failed" },
+    { "command": "npm run check:trace", "exitCode": 0, "result": "33 requirements, 0 failures, 1 warning (active OpenSpec change not archived, expected)" },
+    { "command": "npm run factory:test", "exitCode": 0, "result": "28 of 28 passed" },
+    { "command": "node --test dashboard/dashboard.test.mjs", "exitCode": 0, "result": "5 of 5 passed" },
+    { "command": "npm run factory:preflight", "exitCode": 0, "result": "34 of 34 checks passed, including the symbolic-link fixture copies" },
+    { "command": "reference adapter and planted defects (docs/qa/wb1prime-independent-check.json)", "exitCode": 0, "result": "Reference 17 of 17; all 18 planted defects rejected by exactly the expected cases" },
+    { "command": "npm run acceptance-test -- --baseline 94668d7 --candidate 2c4d3d5", "exitCode": 1, "result": "REJECTED 99 of 101 (API-16, API-17)", "interpretation": "Intended: GET / returned 200 with wwwroot replaced by a link (API-16); no complete 413 within 1000 ms for a stalled oversized body (API-17)." },
+    { "command": "npm run acceptance-test -- --baseline 94668d7 --candidate 670e19d", "exitCode": 1, "result": "REJECTED 98 of 101 (API-15, API-16, API-17)", "interpretation": "Intended: /fixture-dir-link/secret.html returned 200 through a directory link (API-15), plus API-16 and API-17 as above." },
+    { "command": "npm run acceptance-test -- --baseline 94668d7 --candidate v2.0.0", "exitCode": 1, "result": "REJECTED 84 of 101", "interpretation": "Expected: all 84 console cases pass; there is no web adapter." },
+    { "command": "sandboxed unit tests, baseline and candidate 94668d7", "exitCode": 0, "result": "81 of 81 passed" }
+  ],
+  "notCoveredByBlackBoxCases": ["timeout termination of the engine process", "unit tests failing when the engine is missing (section 9.6)"],
+  "launchCommand": "npm run factory:run -- --baseline 94668d77ae21ba5f9fd0a27f7b3d340662048202 --slice add-web-adapter",
+  "outcome": "Run 2026-12-28T15-37-28-391Z: ATTEMPTS_EXHAUSTED"
+}

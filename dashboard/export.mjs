@@ -168,7 +168,7 @@ function runs(repo) {
       sliceSource: r.slice ? "run record" : (finalCommit?.slice || attempts.some((a) => a.candidateCommit?.slice)) ? "candidate commit message" : null,
       baseline: r.baseline, maxAttempts: r.maxAttempts ?? null, outcome: r.outcome, detail: r.detail ?? null,
       maker: r.maker ?? null, checker: r.checker ?? null, sandbox: r.sandbox ?? null, branch: r.branch ?? null, candidate: r.candidate ?? null,
-      attempts,
+      attempts, stopCondition: stopCondition(r),
     });
   }
   // A run directory without a run record is still running, or was interrupted.
@@ -177,6 +177,40 @@ function runs(repo) {
     out.push({ runId: d, state: "in-progress-or-interrupted", attemptLogs: logs.length, outcome: null, attempts: [] });
   }
   return out.sort((a, b) => (a.runId < b.runId ? 1 : -1));
+}
+
+// Why a finished run stopped, in the words of the factory's stop conditions (FAC-7). Derived only from the
+// run record; an outcome the dashboard doesn't know is shown as recorded.
+const STOP_CONDITIONS = {
+  ACCEPTED: "A candidate passed acceptance tests, unit tests and review",
+  ATTEMPTS_EXHAUSTED: "Every attempt allowed failed",
+  INTEGRITY_VIOLATION: "Protected files changed, the maker had unexpected tools, or the review workspace changed",
+  REVIEW_FAILED: "The review failed, timed out or returned invalid output",
+  INVALID_START: "The working tree was not clean or the baseline was invalid",
+};
+function stopCondition(r) {
+  const failed = (r.attempts ?? []).filter((a) => a.result !== "ACCEPTED").length;
+  return {
+    outcome: r.outcome ?? null, text: STOP_CONDITIONS[r.outcome] ?? (r.outcome ? `Outcome ${r.outcome}` : "No outcome recorded"),
+    attemptsUsed: (r.attempts ?? []).length, attemptsFailed: failed, maxAttempts: r.maxAttempts ?? null,
+  };
+}
+
+// Totals over finished runs: accepted runs, rejected runs (any other outcome) and attempt results.
+export function runSummary(runList) {
+  const finished = runList.filter((r) => r.state === "finished");
+  const attempts = finished.flatMap((r) => r.attempts);
+  const byResult = {};
+  for (const a of attempts) byResult[a.result ?? "NO_RESULT"] = (byResult[a.result ?? "NO_RESULT"] ?? 0) + 1;
+  const byOutcome = {};
+  for (const r of finished) byOutcome[r.outcome ?? "NO_OUTCOME"] = (byOutcome[r.outcome ?? "NO_OUTCOME"] ?? 0) + 1;
+  return {
+    runs: finished.length, accepted: finished.filter((r) => r.outcome === "ACCEPTED").length,
+    rejected: finished.filter((r) => r.outcome !== "ACCEPTED").length, byOutcome,
+    attempts: attempts.length, attemptResults: byResult,
+    acceptedOnFirstAttempt: finished.filter((r) => r.outcome === "ACCEPTED" && r.attempts.length === 1).length,
+    unfinished: runList.length - finished.length,
+  };
 }
 
 function experiments(repo) {
@@ -236,6 +270,7 @@ function capabilities(repo, runList, tags) {
       slice, capability: c[col("capability")], requirements: (c[col("requirements")] ?? "").split(",").map((s) => s.trim()).filter(Boolean),
       acceptanceCases: casesText, expectedSuiteSize: Number(/\((\d+)\)/.exec(casesText)?.[1]) || null, planStatus: c[col("status")] ?? null,
       evidenceStatus: accepted ? "accepted" : attemptedRuns.length ? "attempted" : "no-evidence",
+      deferred: !accepted && /\bdeferred\b/i.test(c[col("status")] ?? ""),
       acceptedRun: accepted ? { runId: accepted.runId, candidate: accepted.candidate, baseline: accepted.baseline, attempts: accepted.attempts.length, durationMs: accepted.durationMs } : null,
       runs: attemptedRuns.map((r) => ({ runId: r.runId, outcome: r.outcome })), tag: tag?.name ?? null,
     };
@@ -274,7 +309,7 @@ export async function buildEvidence({ repo = DEFAULT_REPO, scrub = makeScrubber(
   const data = {
     schema: 1, generatedAt: new Date().toISOString(),
     sources: "Sanitized evidence committed under evidence/, docs/qa/preflight.json, docs/mvp-capability-plan.md, factory/lib.mjs constants and Git refs. evidence-raw/ is never read.",
-    overview: ov, factory: await factoryConfig(repo), runs: runList, baselines: readiness,
+    overview: ov, factory: await factoryConfig(repo), runSummary: runSummary(runList), runs: runList, baselines: readiness,
     experiments: experiments(repo), capabilities: capabilities(repo, runList, ov.tags), verification: verification(repo),
     sanitization: existsSync(join(repo, "evidence/SANITIZATION.json")) ? "evidence/SANITIZATION.json present" : "no sanitization manifest found",
   };

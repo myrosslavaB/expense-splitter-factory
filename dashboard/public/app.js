@@ -87,12 +87,18 @@ function overview(d) {
   return section("overview", "Factory overview", "The current state, taken from the run records, Git refs and the factory configuration.",
     inProgress.length ? el("p", { class: "banner" }, `A run directory without a run record exists (${inProgress.map((r) => r.runId).join(", ")}): a run is in progress or was interrupted. Its results appear when the runner writes its record.`) : null,
     el("div", { class: "grid tiles" },
-      tile("Current baseline", ov.currentBaseline ? shaEl(ov.currentBaseline.sha) : "none", ov.currentBaseline ? `${ov.currentBaseline.slice ?? "slice not recorded"} · ${ov.currentBaseline.source}` : "No run or readiness record"),
+      tile("Latest baseline", ov.currentBaseline ? shaEl(ov.currentBaseline.sha) : "none", ov.currentBaseline ? `${ov.currentBaseline.slice ?? "slice not recorded"} · ${ov.currentBaseline.source}` : "No run or readiness record"),
       tile("Latest run", latest ? outcomeChip(latest.outcome) : chip("pending", "No runs"), latest ? `${latest.runId} · ${latest.slice ?? "slice not recorded"}` : null),
       tile("Runs recorded", String(finished.length), inProgress.length ? `${inProgress.length} without a record` : "all with run records"),
+      d.runSummary ? tile("Accepted / rejected runs", el("span", {}, chip("pass", String(d.runSummary.accepted)), " ", chip("fail", String(d.runSummary.rejected))),
+        `${d.runSummary.attempts} attempts in total · ${d.runSummary.acceptedOnFirstAttempt} accepted on the first attempt`) : null,
       tile("Slices accepted", `${accepted} of ${d.capabilities.slices.length}`, "with factory evidence"),
       tile("Attempt limit", f.maxAttempts != null ? String(f.maxAttempts) : "unknown", f.timeoutsMs ? `maker ${dur(f.timeoutsMs.agent)}, review ${dur(f.timeoutsMs.review)}, build ${dur(f.timeoutsMs.build)}, case ${dur(f.timeoutsMs.case)}` : f.error),
-      tile("Release tags", ov.tags.length ? ov.tags.map((t) => t.name).join(", ") : "none", ov.tags.map((t) => `${t.name} → ${short(t.commit)}`).join(" · ") || null),
+      (() => {
+        const releases = ov.tags.filter((t) => /^v\d/.test(t.name)), others = ov.tags.filter((t) => !/^v\d/.test(t.name));
+        return tile("Release tags", releases.length ? releases.map((t) => t.name).join(", ") : "none",
+          [releases.map((t) => `${t.name} → ${short(t.commit)}`).join(" · "), others.length ? `${others.length} other tag(s): ${others.map((t) => t.name).join(", ")}` : null].filter(Boolean).join(" · ") || null);
+      })(),
     ),
     el("div", { class: "grid two", style: "margin-top:14px" },
       card("Repository", kv([["Branch", ov.branch], ["HEAD", shaEl(ov.head)], ["Factory branches", ov.factoryBranches.length ? el("div", {}, ov.factoryBranches.map((b) => el("div", {}, el("code", {}, b.name), " → ", shaEl(b.commit)))) : "none"]])),
@@ -104,23 +110,44 @@ function capabilitiesSection(d) {
   const c = d.capabilities;
   if (c.missing) return section("capabilities", "Capability delivery", null, empty(`Missing: ${c.missing.join(", ")}`));
   const label = { accepted: "Accepted", attempted: "Attempted, not accepted", "no-evidence": "No run evidence" };
+  const stateLabel = (s) => (s.deferred ? `${label[s.evidenceStatus]} · deferred` : label[s.evidenceStatus]);
   return section("capabilities", "Capability delivery", `Slices from ${c.source}. "Plan status" is the plan's own text; "Evidence" is derived only from factory run records.`,
-    el("div", { class: "progress" }, c.slices.map((s) => el("div", { class: s.evidenceStatus, tip: `${s.slice}: ${label[s.evidenceStatus]}` },
-      el("strong", {}, s.slice), el("div", { class: "muted" }, `${label[s.evidenceStatus]}${s.tag ? ` · ${s.tag}` : ""}`)))),
+    el("div", { class: "progress" }, c.slices.map((s) => el("div", { class: s.deferred ? "deferred" : s.evidenceStatus, tip: `${s.slice}: ${stateLabel(s)}` },
+      el("strong", {}, s.slice), el("div", { class: "muted" }, `${stateLabel(s)}${s.tag ? ` · ${s.tag}` : ""}`)))),
     card(null, table(["Slice", "Capability", "Requirements", { label: "Suite size", num: true }, "Plan status", "Evidence", "Accepted candidate", "Run"],
       c.slices.map((s) => [el("code", {}, s.slice), s.capability, s.requirements.join(", "), s.expectedSuiteSize ?? "—", s.planStatus ?? "—",
-        s.evidenceStatus === "accepted" ? chip("pass", "Accepted") : s.evidenceStatus === "attempted" ? chip("fail", "Not accepted") : chip("pending", "No evidence yet"),
+        s.evidenceStatus === "accepted" ? chip("pass", "Accepted") : s.deferred ? el("span", {}, s.evidenceStatus === "attempted" ? chip("fail", "Not accepted") : null, " ", chip("warn", "Deferred"))
+          : s.evidenceStatus === "attempted" ? chip("fail", "Not accepted") : chip("pending", "No evidence yet"),
         s.acceptedRun ? el("span", {}, shaEl(s.acceptedRun.candidate), s.tag ? ` (${s.tag})` : "") : "—",
         s.acceptedRun ? `${s.acceptedRun.runId} · ${s.acceptedRun.attempts} attempt(s) · ${dur(s.acceptedRun.durationMs) ?? "duration not recorded"}` : "—"]))));
 }
 
 function runsSection(d) {
   if (!d.runs.length) return section("runs", "Factory runs and pipeline", null, empty("No run records under evidence/runs/."));
-  const history = card("Run history", table(["Run", "Slice", "Baseline", "Outcome", { label: "Attempts", num: true }, { label: "Duration", num: true }, "Candidate"],
+  const attemptLine = (a) => {
+    const v = a.evidence?.verification;
+    return el("div", { class: "small" }, `${a.attempt}: `, a.result ? outcomeChip(a.result) : chip("missing", "No result"), " ", shaEl(a.candidate),
+      v ? el("span", { class: "muted" }, ` · acceptance ${v.summary.passed}/${v.summary.expected ?? v.summary.total}`) : null,
+      a.unitTests ? el("span", { class: "muted" }, ` · unit ${a.unitTests.total - a.unitTests.failed}/${a.unitTests.total}`) : null,
+      a.review?.blocking ? el("span", { class: "muted" }, ` · ${a.review.blocking} blocking finding(s)`) : null);
+  };
+  const historyTable = table(["Run", "Slice", "Baseline", "Outcome", "Attempts and results", "Stop condition", { label: "Duration", num: true }, "Final candidate"],
     d.runs.map((r) => r.state !== "finished"
-      ? [r.runId, "—", "—", chip("pending", r.state === "invalid" ? "Invalid record" : "In progress or interrupted"), r.attemptLogs ?? "—", "—", "—"]
+      ? [r.runId, "—", "—", chip("pending", r.state === "invalid" ? "Invalid record" : "In progress or interrupted"), `${r.attemptLogs ?? "?"} attempt log(s)`, "—", "—", "—"]
       : [el("span", {}, r.runId, el("div", { class: "muted small" }, when(r.startedAt))), r.slice ? el("span", {}, el("code", {}, r.slice), el("div", { class: "muted small" }, `from ${r.sliceSource}`)) : el("span", { class: "muted" }, "not recorded"),
-        shaEl(r.baseline), outcomeChip(r.outcome), `${r.attempts.length} of ${r.maxAttempts ?? "?"}`, durEl(r.durationMs), shaEl(r.candidate)])));
+        shaEl(r.baseline), outcomeChip(r.outcome),
+        el("div", {}, el("div", { class: "muted small" }, `${r.attempts.length} of ${r.maxAttempts ?? "?"} used`), r.attempts.map(attemptLine)),
+        r.stopCondition ? el("span", { class: "small" }, r.stopCondition.text) : "—", durEl(r.durationMs),
+        r.outcome === "ACCEPTED" ? shaEl(r.candidate) : el("span", { class: "muted small" }, "none accepted")]));
+  const rows = [...historyTable.querySelectorAll("tbody tr")];
+  d.runs.forEach((r, i) => { rows[i].dataset.outcome = r.state !== "finished" ? "other" : r.outcome === "ACCEPTED" ? "accepted" : "rejected"; });
+  const filter = el("select", { "aria-label": "Show runs" }, el("option", { value: "all" }, "All runs"), el("option", { value: "accepted" }, "Accepted runs"), el("option", { value: "rejected" }, "Rejected runs"));
+  filter.addEventListener("change", () => { for (const tr of rows) tr.hidden = filter.value !== "all" && tr.dataset.outcome !== filter.value; });
+  const sm = d.runSummary;
+  const history = card("Run history",
+    el("div", { class: "toolbar" }, el("label", {}, "Show ", filter),
+      sm ? el("span", { class: "muted small" }, `${sm.runs} runs: ${sm.accepted} accepted, ${sm.rejected} rejected (${Object.entries(sm.byOutcome).map(([k, v]) => `${k} ${v}`).join(", ")}). ${sm.attempts} attempts: ${Object.entries(sm.attemptResults).map(([k, v]) => `${k} ${v}`).join(", ")}.`) : null),
+    historyTable);
   const details = d.runs.filter((r) => r.state === "finished").map((r) => card(`Run ${r.runId} · ${r.slice ?? "slice not recorded"}`,
     kv([["Outcome", outcomeChip(r.outcome)], ["Baseline", shaEl(r.baseline)], ["Branch", r.branch ? el("code", {}, r.branch) : null], ["Started", when(r.startedAt)], ["Finished", when(r.finishedAt)], ["Total duration", durEl(r.durationMs)], ["Maker / checker", `${r.maker ?? "?"} / ${r.checker ?? "?"}`]]),
     r.attempts.map((a) => el("div", { style: "margin-top:14px" },
@@ -208,7 +235,7 @@ function experimentsSection(d) {
 function baselinesSection(d) {
   if (!d.baselines.length) return section("baselines", "Baseline readiness", null, empty("No readiness records under evidence/baselines/."));
   return section("baselines", "Baseline readiness", "Checks recorded before a baseline was approved for implementation.",
-    ...d.baselines.map((b) => b.missing ? card(b.name, empty(`Missing: ${b.missing.join(", ")}`)) : card(`${b.name} · ${b.slice}`,
+    ...d.baselines.map((b) => b.missing ? card(b.name, empty(`No readiness record in this folder (${b.missing.join(", ")}); it holds supporting verification files only.`)) : card(`${b.name} · ${b.slice}`,
       kv([["Baseline", shaEl(b.baseline)], ["Expected acceptance cases", b.expectedCaseCount], ["Case ranges", b.caseRanges ? Object.entries(b.caseRanges).map(([k, v]) => `${k}: ${v}`).join(" · ") : null], ["Pending slices", b.pendingSlices ? Object.entries(b.pendingSlices).map(([k, v]) => `${k}: ${v}`).join(" · ") : null], ["Launch command", b.launchCommand ? el("code", { class: "small" }, b.launchCommand) : null]]),
       table(["Command", { label: "Exit", num: true }, { label: "Duration", num: true }, "Result"], b.gates.map((g) => [el("code", { class: "small" }, g.command), g.exitCode ?? "—", durEl(g.durationMs ?? null), el("div", {}, g.result ?? "—", g.interpretation ? el("div", { class: "muted small" }, g.interpretation) : null, g.note ? el("div", { class: "muted small" }, g.note) : null)])))));
 }

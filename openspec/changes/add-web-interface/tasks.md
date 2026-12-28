@@ -20,7 +20,8 @@ Dependency order: 0 → 1 → 2 → 3. Each slice is one factory run on its own 
 - [x] 1.4 Run `npm run factory:run -- --baseline <WB1> --slice add-web-adapter` and record the evidence. Result: run `2026-12-28T14-47-55-208Z`, ATTEMPTS_EXHAUSTED (candidates `6fe49e8`, `670e19d`, `2c4d3d5`, tags `w-s1-run1-attempt1..3`; blocking review findings on attempts 2 and 3). Evidence committed in `f258d46`.
 - [x] 1.5 (human) Approve option 2: clarify section 9 (symbolic links, timeout termination, immediate 413, unit tests that need the engine) and prepare WB1′.
 - [x] 1.6 Create baseline WB1′ from the attempt 3 candidate (not accepted): section 9 clarified, regression cases API-15 to API-17 (`expectedCaseCount` 17, 101 cases in total), symbolic-link fixture, reference adapter and planted-defect check, demonstration that the attempt 2 and 3 candidates fail the new cases.
-- [ ] 1.7 Run `npm run factory:run -- --baseline <WB1′> --slice add-web-adapter` with a fresh budget of three attempts and record the evidence.
+- [x] 1.7 Run `npm run factory:run -- --baseline <WB1′> --slice add-web-adapter` with a fresh budget of three attempts and record the evidence. Result: run `2026-12-28T15-37-28-391Z`, ATTEMPTS_EXHAUSTED (candidates `4e5ea4e`, `87d0bb3`, `ab3ed7e`, tags `w-s1-run2-attempt1..3`; every candidate passed 101/101 and its unit tests, every review had blocking findings). Evidence committed in `1fffd56`.
+- [x] 1.8 (human) Decision 2026-12-28: preserve the verdict, start no further run, defer the Web UI initiative and deliver `v2.0.0`. Open findings: `docs/web-ui-deferred.md`. Tasks 2 and 3 are not started.
 
 ## 2. Slice W-S2: web interface (depends on 1)
 

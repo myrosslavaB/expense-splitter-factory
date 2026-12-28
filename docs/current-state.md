@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2.0.0 released locally (release commit `c902339`). All four slices accepted; OpenSpec change archived. The repository has not been published. Web UI change `add-web-interface` approved; baseline WB1 for slice W-S1 (web adapter) prepared.
+Stage: delivered product `v2.0.0` (console application, release commit `c902339`, tag `v2.0.0` → `46844c8`). Web UI initiative deferred after two W-S1 runs ended with ATTEMPTS_EXHAUSTED. Course submission material prepared in `docs/submission/`. The repository has not been published.
 
 ## Approvals
 
@@ -18,6 +18,8 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candida
 - Web slice W-S1 baseline WB1 (branch `web-ui-planning`): F4 to F10 implemented, 14 API cases active (98 cases with the console suite). Approved to launch automatically when all readiness checks pass.
 - W-S1 run 1 on WB1 (`2026-12-28T14-47-55-208Z`): ATTEMPTS_EXHAUSTED, acknowledged. All three candidates passed 98/98 acceptance cases; attempt 1 failed a unit test, attempts 2 and 3 had blocking review findings (symbolic links in `wwwroot`). No candidate accepted. Evidence committed.
 - Option 2 approved 2026-12-28: baseline WB1′ from the attempt 3 candidate (not accepted), section 9 clarified, regression cases API-15 to API-17 (101 cases). A new run with a fresh budget of three attempts is approved once WB1′ passes preflight.
+- W-S1 run 2 on WB1′ (`2026-12-28T15-37-28-391Z`): ATTEMPTS_EXHAUSTED, verdict preserved. All three candidates passed 101/101 and their unit tests; every review had blocking findings. Evidence committed in `1fffd56`.
+- Decision 2026-12-28: no further implementation run, W-S2 not started, Web UI initiative deferred (`docs/web-ui-deferred.md`). `v2.0.0` is the final delivered product for the Software Factories course submission (`docs/submission/`).
 
 ## Checks executed during setup
 
@@ -142,4 +144,15 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Known limitations | KL-1 (`docs/known-limitations.md`) |
 | Privacy audit | `docs/qa/privacy-audit-v2.0.0.md`: no secrets; two open items in history (P-1 old preflight files, P-2 commit metadata) |
 | Evidence | `evidence/release/v2.0.0/release.json`, `evidence/release/v2.0.0/final/`, `docs/release-notes-v2.0.0.md` |
-| Open human items | v1 final delivery approval is still recorded as pending. Publication decision (see the privacy audit). |
+| Open human items | Publication decision (see the privacy audit and `docs/submission/publication-plan.md`). v1 final delivery was approved on 2026-12-28. |
+
+## Web UI initiative (deferred)
+
+| Item | Result |
+|---|---|
+| Proposal | `openspec/changes/add-web-interface` on branch `web-ui-planning`, approved with W1 to W8 and F4 to F10. Not archived. |
+| Baseline WB1 `d8688e6` | 98 cases (84 console, 14 API). Readiness: `evidence/baselines/WB1-d8688e6/readiness.json` |
+| Run 1 `2026-12-28T14-47-55-208Z` | ATTEMPTS_EXHAUSTED, 730 s. Candidates `6fe49e8` (unit test failed), `670e19d` and `2c4d3d5` (blocking review findings). Evidence `f258d46`. |
+| Baseline WB1′ `94668d7` | 101 cases (API-15 to API-17 added). The run 1 candidates fail the new cases for the intended reasons. Readiness: `evidence/baselines/WB1prime-94668d7/readiness.json` |
+| Run 2 `2026-12-28T15-37-28-391Z` | ATTEMPTS_EXHAUSTED, 666 s. Candidates `4e5ea4e`, `87d0bb3`, `ab3ed7e`: 101/101 acceptance and all unit tests, blocking review findings each time. Evidence `1fffd56`. |
+| Status | Deferred. Unresolved findings WF-1 to WF-5 in `docs/web-ui-deferred.md`. |
