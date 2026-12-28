@@ -42,7 +42,7 @@ internal static class Splitter
     private static long AddExpenses(IReadOnlyList<Expense> expenses, Dictionary<long, long> paid)
     {
         long total = 0;
-        foreach (var (payerId, amount, splitParticipants) in expenses)
+        foreach (var (payerId, amount, split) in expenses)
         {
             if (!paid.TryGetValue(payerId, out var paidSoFar))
                 throw new InputException(ErrorCodes.UnknownPayer, $"Payer ID {payerId} is not a participant.");
@@ -50,8 +50,8 @@ internal static class Splitter
                 throw new InputException(ErrorCodes.NonPositiveExpense, $"Expense amount {amount} is not greater than zero.");
             if (amount > long.MaxValue - total)
                 throw new InputException(ErrorCodes.TotalOverflow, "The total of all expenses exceeds the signed 64-bit maximum.");
-            if (splitParticipants is not null)
-                CheckSplit(splitParticipants, paid);
+            if (split is not null)
+                CheckSplit(split, paid);
 
             total += amount;
             paid[payerId] = checked(paidSoFar + amount);
@@ -60,18 +60,25 @@ internal static class Splitter
         return total;
     }
 
-    private static void CheckSplit(IReadOnlyList<long> splitParticipants, Dictionary<long, long> registered)
+    private static void CheckSplit(IReadOnlyList<SplitEntry> split, Dictionary<long, long> registered)
     {
-        if (splitParticipants.Count == 0)
+        if (split.Count == 0)
             throw new InputException(ErrorCodes.EmptySplit, "A split must list at least one participant.");
 
         var seen = new HashSet<long>();
-        foreach (var id in splitParticipants)
+        long totalWeight = 0;
+        foreach (var (id, weight) in split)
         {
             if (!registered.ContainsKey(id))
                 throw new InputException(ErrorCodes.UnknownSplitParticipant, $"Split participant ID {id} is not a participant.");
             if (!seen.Add(id))
                 throw new InputException(ErrorCodes.DuplicateSplitParticipant, $"Participant ID {id} appears more than once in a split.");
+            if (weight < 1)
+                throw new InputException(ErrorCodes.InvalidWeight, $"Weight {weight} of participant ID {id} is less than 1.");
+            if (weight > long.MaxValue - totalWeight)
+                throw new InputException(ErrorCodes.WeightOverflow, "The weights of a split add up to more than the signed 64-bit maximum.");
+
+            totalWeight += weight;
         }
     }
 
@@ -83,29 +90,48 @@ internal static class Splitter
         long pool = 0;
         foreach (var expense in expenses)
         {
-            if (expense.SplitParticipants is null)
-            {
+            if (expense.Split is null)
                 pool = checked(pool + expense.Amount);
-                continue;
-            }
-
-            var splitIds = expense.SplitParticipants.ToArray();
-            Array.Sort(splitIds);
-            AddEqualShares(expense.Amount, splitIds, shares);
+            else
+                AddPortions(expense.Amount, expense.Split, shares);
         }
 
-        AddEqualShares(pool, sortedIds, shares);
+        // With equal weights every remainder ties, so the pool's extra units go to the lowest IDs.
+        AddPortions(pool, Array.ConvertAll(sortedIds, id => new SplitEntry(id, 1)), shares);
         return shares;
     }
 
-    /// <summary>Splits the amount equally; the remainder units go one each to the lowest IDs.</summary>
-    private static void AddEqualShares(long amount, long[] sortedIds, Dictionary<long, long> shares)
+    /// <summary>
+    /// Splits the amount in proportion to the weights, rounding down; the units left over go one each by largest
+    /// remainder, with ties in ascending ID order.
+    /// </summary>
+    private static void AddPortions(long amount, IReadOnlyList<SplitEntry> split, Dictionary<long, long> shares)
     {
-        var (baseShare, remainder) = Math.DivRem(amount, sortedIds.Length);
-        for (var i = 0; i < sortedIds.Length; i++)
+        long totalWeight = 0;
+        foreach (var entry in split)
+            totalWeight = checked(totalWeight + entry.Weight);
+
+        var unallocated = amount;
+        var portions = new (long Id, long Units, long Remainder)[split.Count];
+        for (var i = 0; i < portions.Length; i++)
         {
-            var portion = i < remainder ? checked(baseShare + 1) : baseShare;
-            shares[sortedIds[i]] = checked(shares[sortedIds[i]] + portion);
+            // The product can exceed 64 bits, but the quotient is at most the amount.
+            var (units, remainder) = Int128.DivRem((Int128)amount * split[i].Weight, totalWeight);
+            portions[i] = (split[i].ParticipantId, checked((long)units), checked((long)remainder));
+            unallocated = checked(unallocated - portions[i].Units);
+        }
+
+        Array.Sort(portions, (a, b) =>
+        {
+            var byRemainder = b.Remainder.CompareTo(a.Remainder);
+            return byRemainder != 0 ? byRemainder : a.Id.CompareTo(b.Id);
+        });
+
+        for (var i = 0; i < portions.Length; i++)
+        {
+            var (id, units, _) = portions[i];
+            var portion = i < unallocated ? checked(units + 1) : units;
+            shares[id] = checked(shares[id] + portion);
         }
     }
 }

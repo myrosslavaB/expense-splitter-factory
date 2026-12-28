@@ -195,6 +195,79 @@ public static class AppTests
         CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1", SplitExpense("2,1,1")));
     }
 
+    [UnitTest]
+    public static void AcceptsWeightedSplitInAnyPropertyOrder()
+    {
+        const string expected =
+            """{"total":300,"participants":[{"id":1,"paid":300,"share":200,"balance":100},{"id":2,"paid":0,"share":100,"balance":-100}]}""" + "\n";
+
+        CheckSuccess(Document("1,2", """
+            {"payerId":1,"amount":300,"split":{"type":"weighted","weights":[{"participantId":1,"weight":2},{"participantId":2,"weight":1}]}}
+            """), expected);
+        CheckSuccess(Document("1,2", """
+            {"split":{"weights":[{"weight":1,"participantId":2},{"weight":2,"participantId":1}],"type":"weighted"},"amount":300,"payerId":1}
+            """), expected);
+    }
+
+    [UnitTest]
+    public static void RejectsWrongWeightedSplitStructure()
+    {
+        string[] splits =
+        [
+            """{"type":"weighted"}""",
+            """{"type":"weighted","participants":[1]}""",
+            """{"type":"weighted","participants":[1],"weights":[{"participantId":1,"weight":1}]}""",
+            """{"type":"equal","weights":[{"participantId":1,"weight":1}]}""",
+            """{"type":"Weighted","weights":[{"participantId":1,"weight":1}]}""",
+            """{"weights":[{"participantId":1,"weight":1}]}""",
+            """{"type":"weighted","weights":[],"weights":[]}""",
+            """{"type":"weighted","weights":[],"note":"x"}""",
+            """{"type":"weighted","weights":null}""",
+            """{"type":"weighted","weights":{}}""",
+            """{"type":"weighted","weights":[1]}""",
+            """{"type":"weighted","weights":[null]}""",
+            """{"type":"weighted","weights":[{"participantId":1}]}""",
+            """{"type":"weighted","weights":[{"weight":1}]}""",
+            """{"type":"weighted","weights":[{"participantId":1,"weight":1.5}]}""",
+            """{"type":"weighted","weights":[{"participantId":1,"weight":"1"}]}""",
+            """{"type":"weighted","weights":[{"participantId":1e0,"weight":1}]}""",
+            """{"type":"weighted","weights":[{"participantId":1,"weight":1,"note":"x"}]}""",
+            """{"type":"weighted","weights":[{"participantId":1,"weight":1,"weight":1}]}""",
+        ];
+        foreach (var split in splits)
+            CheckError("INVALID_SCHEMA", Document("1", "{\"payerId\":1,\"amount\":10,\"split\":" + split + "}"));
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidWeights()
+    {
+        CheckError("EMPTY_SPLIT", Document("1,2", WeightedExpense()));
+        CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1,2", WeightedExpense(("1", "1"), ("3", "1"))));
+        CheckError("DUPLICATE_SPLIT_PARTICIPANT", Document("1,2", WeightedExpense(("1", "1"), ("1", "2"))));
+        CheckError("INVALID_WEIGHT", Document("1,2", WeightedExpense(("1", "0"), ("2", "1"))));
+        CheckError("INVALID_WEIGHT", Document("1,2", WeightedExpense(("1", "-1"), ("2", "1"))));
+        CheckError("WEIGHT_OVERFLOW", Document("1,2", WeightedExpense(("1", "9223372036854775807"), ("2", "1"))));
+        CheckError("OUT_OF_RANGE", Document("1,2", WeightedExpense(("1", "9223372036854775808"), ("2", "1"))));
+        CheckError("OUT_OF_RANGE", Document("1,2", WeightedExpense(("9223372036854775808", "1"))));
+    }
+
+    [UnitTest]
+    public static void ReportsFirstWeightErrorInValidationOrder()
+    {
+        // Each entry is checked completely before the next one.
+        CheckError("INVALID_WEIGHT", Document("1,2", WeightedExpense(("1", "0"), ("3", "1"))));
+        CheckError("WEIGHT_OVERFLOW",
+            Document("1,2", WeightedExpense(("1", "9223372036854775807"), ("2", "1"), ("3", "1"))));
+        // Within an entry: registered, then unique, then weight.
+        CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1,2", WeightedExpense(("3", "0"))));
+        CheckError("DUPLICATE_SPLIT_PARTICIPANT", Document("1,2", WeightedExpense(("1", "1"), ("1", "0"))));
+    }
+
+    private static string WeightedExpense(params (string Id, string Weight)[] entries) =>
+        "{\"payerId\":1,\"amount\":10,\"split\":{\"type\":\"weighted\",\"weights\":["
+        + string.Join(",", entries.Select(e => "{\"participantId\":" + e.Id + ",\"weight\":" + e.Weight + "}"))
+        + "]}}";
+
     private static string Split(string participants) =>
         "\"split\":{\"type\":\"equal\",\"participants\":[" + participants + "]}";
 
