@@ -1,0 +1,36 @@
+{
+  "baseline": "d5032442aaaadd9e715e00b87f4ed2415f4e39fe",
+  "candidate": "0f5c0846ca0000b4a29baaab900459c8a5824846",
+  "method": "Line-level git diff of tests/ExpenseSplitter.Tests between the baseline (S1 tests, unchanged from candidate d50defe) and the candidate. An earlier test is unchanged when no line of the earlier test files is deleted or replaced. Test names come from the [UnitTest] attributes.",
+  "earlierTests": 31,
+  "earlierTestsBreakdown": "22 v1 tests + 9 S1 tests",
+  "candidateTests": 41,
+  "earlierTestsMissingInCandidate": [],
+  "deletedOrReplacedLinesInEarlierTestFiles": 0,
+  "perFile": [
+    {
+      "file": "tests/ExpenseSplitter.Tests/AppTests.cs",
+      "added": 73,
+      "deleted": 0
+    },
+    {
+      "file": "tests/ExpenseSplitter.Tests/SplitterTests.cs",
+      "added": 54,
+      "deleted": 0
+    }
+  ],
+  "addedTests": [
+    "AcceptsWeightedSplitInAnyPropertyOrder",
+    "RejectsWrongWeightedSplitStructure",
+    "RejectsInvalidWeights",
+    "ReportsFirstWeightErrorInValidationOrder",
+    "SplitsInProportionToWeights",
+    "GivesWeightedUnitsToLargestRemainders",
+    "BreaksRemainderTiesByLowestId",
+    "TreatsEqualWeightsAsEqualSplit",
+    "CombinesPoolWithEqualAndWeightedSplits",
+    "AllocatesMaximumAmountExactly"
+  ],
+  "testChangeJustificationComments": "none",
+  "conclusion": "NO_EARLIER_TEST_DELETED_MODIFIED_OR_WEAKENED"
+}

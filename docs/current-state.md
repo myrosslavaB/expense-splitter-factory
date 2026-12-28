@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). Baseline B2 for slice S2 ready; S2 factory run launched. Slice S3 not started.
+Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 accepted on B2 (candidate `0f5c084`). Waiting for slice approval. Slice S3 not started.
 
 ## Approvals
 
@@ -10,7 +10,7 @@ Stage: v2 slice S1 approved (candidate `d50defe`). Baseline B2 for slice S2 read
 - v1 final delivery: pending.
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
 - v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
-- v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass.
+- v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approval pending.
 
 ## Checks executed during setup
 
@@ -88,3 +88,14 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Independent review | Reference oracle agrees 71 of 71. Independent check passes 53 of 53: allocation recomputed from the definition, 1304 reorderings, 128-bit bounds, 5 of 5 planted errors flagged, 11 of 11 mutants failed by S2 cases (`docs/qa/s2-independent-check.json`) |
 | S1 candidate against B2 | REJECTED 55 of 71: all 53 earlier cases pass, 16 weighted cases fail with `INVALID_SCHEMA`, AC-69 and AC-70 pass (schema errors S1 already gives) |
 | Evidence | `evidence/baselines/B2-d503244/readiness.json` |
+
+## v2 slice S2 implementation run
+
+| Item | Result |
+|---|---|
+| Run | `npm run factory:run -- --baseline d5032442aaaadd9e715e00b87f4ed2415f4e39fe --slice add-weighted-splitting`, run `2026-12-28T13-19-22-999Z`, exit 0, 147.9 s, 1 of 3 attempts |
+| Candidate | `0f5c0846ca0000b4a29baaab900459c8a5824846` on `factory/2026-12-28T13-19-22-999Z` |
+| acceptance-test | ACCEPTED, 71 of 71 expected, executed and passed (all 53 earlier cases included) |
+| Unit tests | 41 of 41 passed. All 31 earlier tests kept, no line deleted or changed, 10 added (`unit-test-comparison.json`) |
+| Codex review | APPROVED, 0 blocking. 1 medium finding: input over 2 GiB is not answered with `INVALID_JSON` (known limitation KL-1, unchanged since v1) |
+| Evidence | `evidence/runs/2026-12-28T13-19-22-999Z.json`, `evidence/0f5c0846ca0000b4a29baaab900459c8a5824846/` |
