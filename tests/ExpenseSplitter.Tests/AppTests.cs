@@ -129,6 +129,78 @@ public static class AppTests
         CheckError("NON_POSITIVE_EXPENSE", Document("1", """{"payerId":1,"amount":0},{"payerId":9,"amount":1}"""));
     }
 
+    [UnitTest]
+    public static void AcceptsSplitInAnyPropertyOrder()
+    {
+        const string expected =
+            """{"total":300,"participants":[{"id":1,"paid":300,"share":0,"balance":300},{"id":2,"paid":0,"share":150,"balance":-150},{"id":3,"paid":0,"share":150,"balance":-150}]}""" + "\n";
+
+        CheckSuccess(
+            Document("1,2,3", """{"payerId":1,"amount":300,"split":{"type":"equal","participants":[2,3]}}"""), expected);
+        CheckSuccess(
+            Document("1,2,3", """{"split":{"participants":[3,2],"type":"equal"},"amount":300,"payerId":1}"""), expected);
+    }
+
+    [UnitTest]
+    public static void RejectsWrongSplitStructure()
+    {
+        string[] splits =
+        [
+            "null", "[]", "1", "\"equal\"", "{}",
+            """{"type":"equal"}""",
+            """{"participants":[1]}""",
+            """{"type":"percent","participants":[1]}""",
+            """{"type":"Equal","participants":[1]}""",
+            """{"type":null,"participants":[1]}""",
+            """{"type":1,"participants":[1]}""",
+            """{"type":"\ud800","participants":[1]}""",
+            """{"type":"equal","participants":null}""",
+            """{"type":"equal","participants":1}""",
+            """{"type":"equal","participants":[1.0]}""",
+            """{"type":"equal","participants":["1"]}""",
+            """{"type":"equal","participants":[1],"weights":[1]}""",
+            """{"type":"equal","participants":[1],"note":"x"}""",
+            """{"type":"equal","type":"equal","participants":[1]}""",
+        ];
+        foreach (var split in splits)
+            CheckError("INVALID_SCHEMA", Document("1", $$"""{"payerId":1,"amount":10,"split":{{split}}}"""));
+
+        CheckError("INVALID_SCHEMA", Document("1", $$"""{"payerId":1,"amount":10,{{Split("1")}},{{Split("1")}}}"""));
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidSplitParticipants()
+    {
+        CheckError("OUT_OF_RANGE", Document("1", SplitExpense("9223372036854775808")));
+        CheckError("EMPTY_SPLIT", Document("1,2", SplitExpense("")));
+        CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1,2", SplitExpense("1,3")));
+        CheckError("DUPLICATE_SPLIT_PARTICIPANT", Document("1,2", SplitExpense("2,2")));
+    }
+
+    [UnitTest]
+    public static void ReportsFirstSplitErrorInValidationOrder()
+    {
+        // Schema and range come before business rules, even in a later expense.
+        CheckError("INVALID_SCHEMA", Document("1", SplitExpense("99") + """,{"payerId":1,"amount":"x"}"""));
+        CheckError("OUT_OF_RANGE", Document("1", SplitExpense("") + "," + SplitExpense("9223372036854775808")));
+        // Participants, payer, amount and total come before the same expense's split.
+        CheckError("DUPLICATE_PARTICIPANT", Document("1,1", SplitExpense("5")));
+        CheckError("UNKNOWN_PAYER", Document("1", $$"""{"payerId":9,"amount":10,{{Split("")}}}"""));
+        CheckError("NON_POSITIVE_EXPENSE", Document("1", $$"""{"payerId":1,"amount":0,{{Split("")}}}"""));
+        CheckError("TOTAL_OVERFLOW",
+            Document("1", """{"payerId":1,"amount":9223372036854775807},""" + SplitExpense("")));
+        // Expenses, and the participants within a split, are checked in input order.
+        CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1", SplitExpense("2") + """,{"payerId":9,"amount":10}"""));
+        CheckError("DUPLICATE_SPLIT_PARTICIPANT", Document("1", SplitExpense("1,1,2")));
+        CheckError("UNKNOWN_SPLIT_PARTICIPANT", Document("1", SplitExpense("2,1,1")));
+    }
+
+    private static string Split(string participants) =>
+        "\"split\":{\"type\":\"equal\",\"participants\":[" + participants + "]}";
+
+    private static string SplitExpense(string participants) =>
+        "{\"payerId\":1,\"amount\":10," + Split(participants) + "}";
+
     private static string Document(string participants, string expenses = "") =>
         "{\"participants\":[" + participants + "],\"expenses\":[" + expenses + "]}";
 
