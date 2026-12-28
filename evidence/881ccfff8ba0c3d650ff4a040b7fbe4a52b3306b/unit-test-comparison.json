@@ -1,0 +1,38 @@
+{
+  "baseline": "fb8c8f8220e48f50db2f915c78e3ed343d7f358f",
+  "candidate": "881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b",
+  "method": "Line-level git diff of tests/ExpenseSplitter.Tests between the baseline (S2 tests, unchanged from candidate 0f5c084) and the candidate. An earlier test is unchanged when no line of the earlier test files is deleted or replaced. Test names come from the [UnitTest] attributes.",
+  "earlierTests": 41,
+  "earlierTestsBreakdown": "22 v1 + 9 S1 + 10 S2 tests",
+  "candidateTests": 52,
+  "earlierTestsMissingInCandidate": [],
+  "deletedOrReplacedLinesInEarlierTestFiles": 0,
+  "perFile": [
+    {
+      "file": "tests/ExpenseSplitter.Tests/AppTests.cs",
+      "added": 30,
+      "deleted": 0
+    },
+    {
+      "file": "tests/ExpenseSplitter.Tests/SettlerTests.cs",
+      "added": 68,
+      "deleted": 0,
+      "note": "new file"
+    }
+  ],
+  "addedTests": [
+    "AppTests.WritesSettlementsOnlyWhenRequested",
+    "AppTests.RejectsInvalidSettle",
+    "AppTests.ValidatesInputWhenSettlementIsRequested",
+    "SettlerTests.SettlesSeveralDebtorsWithOneCreditor",
+    "SettlerTests.SettlesOneDebtorWithSeveralCreditors",
+    "SettlerTests.SkipsZeroBalances",
+    "SettlerTests.CarriesOutstandingAmountsAcrossTransfers",
+    "SettlerTests.MovesToNextPairWhenBothReachZero",
+    "SettlerTests.ReturnsNoTransfersWhenAllBalancesAreZero",
+    "SettlerTests.SettlesMaximumAmounts",
+    "SettlerTests.OmitsSettlementsUnlessRequested"
+  ],
+  "testChangeJustificationComments": "none",
+  "conclusion": "NO_EARLIER_TEST_DELETED_MODIFIED_OR_WEAKENED"
+}

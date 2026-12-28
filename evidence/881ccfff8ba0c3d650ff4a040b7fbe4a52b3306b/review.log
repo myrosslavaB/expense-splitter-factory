@@ -1,0 +1,9 @@
+{"type":"thread.started","thread_id":"01a2bcda-7b8e-7dd0-a65f-1f7a0f50f5d7"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"summary\":\"Static review found no concrete defects in specification compliance, correctness, security, or edge-case handling. The supplied tests were reviewed but not executed.\",\"findings\":[]}","phase":"final_answer"}}
+{"type":"turn.completed","usage":{"input_tokens":33857,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":66,"reasoning_output_tokens":19}}
+
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.

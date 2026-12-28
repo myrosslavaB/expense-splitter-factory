@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). Baseline B3 for slice S3 ready; S3 factory run launched.
+Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2 slice S3 accepted on B3 (candidate `881ccff`). Waiting for slice approval, then task 4 (regression, archive, delivery).
 
 ## Approvals
 
@@ -11,7 +11,7 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candida
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
 - v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
 - v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s2-accepted`.
-- v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass.
+- v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approval pending.
 
 ## Checks executed during setup
 
@@ -113,3 +113,14 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Independent review | Reference oracle agrees 84 of 84. Independent check passes 50 of 50: settlement invariants and verifier F2 on every expected settlement, recomputation from the input, 5226 reorderings, 5 of 5 planted errors flagged, 11 of 11 mutants failed (`docs/qa/s3-independent-check.json`) |
 | S2 candidate against B3 | REJECTED 73 of 84: all 71 earlier cases pass; 11 settle cases fail with `INVALID_SCHEMA`; AC-81 and AC-84 pass |
 | Evidence | `evidence/baselines/B3-fb8c8f8/readiness.json` |
+
+## v2 slice S3 implementation run
+
+| Item | Result |
+|---|---|
+| Run | `npm run factory:run -- --baseline fb8c8f8220e48f50db2f915c78e3ed343d7f358f --slice add-settlement`, run `2026-12-28T13-30-56-520Z`, exit 0, 115.1 s, 1 of 3 attempts |
+| Candidate | `881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b` on `factory/2026-12-28T13-30-56-520Z` |
+| acceptance-test | ACCEPTED, 84 of 84 expected, executed and passed (all 71 earlier cases and regression case AC-84 included) |
+| Unit tests | 52 of 52 passed. All 41 earlier tests kept, no line deleted or changed, 11 added (new file `SettlerTests.cs`) |
+| Codex review | APPROVED, 0 findings |
+| Evidence | `evidence/runs/2026-12-28T13-30-56-520Z.json`, `evidence/881ccfff8ba0c3d650ff4a040b7fbe4a52b3306b/` |
