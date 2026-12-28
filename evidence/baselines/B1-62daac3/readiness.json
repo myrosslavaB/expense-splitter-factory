@@ -1,0 +1,93 @@
+{
+  "baseline": "62daac3d6123ab97dacdcc6d57d804d2e6d64368",
+  "slice": "add-expense-scope",
+  "parent": "71f5fe4 (v2-planning, on top of v1.0.0 = 4e7cce8)",
+  "expectedCaseCount": 53,
+  "caseRanges": {
+    "v1Unchanged": "AC-1..AC-35",
+    "slice1": "AC-36..AC-53"
+  },
+  "pendingSlices": {
+    "S2": "AC-54..AC-71 (suite 71), not in B1",
+    "S3": "AC-72..AC-83 (suite 83), not in B1"
+  },
+  "node": "v24.21.0",
+  "gates": [
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 4502
+    },
+    {
+      "command": "npm run spec:validate",
+      "exitCode": 0,
+      "durationMs": 1628,
+      "result": "2 passed, 0 failed"
+    },
+    {
+      "command": "npm run check:trace",
+      "exitCode": 0,
+      "durationMs": 942,
+      "result": "21 requirements, 0 failures, 1 warning (active OpenSpec change not archived, expected)"
+    },
+    {
+      "command": "npm run factory:test",
+      "exitCode": 0,
+      "durationMs": 35053,
+      "result": "19 of 19 passed"
+    },
+    {
+      "command": "node docs/qa/reference-oracle.mjs acceptance/cases.json docs/qa/acceptance-review-s1.json",
+      "exitCode": 0,
+      "result": "53 of 53 agree, suite sha256 f63b2e73b01b1d997e9084127af9afc4c056933483f152411f15969855b8e645",
+      "mutationCheck": "5 of 5 deliberately wrong expectations flagged (AC-4, AC-37, AC-38, AC-51, AC-52)"
+    },
+    {
+      "command": "npm run factory:preflight",
+      "exitCode": 0,
+      "durationMs": 12000,
+      "result": "23 of 23 checks passed",
+      "at": "2026-12-28T12:49:23.211Z",
+      "file": "docs/qa/preflight.json",
+      "note": "The Codex probe listed tool events file_change(failed),exec. The file change was rejected (approval refused), 0 completed commands or file changes were detected, and the workspace was unchanged. A repeated reviewer probe made no tool calls, so the exec event could not be reproduced; raw events of the preflight run were not kept."
+    },
+    {
+      "command": "npm run acceptance-test -- --baseline 62daac3d6123ab97dacdcc6d57d804d2e6d64368 --candidate v1.0.0 --evidence evidence/baselines/B1-62daac3",
+      "exitCode": 1,
+      "durationMs": 26415,
+      "result": "REJECTED 40/53",
+      "v1CasesFailed": [],
+      "newCasesFailed": [
+        "AC-36",
+        "AC-37",
+        "AC-38",
+        "AC-39",
+        "AC-40",
+        "AC-41",
+        "AC-42",
+        "AC-43",
+        "AC-48",
+        "AC-49",
+        "AC-50",
+        "AC-51",
+        "AC-52"
+      ],
+      "newCasesPassedOnV1": [
+        "AC-44",
+        "AC-45",
+        "AC-46",
+        "AC-47",
+        "AC-53"
+      ],
+      "interpretation": "Expected. v1.0.0 passes all v1 cases, fails every new case that requires v2 behavior, and passes the 5 new INVALID_SCHEMA cases because v1 rejects any split."
+    }
+  ],
+  "checks": {
+    "integrityViolations": [],
+    "workingTreeClean": true,
+    "v1CasesByteIdentical": true,
+    "applicationSourceChangedSinceV1": false
+  },
+  "launchCommand": "npm run factory:run -- --baseline 62daac3d6123ab97dacdcc6d57d804d2e6d64368 --slice add-expense-scope",
+  "launched": false
+}

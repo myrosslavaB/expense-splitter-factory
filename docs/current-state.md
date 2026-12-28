@@ -1,14 +1,15 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v1 complete (tag `v1.0.0`, known-defect experiment done, known limitation KL-1 documented). v2 change proposal drafted, awaiting approval.
+Stage: v1 complete (`v1.0.0`). v2 slice S1 baseline B1 `62daac3` prepared and preflighted. Waiting for approval to launch the S1 implementation.
 
 ## Approvals
 
 - Product specification: approved.
 - Implementation: approved (baseline `4015027`).
 - v1 final delivery: pending.
-- v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): pending.
+- v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
+- v2 S1 implementation on B1: pending.
 
 ## Checks executed during setup
 
@@ -50,3 +51,14 @@ The skeleton checks ran in a temporary Git repository before the baseline commit
 Evidence in Git is sanitized as described in `evidence/SANITIZATION.json`. The raw originals stay local in the git-ignored `evidence-raw/`.
 
 Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been run.
+
+## v2 slice S1 baseline B1
+
+| Item | Result |
+|---|---|
+| Baseline | `62daac3d6123ab97dacdcc6d57d804d2e6d64368` (slice `add-expense-scope`) |
+| Acceptance suite | 53 cases expected and present: AC-1 to AC-35 unchanged, AC-36 to AC-53 new. S2 and S3 cases pending. |
+| Factory changes | F1 (expected case count), F2 (settlement invariants), F3 (`--slice`) |
+| Gates | build, spec:validate, check:trace, factory:test (19 of 19) and factory:preflight (23 of 23) passed. Reference oracle agrees 53 of 53. |
+| v1.0.0 against B1 | REJECTED 40 of 53: all v1 cases pass, 13 new cases fail as expected |
+| Evidence | `evidence/baselines/B1-62daac3/readiness.json` |

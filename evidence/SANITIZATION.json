@@ -49,6 +49,20 @@
       }
     },
     {
+      "file": "evidence/baselines/B1-62daac3/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/build.log",
+      "rawSha256": "85cad39fe7f12cecf431a6dc992f9ce7edede2fc9c8d9946c6e47c39d74a2a4f",
+      "sanitizedSha256": "85cad39fe7f12cecf431a6dc992f9ce7edede2fc9c8d9946c6e47c39d74a2a4f",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/baselines/B1-62daac3/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/verification.json",
+      "rawSha256": "1dc4e83ba20d7f40831d0736dc3ff316e09f41e76dff441f85e9dc9f99cf3e54",
+      "sanitizedSha256": "6bcabc910fb9d70d31639548966989282d8cc12179065e3fe105a2a30d37b4a4",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
       "file": "evidence/experiments/v1-rounding-defect/39c469e55bb269da6596b08263cdd55b3b34844a/build.log",
       "rawSha256": "2b2200cb7eb393179171e873d506030ba2346df4b9873bf73431ae26bc5710e0",
       "sanitizedSha256": "2b2200cb7eb393179171e873d506030ba2346df4b9873bf73431ae26bc5710e0",
