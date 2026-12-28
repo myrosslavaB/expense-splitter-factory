@@ -1,13 +1,14 @@
 # Current State
 
 Date: 2026-12-28
-Stage: Factory setup and preflight complete. Docker sandbox for candidate code added and preflighted. Waiting for approval to implement on the new baseline.
+Stage: v1 implemented (tag `v1.0.0`) and known-defect experiment complete. v2 change proposal drafted, awaiting approval.
 
 ## Approvals
 
 - Product specification: approved.
-- Implementation: pending.
-- Final delivery: pending.
+- Implementation: approved (baseline `4015027`).
+- v1 final delivery: pending.
+- v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): pending.
 
 ## Checks executed during setup
 
@@ -24,10 +25,28 @@ Stage: Factory setup and preflight complete. Docker sandbox for candidate code a
 
 The skeleton checks ran in a temporary Git repository before the baseline commit.
 
-## Not yet executed
+## v1 implementation run
 
-- Implementation run with Claude Code and Codex review.
-- Known rounding defect rejection.
-- Corrected candidate acceptance.
+| Item | Result |
+|---|---|
+| Run | `npm run factory:run -- --baseline 4015027`, run `2026-12-28T12-15-47-127Z`, exit 0, 135.8 s, 1 of 3 attempts |
+| Accepted candidate | `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d`, tagged `v1.0.0` |
+| acceptance-test | ACCEPTED, 35 of 35 |
+| Unit tests | 22 of 22 passed |
+| Codex review | APPROVED, 0 blocking findings, 1 medium finding (input over 2 GiB) |
+| Evidence | `evidence/runs/2026-12-28T12-15-47-127Z.json`, `evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/` |
+
+## Known-defect experiment (factory plan stage 4)
+
+| Item | Result |
+|---|---|
+| Defective candidate | `39c469e55bb269da6596b08263cdd55b3b34844a` on branch `experiment/v1-rounding-defect`. It is `v1.0.0` with one line changed in `Splitter.cs`: remainder units are not allocated. |
+| Verifier | `npm run acceptance-test -- --baseline 4015027 --candidate <sha>`, using the verifier and the 35 cases stored in `4015027` |
+| Defective candidate | REJECTED, 29 of 35, exit 1. Failed AC-3, AC-4, AC-5, AC-7, AC-10, AC-11. |
+| Accepted candidate, same verifier | ACCEPTED, 35 of 35, exit 0 |
+| Attribution | The failed cases are exactly the cases whose total has a remainder. Each failing output equals the predicted base-share-only output, and every other case is identical to `v1.0.0`. |
+| Evidence | `evidence/experiments/v1-rounding-defect/` (`attribution.json`, `console-runs.json`, per-candidate `verification.json`) |
+
+Evidence in Git is sanitized as described in `evidence/SANITIZATION.json`. The raw originals stay local in the git-ignored `evidence-raw/`.
 
 Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been run.

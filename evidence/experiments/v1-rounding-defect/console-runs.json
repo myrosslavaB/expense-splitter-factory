@@ -1,0 +1,24 @@
+[
+  {
+    "candidate": "39c469e55bb269da6596b08263cdd55b3b34844a",
+    "command": "npm run acceptance-test -- --baseline 4015027 --candidate 39c469e55bb269da6596b08263cdd55b3b34844a --evidence evidence/experiments/v1-rounding-defect",
+    "startedAt": "2026-12-28T12:35:23Z",
+    "exitCode": 1,
+    "durationMs": 19044,
+    "node": "v24.21.0",
+    "output": [
+      "acceptance-test: REJECTED candidate=39c469e55bb269da6596b08263cdd55b3b34844a baseline=4015027629acca8860ca482920dbdb4179a16327 passed=29/35"
+    ]
+  },
+  {
+    "candidate": "4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d",
+    "command": "npm run acceptance-test -- --baseline 4015027 --candidate 4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d --evidence evidence/experiments/v1-rounding-defect",
+    "startedAt": "2026-12-28T12:35:42Z",
+    "exitCode": 0,
+    "durationMs": 18259,
+    "node": "v24.21.0",
+    "output": [
+      "acceptance-test: ACCEPTED candidate=4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d baseline=4015027629acca8860ca482920dbdb4179a16327 passed=35/35"
+    ]
+  }
+]

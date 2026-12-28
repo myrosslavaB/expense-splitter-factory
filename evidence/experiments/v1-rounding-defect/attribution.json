@@ -1,0 +1,575 @@
+{
+  "experiment": "v1 known rounding defect (docs/factory-plan.md stage 4)",
+  "method": "acceptance-test",
+  "baseline": "4015027629acca8860ca482920dbdb4179a16327",
+  "acceptedCandidate": "4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d",
+  "defectiveCandidate": "39c469e55bb269da6596b08263cdd55b3b34844a",
+  "defectBranch": "experiment/v1-rounding-defect",
+  "acceptanceSuite": {
+    "source": "git show 4015027629acca8860ca482920dbdb4179a16327:acceptance/cases.json",
+    "sha256": "d2cb99ed06a013664e2bde6680156eb9c63765aeda6bb455c2c957d7bd191c08",
+    "cases": 35
+  },
+  "verifierSource": "factory/verify.mjs exported from 4015027629acca8860ca482920dbdb4179a16327 (verifyFromBaseline)",
+  "verdicts": {
+    "39c469e55bb269da6596b08263cdd55b3b34844a": {
+      "verdict": "REJECTED",
+      "summary": {
+        "total": 35,
+        "executed": 35,
+        "passed": 29,
+        "failed": 6
+      }
+    },
+    "4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d": {
+      "verdict": "ACCEPTED",
+      "summary": {
+        "total": 35,
+        "executed": 35,
+        "passed": 35,
+        "failed": 0
+      }
+    }
+  },
+  "failedCases": [
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-7",
+    "AC-10",
+    "AC-11"
+  ],
+  "casesWithRemainder": [
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-7",
+    "AC-10",
+    "AC-11"
+  ],
+  "checks": {
+    "diffIsOneLineInSplitter": "1\t1\tsrc/ExpenseSplitter/Splitter.cs",
+    "acceptedAllPassed": true,
+    "defectiveRejected": true,
+    "defectiveBuildSucceeded": true,
+    "failedCasesEqualRemainderCases": true,
+    "everyFailureMatchesDefectPrediction": true,
+    "everyOtherCaseIdenticalToAccepted": true,
+    "sameVerifierAndSuite": true
+  },
+  "conclusion": "REJECTION_CAUSED_BY_INTENDED_DEFECT",
+  "cases": [
+    {
+      "id": "AC-1",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-2",
+      "requirements": [
+        "FR-2",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-3",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "1",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":-33,\"id\":1,\"paid\":0,\"share\":33},{\"balance\":-33,\"id\":2,\"paid\":0,\"share\":33},{\"balance\":67,\"id\":3,\"paid\":100,\"share\":33}],\"total\":100}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-4",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "2",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":-3,\"id\":10,\"paid\":0,\"share\":3},{\"balance\":-3,\"id\":20,\"paid\":0,\"share\":3},{\"balance\":8,\"id\":30,\"paid\":11,\"share\":3}],\"total\":11}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-5",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "2",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":0,\"id\":1,\"paid\":0,\"share\":0},{\"balance\":2,\"id\":2,\"paid\":2,\"share\":0},{\"balance\":0,\"id\":3,\"paid\":0,\"share\":0}],\"total\":2}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-6",
+      "requirements": [
+        "FR-3",
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-7",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "1",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":-1,\"id\":9,\"paid\":0,\"share\":1},{\"balance\":-1,\"id\":10,\"paid\":0,\"share\":1},{\"balance\":3,\"id\":100,\"paid\":4,\"share\":1}],\"total\":4}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-8",
+      "requirements": [
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-9",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-10",
+      "requirements": [
+        "FR-11",
+        "FR-10"
+      ],
+      "kind": "success",
+      "remainder": "5",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":705,\"id\":4,\"paid\":1001,\"share\":296},{\"balance\":-296,\"id\":8,\"paid\":0,\"share\":296},{\"balance\":481,\"id\":15,\"paid\":777,\"share\":296},{\"balance\":-296,\"id\":16,\"paid\":0,\"share\":296},{\"balance\":-296,\"id\":23,\"paid\":0,\"share\":296},{\"balance\":-293,\"id\":42,\"paid\":3,\"share\":296}],\"total\":1781}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-11",
+      "requirements": [
+        "NFR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "1",
+      "acceptedPassed": true,
+      "defectivePassed": false,
+      "defectiveFailure": "output mismatch: {\"participants\":[{\"balance\":4611686018427387904,\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387903},{\"balance\":-4611686018427387903,\"id\":2,\"paid\":0,\"share\":4611686018427387903}],\"total\":9223372036854775807}",
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": false
+    },
+    {
+      "id": "AC-12",
+      "requirements": [
+        "NFR-1",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-13",
+      "requirements": [
+        "NFR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "kind": "success",
+      "remainder": "0",
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": true,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-14",
+      "requirements": [
+        "FR-6",
+        "NFR-3"
+      ],
+      "kind": "error DUPLICATE_PARTICIPANT",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-15",
+      "requirements": [
+        "FR-7",
+        "NFR-3"
+      ],
+      "kind": "error UNKNOWN_PAYER",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-16",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "kind": "error NON_POSITIVE_EXPENSE",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-17",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "kind": "error NON_POSITIVE_EXPENSE",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-18",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_JSON",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-19",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_JSON",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-20",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_JSON",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-21",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-22",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-23",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-24",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-25",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-26",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-27",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-28",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_SCHEMA",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-29",
+      "requirements": [
+        "FR-9",
+        "NFR-4",
+        "NFR-3"
+      ],
+      "kind": "error OUT_OF_RANGE",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-30",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error NO_PARTICIPANTS",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-31",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_PARTICIPANT_ID",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-32",
+      "requirements": [
+        "NFR-4",
+        "NFR-3"
+      ],
+      "kind": "error TOTAL_OVERFLOW",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-33",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "kind": "error INVALID_ARGUMENTS",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-34",
+      "requirements": [
+        "FR-6",
+        "FR-7",
+        "NFR-3"
+      ],
+      "kind": "error DUPLICATE_PARTICIPANT",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    },
+    {
+      "id": "AC-35",
+      "requirements": [
+        "FR-7",
+        "FR-8",
+        "NFR-3"
+      ],
+      "kind": "error UNKNOWN_PAYER",
+      "remainder": null,
+      "acceptedPassed": true,
+      "defectivePassed": true,
+      "defectiveFailure": null,
+      "defectiveOutputMatchesPrediction": null,
+      "sameResultAsAccepted": true
+    }
+  ]
+}

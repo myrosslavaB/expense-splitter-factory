@@ -1,0 +1,112 @@
+{
+  "policy": [
+    "Absolute paths under the user's profile replaced with %USERPROFILE%; the OS user name and display name replaced with <user>.",
+    "In Claude Code stream logs, the values of session_id, uuid, credential_expires_at and rate_limit_info are replaced with <redacted>.",
+    "Nothing else is changed: verdicts, SHAs, commands, exit codes, durations, case results, findings and tool output are kept.",
+    "Raw originals are kept outside Git in evidence-raw/ (git-ignored); rawSha256 identifies each original."
+  ],
+  "files": [
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/build.log",
+      "rawSha256": "0ac622883eec78f30153231a65a21628ffd246a3e9d1f071c280b303f0e1912b",
+      "sanitizedSha256": "0ac622883eec78f30153231a65a21628ffd246a3e9d1f071c280b303f0e1912b",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/review.json",
+      "rawSha256": "7a8b35889fae517ec4480d74445246838f1f4ca04046a8dd73b3d4c7c25e71b4",
+      "sanitizedSha256": "62c529483b6cd38f94c245306528ff3094f2d75c4ca1061d9951d576ea227d38",
+      "redactions": {
+        "%USERPROFILE%": 3
+      }
+    },
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/review.log",
+      "rawSha256": "4c416ebc9e4316526a8333c5fddc413ee9a3f248e541499c42f9699b1769462c",
+      "sanitizedSha256": "4c416ebc9e4316526a8333c5fddc413ee9a3f248e541499c42f9699b1769462c",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/unit-tests.json",
+      "rawSha256": "4365f065778399852e64ddd5785a768f1f8c34af1f6e17f3653e4711922ace27",
+      "sanitizedSha256": "2c2b0d8017daf39ee05663ed7901907e891da16683e40e7a8d9f1e88473fd988",
+      "redactions": {
+        "%USERPROFILE%": 2
+      }
+    },
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/unit-tests.log",
+      "rawSha256": "114492f17d00142535877bbbea41b4ef222da0c1b89d3cc3179dfeef3f65894b",
+      "sanitizedSha256": "114492f17d00142535877bbbea41b4ef222da0c1b89d3cc3179dfeef3f65894b",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/verification.json",
+      "rawSha256": "3e5d0185cef3c5f8f12068398d298c3167e65bcbf5687290b7749d3d0ee6c73e",
+      "sanitizedSha256": "1d68b512806c35bacd765a7b9c84e450690e81018dfc16135048e2b9a5ce77b4",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/39c469e55bb269da6596b08263cdd55b3b34844a/build.log",
+      "rawSha256": "2b2200cb7eb393179171e873d506030ba2346df4b9873bf73431ae26bc5710e0",
+      "sanitizedSha256": "2b2200cb7eb393179171e873d506030ba2346df4b9873bf73431ae26bc5710e0",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/39c469e55bb269da6596b08263cdd55b3b34844a/verification.json",
+      "rawSha256": "3b772cd71fb512c6efffe03102c1763799af19df3b7836e2ec26378c6794481d",
+      "sanitizedSha256": "b2b5bd4d2b63620e61677b85e40788705e3963d0fb720237579af3731e08dde5",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/build.log",
+      "rawSha256": "ac205d32e0a69574798df613734a64cb5dfb5e9f1f511528264a7482948440ab",
+      "sanitizedSha256": "ac205d32e0a69574798df613734a64cb5dfb5e9f1f511528264a7482948440ab",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/verification.json",
+      "rawSha256": "c1ca9e7ddf0809a4380f5d5bb249856da79f770fe2053c2dbcccb0c7ce14c260",
+      "sanitizedSha256": "c4d16d9235219019a2607880078e3a1d0801d48bd90fbfccc3a83f42772eed4b",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/attribution.json",
+      "rawSha256": "ac5898d2cff780f4f719f1faa51680b00408d11aba57dad040cdc3213e5be0e4",
+      "sanitizedSha256": "ac5898d2cff780f4f719f1faa51680b00408d11aba57dad040cdc3213e5be0e4",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/experiments/v1-rounding-defect/console-runs.json",
+      "rawSha256": "67d23147f88c1c9af84307b7aa18924a3c5ef0aceecb03d4ec674550c692be6f",
+      "sanitizedSha256": "67d23147f88c1c9af84307b7aa18924a3c5ef0aceecb03d4ec674550c692be6f",
+      "redactions": {}
+    },
+    {
+      "file": "evidence/runs/2026-12-28T12-15-47-127Z.json",
+      "rawSha256": "e38a803177b474d092d661b2a7bcacd2e123f21fa273639313b201ccb569b358",
+      "sanitizedSha256": "0f77271ff70d0aef7799d4e0e83f2f0f0a06d3cbebd155e4a405d3862470ff11",
+      "redactions": {
+        "%USERPROFILE%": 1
+      }
+    },
+    {
+      "file": "evidence/runs/2026-12-28T12-15-47-127Z/attempt-1.log",
+      "rawSha256": "0ecfefe3e9eebe369119c46027ed4fb4aaab997c6b86519de27dfa986c75dbbc",
+      "sanitizedSha256": "de82a9815de0e6bf6307efb0014127d93e539f0a1deb5afed68b7f763271652e",
+      "redactions": {
+        "session_id": 64,
+        "uuid": 64,
+        "rate_limit_info": 2,
+        "credential_expires_at": 1,
+        "%USERPROFILE%": 59
+      }
+    }
+  ]
+}
