@@ -1,0 +1,165 @@
+using System.Text;
+using System.Text.Json;
+
+namespace ExpenseSplitter.Tests;
+
+public static class AppTests
+{
+    [UnitTest]
+    public static void WritesResultDocument()
+    {
+        const string expected =
+            """{"total":1500,"participants":[{"id":10,"paid":1000,"share":500,"balance":500},{"id":20,"paid":500,"share":500,"balance":0},{"id":30,"paid":0,"share":500,"balance":-500}]}""" + "\n";
+
+        CheckSuccess(
+            """{"participants":[30,10,20],"expenses":[{"payerId":10,"amount":1000},{"payerId":20,"amount":500}]}""",
+            expected);
+        // Element order and property order do not matter.
+        CheckSuccess(
+            """{ "expenses": [{"amount":500,"payerId":20}, {"amount":1000,"payerId":10}], "participants": [20,30,10] }""",
+            expected);
+    }
+
+    [UnitTest]
+    public static void AcceptsEscapedPropertyName() =>
+        CheckSuccess(
+            """{"\u0070articipants":[1],"expenses":[]}""",
+            """{"total":0,"participants":[{"id":1,"paid":0,"share":0,"balance":0}]}""" + "\n");
+
+    [UnitTest]
+    public static void RejectsArgumentsBeforeInput() => CheckError("INVALID_ARGUMENTS", "", "--help");
+
+    [UnitTest]
+    public static void RejectsInvalidJson()
+    {
+        CheckError("INVALID_JSON", "");
+        CheckError("INVALID_JSON", " \n");
+        CheckError("INVALID_JSON", """{ "participants": [1] """);
+        CheckError("INVALID_JSON", """{"participants":[1],"expenses":[]}{}""");
+        CheckError("INVALID_JSON", """{"participants":[1,],"expenses":[]}""");
+        CheckError("INVALID_JSON", """{"participants":[01],"expenses":[]}""");
+        CheckError("INVALID_JSON", """{"participants":[1],/* note */"expenses":[]}""");
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidUtf8InsideString()
+    {
+        byte[] input = [.. "{\"participants\":[1],\"expenses\":[],\""u8, 0xFF, .. "\":1}"u8];
+        CheckError("INVALID_JSON", input);
+    }
+
+    [UnitTest]
+    public static void RejectsWrongStructure()
+    {
+        CheckError("INVALID_SCHEMA", "[]");
+        CheckError("INVALID_SCHEMA", "null");
+        CheckError("INVALID_SCHEMA", """{"participants":[1]}""");
+        CheckError("INVALID_SCHEMA", """{"expenses":[]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":1,"expenses":[]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":null}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[1]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[{"payerId":1}]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[],"currency":"EUR"}""");
+        CheckError("INVALID_SCHEMA", """{"Participants":[1],"expenses":[]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"participants":[1],"expenses":[]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":null,"participants":[1],"expenses":[]}""");
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[{"payerId":1,"amount":1,"amount":1}]}""");
+    }
+
+    [UnitTest]
+    public static void RejectsNonIntegers()
+    {
+        foreach (var value in new[] { "10.5", "1.0", "1e2", "1E2", "\"100\"", "null", "true", "[]", "{}" })
+        {
+            CheckError("INVALID_SCHEMA", Document("1", $$"""{"payerId":1,"amount":{{value}}}"""));
+            CheckError("INVALID_SCHEMA", Document("1", $$"""{"payerId":{{value}},"amount":1}"""));
+            CheckError("INVALID_SCHEMA", Document(value));
+        }
+    }
+
+    [UnitTest]
+    public static void TreatsDeepNestingAsSchemaError() =>
+        CheckError("INVALID_SCHEMA", new string('[', 5000) + new string(']', 5000));
+
+    [UnitTest]
+    public static void TreatsLoneSurrogateNameAsSchemaError() =>
+        CheckError("INVALID_SCHEMA", """{"participants":[1],"expenses":[],"\ud800":1}""");
+
+    [UnitTest]
+    public static void RejectsIntegersOutsideRange()
+    {
+        CheckError("OUT_OF_RANGE", Document("9223372036854775808"));
+        CheckError("OUT_OF_RANGE", Document("-9223372036854775809"));
+        CheckError("OUT_OF_RANGE", Document("1", """{"payerId":1,"amount":9223372036854775808}"""));
+        CheckError("OUT_OF_RANGE", Document("1", """{"payerId":9223372036854775808,"amount":1}"""));
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidParticipants()
+    {
+        CheckError("NO_PARTICIPANTS", Document(""));
+        CheckError("INVALID_PARTICIPANT_ID", Document("0,1"));
+        CheckError("INVALID_PARTICIPANT_ID", Document("-0"));
+        CheckError("INVALID_PARTICIPANT_ID", Document("-1"));
+        CheckError("DUPLICATE_PARTICIPANT", Document("1,2,1"));
+    }
+
+    [UnitTest]
+    public static void RejectsInvalidExpenses()
+    {
+        CheckError("UNKNOWN_PAYER", Document("1,2", """{"payerId":3,"amount":100}"""));
+        CheckError("NON_POSITIVE_EXPENSE", Document("1", """{"payerId":1,"amount":0}"""));
+        CheckError("NON_POSITIVE_EXPENSE", Document("1", """{"payerId":1,"amount":-50}"""));
+        CheckError("TOTAL_OVERFLOW",
+            Document("1", """{"payerId":1,"amount":9223372036854775807},{"payerId":1,"amount":1}"""));
+    }
+
+    [UnitTest]
+    public static void ReportsFirstErrorInValidationOrder()
+    {
+        // Schema before range, range before business rules.
+        CheckError("INVALID_SCHEMA", Document("9223372036854775808", """{"payerId":1,"amount":1.5}"""));
+        CheckError("OUT_OF_RANGE", Document("", """{"payerId":1,"amount":9223372036854775808}"""));
+        CheckError("NO_PARTICIPANTS", Document("", """{"payerId":1,"amount":0}"""));
+        // Within a step, elements are checked in input order.
+        CheckError("DUPLICATE_PARTICIPANT", Document("1,1,0"));
+        CheckError("INVALID_PARTICIPANT_ID", Document("0,1,1"));
+        CheckError("DUPLICATE_PARTICIPANT", Document("1,1", """{"payerId":9,"amount":100}"""));
+        CheckError("UNKNOWN_PAYER", Document("1", """{"payerId":9,"amount":0}"""));
+        CheckError("NON_POSITIVE_EXPENSE", Document("1", """{"payerId":1,"amount":0},{"payerId":9,"amount":1}"""));
+    }
+
+    private static string Document(string participants, string expenses = "") =>
+        "{\"participants\":[" + participants + "],\"expenses\":[" + expenses + "]}";
+
+    private static void CheckSuccess(string input, string expectedOutput)
+    {
+        var (exitCode, output, error) = Run(Encoding.UTF8.GetBytes(input));
+        Check.Equal(0, exitCode);
+        Check.Equal(expectedOutput, output);
+        Check.Equal("", error);
+    }
+
+    private static void CheckError(string expectedCode, string input, params string[] args) =>
+        CheckError(expectedCode, Encoding.UTF8.GetBytes(input), args);
+
+    private static void CheckError(string expectedCode, byte[] input, params string[] args)
+    {
+        var (exitCode, output, error) = Run(input, args);
+        Check.Equal(2, exitCode);
+        Check.Equal("", output);
+
+        using var document = JsonDocument.Parse(error);
+        var body = document.RootElement.GetProperty("error");
+        Check.Equal(expectedCode, body.GetProperty("code").GetString());
+        Check.True(!string.IsNullOrWhiteSpace(body.GetProperty("message").GetString()), "Expected a message.");
+    }
+
+    private static (int ExitCode, string Output, string Error) Run(byte[] input, params string[] args)
+    {
+        using var output = new MemoryStream();
+        using var error = new MemoryStream();
+        var exitCode = App.Run(args, new MemoryStream(input), output, error);
+        return (exitCode, Encoding.UTF8.GetString(output.ToArray()), Encoding.UTF8.GetString(error.ToArray()));
+    }
+}
