@@ -23,9 +23,16 @@ internal static class DotnetHost
         return processPath ?? HostFileName;
     }
 
-    public static bool IsDotnetHost(string? path) =>
-        !string.IsNullOrEmpty(path)
-        && Path.GetFileNameWithoutExtension(path).Equals("dotnet", StringComparison.OrdinalIgnoreCase);
+    public static bool IsDotnetHost(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return false;
+        // Treat both separators as separators on every platform, so Windows-style
+        // paths are recognised even when the adapter runs on Linux or macOS.
+        var name = path.Substring(path.LastIndexOfAny(['/', '\\']) + 1);
+        return name.Equals("dotnet", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static string HostFileName => OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet";
 
