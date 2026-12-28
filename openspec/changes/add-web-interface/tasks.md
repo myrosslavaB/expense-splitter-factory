@@ -1,0 +1,33 @@
+# Tasks: Local web interface
+
+Dependency order: 0 → 1 → 2 → 3. Each slice is one factory run on its own baseline. Application code is written only by Claude Code through `npm run factory:run`. Tasks marked (human) need explicit approval.
+
+## 0. Approval
+
+- [ ] 0.1 (human) Approve this proposal, including decisions W1 to W8 and factory changes F4 to F10.
+
+## 1. Slice W-S1: web adapter (depends on 0)
+
+- [ ] 1.1 Create baseline WB1 from `v2.0.0`:
+  - Add §9 Web interface to `docs/requirements.md`: FR-22, FR-30, NFR-8, NFR-9, NFR-12 and TC-5 active; FR-23 to FR-29, FR-31, NFR-10 and NFR-11 as `Future`.
+  - Add `src/ExpenseSplitter.Web/ExpenseSplitter.Web.csproj` (fixed), the test project reference and the solution entry.
+  - Add `acceptance/web/suite.json` (`expectedCaseCount` 14) and the Playwright specs for API-1 to API-14. `acceptance/cases.json` stays at 84 cases, unchanged.
+  - Make F4 to F10; pin the Playwright image and `@playwright/test`.
+  - Update `docs/mvp-capability-plan.md`, `docs/factory-requirements.md`, `docs/factory-plan.md` and the README prerequisites.
+- [ ] 1.2 Run `npm run build`, `npm run spec:validate`, `npm run check:trace`, `npm run factory:test` and `npm run factory:preflight`. Check the expected results independently (API cases against the documented contract and against the v2.0.0 engine output). Run the verifier on `v2.0.0` against WB1: AC-1 to AC-84 pass; the web stage fails because there is no adapter. Confirm `src/ExpenseSplitter` in WB1 equals `v2.0.0`.
+- [ ] 1.3 (human) Approve WB1.
+- [ ] 1.4 Run `npm run factory:run -- --baseline <WB1> --slice add-web-adapter` and record the evidence: verdict, attempts, durations, candidate SHA, console and web acceptance, unit test comparison against the 52 v2.0.0 tests, review findings.
+
+## 2. Slice W-S2: web interface (depends on 1)
+
+- [ ] 2.1 Create baseline WB2 from the accepted W-S1 candidate: move FR-23 to FR-29, FR-31, NFR-10 and NFR-11 to active; add UI-1 to UI-20 (`expectedCaseCount` 34); add the test contract to the specification.
+- [ ] 2.2 Run the same checks as 1.2. The W-S1 candidate must pass AC-1 to AC-84 and API-1 to API-14 and fail the UI cases.
+- [ ] 2.3 (human) Approve WB2.
+- [ ] 2.4 Run `npm run factory:run -- --baseline <WB2> --slice add-web-interface` and record the evidence, including failure screenshots if any.
+
+## 3. Regression, archive and delivery (depends on 2)
+
+- [ ] 3.1 Run the console and web acceptance on the final candidate against WB2 (84 + 34 cases) and the unit tests; confirm the console outputs equal `v2.0.0`.
+- [ ] 3.2 Run `openspec archive add-web-interface`, then `npm run check:trace -- --release`.
+- [ ] 3.3 Update the README (how to start the web interface), `docs/current-state.md`, the capability plan and the release notes; privacy audit of the new history.
+- [ ] 3.4 (human) Approve delivery of `v2.1.0`.

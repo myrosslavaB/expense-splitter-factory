@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Splitter (design mockup)</title>
+<!-- Static design reference for openspec/changes/add-web-interface. Not application code.
+     All numbers are the v2.0.0 engine's result for the demonstration scenario (design.md §7).
+     Open with #dialog in the URL to see the expense dialog. -->
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --line: #e4e7ef; --text: #161a23; --muted: #5d6475;
+    --accent: #4f46e5; --accent-soft: #eef0ff; --good: #0b8a1f; --good-bar: #0aac23; --bad: #c62f30; --bad-bar: #dc3c3d;
+    --radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 2px 8px rgba(16,24,40,.04);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1117; --card: #171a22; --line: #2a2f3b; --text: #eceef4; --muted: #a1a8b8;
+      --accent: #818cf8; --accent-soft: #23264a; --good: #4ade80; --good-bar: #22c55e; --bad: #f87171; --bad-bar: #ef4444; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+  button, .btn { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .col { display: grid; gap: 20px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .count { color: var(--muted); font-weight: 500; }
+  .results { position: sticky; top: 20px; }
+  .people { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 6px; border: 1px solid var(--line); border-radius: 999px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .chip .x { border: 0; min-height: 0; padding: 2px 6px; color: var(--muted); background: transparent; }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; min-width: 0; }
+  input, select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .expense { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .expense:first-of-type { border-top: 0; }
+  .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); display: grid; place-items: center; font-size: 18px; }
+  .expense .title { font-weight: 600; }
+  .expense .meta { color: var(--muted); font-size: 13px; }
+  .expense .amt { font-weight: 600; text-align: right; }
+  .split-tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); margin-left: 4px; }
+  .total { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .total .value { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .bal { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; }
+  .bal .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .bal .sub { color: var(--muted); font-size: 12px; }
+  .bar { position: relative; height: 8px; background: var(--line); border-radius: 4px; }
+  .bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); opacity: .5; }
+  .bar span { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .bar .pos { left: 50%; background: var(--good-bar); }
+  .bar .neg { right: 50%; background: var(--bad-bar); }
+  .amount { text-align: right; min-width: 120px; }
+  .amount .v { font-weight: 700; }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  .transfers { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .transfers h3 { font-size: 14px; margin: 0 0 10px; }
+  .tr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
+  .tr .arrow { color: var(--muted); }
+  .tr .v { margin-left: auto; font-weight: 700; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .summary-bar { display: none; }
+  /* Dialog */
+  .scrim { display: none; position: fixed; inset: 0; background: rgba(15,17,23,.45); place-items: center; padding: 16px; }
+  .scrim:target { display: grid; }
+  .dialog { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: 22px; }
+  .dialog h2 { margin: 0 0 16px; font-size: 18px; }
+  .field { margin-bottom: 14px; }
+  .field input, .field select { width: 100%; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg span { text-align: center; padding: 7px 4px; border-radius: 7px; font-size: 14px; }
+  .seg .on { background: var(--accent); color: #fff; font-weight: 600; }
+  .weights { display: grid; gap: 8px; }
+  .weights div { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 10px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 4px; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  @media (max-width: 1023px) {
+    main { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 88px; }
+    .results { position: static; }
+    header { padding: 12px 16px; }
+    .summary-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border-top: 1px solid var(--line); }
+    .summary-bar .btn { margin-left: auto; }
+    .bal { grid-template-columns: 84px 1fr auto; }
+    .amount { min-width: 104px; }
+  }
+  @media (max-width: 520px) {
+    .scrim { padding: 0; place-items: stretch; }
+    .dialog { border-radius: 0; max-height: 100vh; }
+    .bal { grid-template-columns: 1fr auto; }
+    .bal .bar { grid-column: 1 / -1; order: 3; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">÷</div>
+  <h1>Weekend trip</h1>
+  <span class="badge">Demo</span>
+  <span class="spacer"></span>
+  <button>Load demo</button>
+  <button>Start empty</button>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card" aria-labelledby="people-h">
+      <h2 id="people-h">People <span class="count">4</span></h2>
+      <div class="people">
+        <span class="chip"><span class="avatar" style="background:#4f46e5">A</span>Alex<button class="x" aria-label="Remove Alex">✕</button></span>
+        <span class="chip"><span class="avatar" style="background:#0e7490">B</span>Blake<button class="x" aria-label="Remove Blake">✕</button></span>
+        <span class="chip"><span class="avatar" style="background:#b45309">C</span>Casey<button class="x" aria-label="Remove Casey">✕</button></span>
+        <span class="chip"><span class="avatar" style="background:#be185d">D</span>Drew<button class="x" aria-label="Remove Drew">✕</button></span>
+      </div>
+      <div class="add-row">
+        <input aria-label="Name" placeholder="Add a person">
+        <button>Add person</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="exp-h">
+      <h2 id="exp-h">Expenses <span class="count">4</span><span class="spacer"></span><a class="btn btn-primary" href="#dialog">Add expense</a></h2>
+      <div class="expense"><div class="ico" aria-hidden="true">🏠</div><div><div class="title">Cabin rental</div><div class="meta">Alex paid <span class="split-tag">Everyone</span></div></div><div class="amt num">480.00</div></div>
+      <div class="expense"><div class="ico" aria-hidden="true">🛒</div><div><div class="title">Groceries</div><div class="meta">Blake paid <span class="split-tag">Alex, Blake, Casey</span></div></div><div class="amt num">186.30</div></div>
+      <div class="expense"><div class="ico" aria-hidden="true">⛽</div><div><div class="title">Fuel</div><div class="meta">Casey paid <span class="split-tag">By weight · Casey 2, Drew 1, Alex 1</span></div></div><div class="amt num">60.00</div></div>
+      <div class="expense"><div class="ico" aria-hidden="true">🍽</div><div><div class="title">Dinner</div><div class="meta">Drew paid <span class="split-tag">Everyone</span></div></div><div class="amt num">214.55</div></div>
+    </section>
+  </div>
+
+  <section class="card results" id="results" aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <div class="total"><span>Total spent</span><span class="value num">940.85</span></div>
+
+    <div class="bal"><div><div class="who"><span class="avatar" style="background:#4f46e5">A</span>Alex</div><div class="sub num">paid 480.00 · share 250.74</div></div>
+      <div class="bar" aria-hidden="true"><span class="pos" style="width:50%"></span></div>
+      <div class="amount"><div class="v good num">+229.26</div><div class="sub">gets back</div></div></div>
+    <div class="bal"><div><div class="who"><span class="avatar" style="background:#0e7490">B</span>Blake</div><div class="sub num">paid 186.30 · share 235.74</div></div>
+      <div class="bar" aria-hidden="true"><span class="neg" style="width:10.8%"></span></div>
+      <div class="amount"><div class="v bad num">−49.44</div><div class="sub">owes</div></div></div>
+    <div class="bal"><div><div class="who"><span class="avatar" style="background:#b45309">C</span>Casey</div><div class="sub num">paid 60.00 · share 265.74</div></div>
+      <div class="bar" aria-hidden="true"><span class="neg" style="width:44.9%"></span></div>
+      <div class="amount"><div class="v bad num">−205.74</div><div class="sub">owes</div></div></div>
+    <div class="bal"><div><div class="who"><span class="avatar" style="background:#be185d">D</span>Drew</div><div class="sub num">paid 214.55 · share 188.63</div></div>
+      <div class="bar" aria-hidden="true"><span class="pos" style="width:5.7%"></span></div>
+      <div class="amount"><div class="v good num">+25.92</div><div class="sub">gets back</div></div></div>
+
+    <div class="transfers">
+      <h3>Settle up · 3 transfers</h3>
+      <div class="tr"><b>Blake</b><span class="arrow">pays →</span><b>Alex</b><span class="v num">49.44</span></div>
+      <div class="tr"><b>Casey</b><span class="arrow">pays →</span><b>Alex</b><span class="v num">179.82</span></div>
+      <div class="tr"><b>Casey</b><span class="arrow">pays →</span><b>Drew</b><span class="v num">25.92</span></div>
+    </div>
+    <p class="note">Calculated by the Expense Splitter v2.0.0 engine.</p>
+  </section>
+</main>
+
+<div class="summary-bar" data-testid="summary-bar"><span>Total <b class="num">940.85</b> · 3 transfers</span><a class="btn" href="#results">Results</a></div>
+
+<div class="scrim" id="dialog">
+  <div class="dialog" role="dialog" aria-label="Expense">
+    <h2>Add expense</h2>
+    <div class="field"><label for="d">Description</label><input id="d" value="Fuel"></div>
+    <div class="field"><label for="a">Amount</label><input id="a" value="60.00" inputmode="decimal"></div>
+    <div class="field"><label for="p">Paid by</label><select id="p"><option>Casey</option></select></div>
+    <div class="field"><label>Split</label>
+      <div class="seg" role="radiogroup" aria-label="Split"><span>Everyone</span><span>Selected people</span><span class="on">By weight</span></div>
+      <p class="hint">Leave a weight empty to leave that person out. Shares are calculated when you save.</p>
+    </div>
+    <div class="weights">
+      <div><span>Alex</span><input aria-label="Weight for Alex" value="1"></div>
+      <div><span>Blake</span><input aria-label="Weight for Blake" value=""></div>
+      <div><span>Casey</span><input aria-label="Weight for Casey" value="2"></div>
+      <div><span>Drew</span><input aria-label="Weight for Drew" value="1.5" aria-invalid="true"><span></span></div>
+    </div>
+    <p class="err">Drew: use a whole number of 1 or more.</p>
+    <div class="actions"><a class="btn" href="#">Cancel</a><button class="btn-primary" disabled style="opacity:.5">Save</button></div>
+  </div>
+</div>
+</body>
+</html>

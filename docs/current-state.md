@@ -13,6 +13,7 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candida
 - v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s2-accepted`.
 - v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s3-accepted`.
 - v2 final delivery: approved 2026-12-28 (OpenSpec task 4.4), released as `v2.0.0`.
+- Web UI proposal (`openspec/changes/add-web-interface`, branch `web-ui-planning`): proposed 2026-12-28, awaiting approval (decisions W1 to W8, factory changes F4 to F10). No application or factory code changed.
 
 ## Checks executed during setup
 

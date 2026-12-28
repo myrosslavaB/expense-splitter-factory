@@ -548,5 +548,10 @@
     }
   ],
   "failures": [],
-  "warnings": []
+  "warnings": [
+    {
+      "check": "active-changes",
+      "msg": "active change \"add-web-interface\" is not archived"
+    }
+  ]
 }
