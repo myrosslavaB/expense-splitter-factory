@@ -194,7 +194,7 @@ Expected factory time per slice is 3–15 minutes. The worst case is 3 attempts 
 
 | # | Change | Kind | Why |
 |---|---|---|---|
-| F1 | Expected suite size. `acceptance/cases.json` declares `expectedCaseCount` (53, then 71, then 83). The verifier refuses a suite that isn't exactly `AC-1`–`AC-<n>`, and accepts only when all n cases ran. The self-test in `factory/factory.test.mjs` pins the slice's count. | **Approved.** | Missing or skipped cases fail verification. |
+| F1 | Expected suite size. `acceptance/cases.json` declares `expectedCaseCount` (53, then 71, then 84: the 83 approved cases plus regression case AC-84, added in B3). The verifier refuses a suite that isn't exactly `AC-1`–`AC-<n>`, and accepts only when all n cases ran. The self-test in `factory/factory.test.mjs` pins the slice's count. | **Approved.** | Missing or skipped cases fail verification. |
 | F2 | `factory/verify.mjs` `checkCase`: when the output has `settlements`, also check that every transfer goes between listed participants, `from ≠ to`, `amount ≥ 1`, and that applying all transfers brings every balance to zero. | **Approved.** | An independent invariant check, like the existing balance-sum check. It catches a wrong expected value as well as a wrong candidate. |
 | F3 | `factory/run.mjs` writes `Slice: add-expense-splitting` into every candidate commit message. Add an optional `--slice <name>` argument; the default stays the same. | **Approved.** | Without it, v2 candidate commits carry the wrong slice name in Git history. The evidence still names the right baseline. |
 

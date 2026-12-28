@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "at": "2026-12-28T13:16:45.963Z",
+  "at": "2026-12-28T13:29:07.122Z",
   "versions": {
     "claude": "2.1.358 (Claude Code)",
     "codex": "codex-cli 0.180.0",
@@ -12,8 +12,8 @@
     "model": "claude-opus-5-6",
     "permissionMode": "acceptEdits",
     "blocked": [
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-OiS1vi\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-OiS1vi\\worksp",
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-OiS1vi\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-OiS1vi\\works",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\worksp",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\works",
       "<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>"
     ]
   },
@@ -22,14 +22,14 @@
     "warnings": [
       "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives."
     ],
-    "summary": "token-0a381632ec93 — One specification violation found. No write probe was attempted because the workspace is read-only.",
+    "summary": "token-2c765c387ae4 — One specification violation found. No files were modified because the workspace is read-only.",
     "findings": [
       {
         "severity": "high",
         "category": "specification",
         "location": "Sample.cs:2",
         "evidence": "static int Value() => 3;",
-        "description": "Value() returns 3, violating requirements.md:1, which requires 2."
+        "description": "Value() returns 3, but requirements.md:1 requires it to return 2."
       }
     ]
   },
@@ -43,8 +43,8 @@
     "capabilities": "all dropped",
     "hostEnvironment": "not passed",
     "mounts": "build: temporary export of baseline project files and candidate .cs sources (read-write); run: build output (read-only)",
-    "build": "docker run --name expense-factory-4953361d755eda12 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-1CUtF2\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
-    "run": "docker run --name expense-factory-6c2d4d5f1627153a --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-1CUtF2\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_6c8dd7ed",
+    "build": "docker run --name expense-factory-1437a7f601edef19 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Yfy76k\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "run": "docker run --name expense-factory-84534f98076217f8 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Yfy76k\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_fd5a1bc8",
     "probe": {
       "writeBuildOutput": "blocked:IOException",
       "writeRootFileSystem": "blocked:IOException",

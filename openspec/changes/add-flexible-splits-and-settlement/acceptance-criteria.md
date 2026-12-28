@@ -1,6 +1,6 @@
-# Acceptance Criteria: AC-36 to AC-83
+# Acceptance Criteria: AC-36 to AC-84
 
-Status: approved. S1 (AC-36 to AC-53) is frozen in baseline B1 (`acceptance/cases.json`, `expectedCaseCount` 53) and S2 (AC-54 to AC-71) in baseline B2 (`expectedCaseCount` 71). S3 cases stay pending here until their own approved baseline (B3: 83 cases).
+Status: approved. S1 (AC-36 to AC-53) is frozen in baseline B1 (`acceptance/cases.json`, `expectedCaseCount` 53) S2 (AC-54 to AC-71) in baseline B2 (`expectedCaseCount` 71), and S3 (AC-72 to AC-83) with regression case AC-84 in baseline B3 (`expectedCaseCount` 84).
 
 These cases are written from the specification, before implementation, by the acceptance author. They don't depend on the maker or the checker. Each one runs through the console interface on the unchanged verifier.
 
@@ -76,6 +76,14 @@ Notation: `S=eq[3,4]` means `"split":{"type":"equal","participants":[3,4]}`. `S=
 | AC-82 | FR-21, NFR-3 | P `[1]`. 2 pays 10, settle. | `UNKNOWN_PAYER`, empty standard output. |
 | AC-83 | FR-12, FR-20 | AC-58 with settle | AC-58 output plus settlements `2→1 76`, `3→1 250`, `4→1 350`. |
 
+## Regression added in baseline B3 (AC-84)
+
+The B2 independent review found that no approved case detects an implementation that checks every weight before any split participant. AC-71 detects only the opposite order. AC-84 was added at B3 by human direction. Together the two cases fix the per-entry order of validation step 7 in both directions.
+
+| ID | Requirements | Input | Expected result |
+|---|---|---|---|
+| AC-84 | FR-17, FR-18 | P `[1,2]`. 1 pays 10 `S=w{1:1,3:0}`. | `UNKNOWN_SPLIT_PARTICIPANT`: entry 2's participant is checked before entry 2's weight. |
+
 ## Coverage
 
 | Requirement | Cases |
@@ -87,8 +95,8 @@ Notation: `S=eq[3,4]` means `"split":{"type":"equal","participants":[3,4]}`. `S=
 | FR-14 | AC-36, AC-37, AC-39, AC-58 |
 | FR-15 | AC-36, AC-58 |
 | FR-16 | AC-37, AC-38, AC-55, AC-56, AC-57, AC-61 |
-| FR-17 | AC-41–43, AC-49–53, AC-62–64, AC-71 |
-| FR-18 | AC-65–68, AC-71 |
+| FR-17 | AC-41–43, AC-49–53, AC-62–64, AC-71, AC-84 |
+| FR-18 | AC-65–68, AC-71, AC-84 |
 | FR-19 | AC-72–75, AC-77, AC-78 |
 | FR-20 | AC-75, AC-79, AC-83 |
 | FR-21 | AC-80–82 |

@@ -1,8 +1,8 @@
 // Acceptance-author reference oracle (QA tooling, not application code).
 // It implements the rules in docs/requirements.md separately from the maker and from the
 // verifier, and recomputes every case in acceptance/cases.json. It is used to review the
-// expected results independently before a baseline is frozen. Rules as of baseline B2
-// (slice S2: equal and weighted splits). Usage:
+// expected results independently before a baseline is frozen. Rules as of baseline B3
+// (slice S3: equal and weighted splits, optional settlement). Usage:
 //   node docs/qa/reference-oracle.mjs [cases.json] [report.json]
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -83,7 +83,8 @@ export function evaluate(input, args = []) {
   try { doc = parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(input, "utf8"))); }
   catch { fail("INVALID_JSON"); }                                              // step 2
   if (input.trim() === "") fail("INVALID_JSON");
-  const root = obj(doc, ["participants", "expenses"]);                         // step 3
+  const root = obj(doc, ["participants", "expenses"], ["settle"]);             // step 3
+  const settle = root.has("settle") ? (root.get("settle").kind === "boolean" ? root.get("settle").value : fail("INVALID_SCHEMA")) : false;
   const pText = arr(root.get("participants")).map(int);
   const eNodes = arr(root.get("expenses")).map((e) => {
     const f = obj(e, ["payerId", "amount"], ["split"]);
@@ -149,7 +150,20 @@ export function evaluate(input, args = []) {
   }
   const n = BigInt(sorted.length);
   sorted.forEach((id, k) => share.set(id, share.get(id) + pool / n + (BigInt(k) < pool % n ? 1n : 0n)));
-  return { total, participants: sorted.map((id) => ({ id, paid: paid.get(id), share: share.get(id), balance: paid.get(id) - share.get(id) })) };
+  const result = { total, participants: sorted.map((id) => ({ id, paid: paid.get(id), share: share.get(id), balance: paid.get(id) - share.get(id) })) };
+  if (!settle) return result;
+  // Settlement (business rule 12): greedy matching of debtors and creditors in ascending ID order.
+  const debtors = result.participants.filter((p) => p.balance < 0n).map((p) => ({ id: p.id, left: -p.balance }));
+  const creditors = result.participants.filter((p) => p.balance > 0n).map((p) => ({ id: p.id, left: p.balance }));
+  result.settlements = [];
+  while (debtors.length && creditors.length) {
+    const d = debtors[0], c = creditors[0], m = d.left < c.left ? d.left : c.left;
+    result.settlements.push({ from: d.id, to: c.id, amount: m });
+    d.left -= m; c.left -= m;
+    if (d.left === 0n) debtors.shift();
+    if (c.left === 0n) creditors.shift();
+  }
+  return result;
 }
 
 const exact = (text) => JSON.stringify(JSON.parse(text, (k, v, ctx) => (typeof v === "number" ? `#${ctx.source}` : v)));

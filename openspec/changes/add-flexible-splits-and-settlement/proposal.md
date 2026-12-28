@@ -35,6 +35,6 @@ Version 1 splits every expense equally across the whole group, and it can't say 
 - **Application** (`src/ExpenseSplitter/`): the input parser, models, splitter, output writer and error codes. The work is done by Claude Code through the factory, not by hand.
 - **Unit tests** (`tests/ExpenseSplitter.Tests/`): new tests written by the maker. The v1 tests stay.
 - **Specification:** `docs/requirements.md`, `docs/mvp-capability-plan.md` and this change's delta specs.
-- **Acceptance suite:** `acceptance/cases.json` grows from 35 to 83 cases. None of the existing cases change.
+- **Acceptance suite:** `acceptance/cases.json` grows from 35 to 84 cases (83 approved here plus regression case AC-84, added in baseline B3). None of the existing cases change.
 - **Factory:** no redesign. One required change: the self-test in `factory/factory.test.mjs` that expects exactly AC-1 to AC-35. Two optional changes are listed in `design.md` §9. The Docker sandbox, maker restrictions, Codex review, attempt limit, timeouts and integrity checks stay as they are.
 - **Out of scope:** persistence, currencies, a graphical interface, a minimum number of transfers, and the v1 medium review finding about input larger than 2 GiB (`design.md` §10).

@@ -12,16 +12,16 @@
     "FR-9": "MVP",
     "FR-10": "MVP",
     "FR-11": "MVP",
-    "FR-12": "Future",
+    "FR-12": "MVP",
     "FR-13": "MVP",
     "FR-14": "MVP",
     "FR-15": "MVP",
     "FR-16": "MVP",
     "FR-17": "MVP",
     "FR-18": "MVP",
-    "FR-19": "Future",
-    "FR-20": "Future",
-    "FR-21": "Future",
+    "FR-19": "MVP",
+    "FR-20": "MVP",
+    "FR-21": "MVP",
     "NFR-1": "MVP",
     "NFR-2": "MVP",
     "NFR-3": "MVP",
@@ -135,7 +135,8 @@
         "acceptance/cases.json#AC-34",
         "acceptance/cases.json#AC-35",
         "acceptance/cases.json#AC-50",
-        "acceptance/cases.json#AC-51"
+        "acceptance/cases.json#AC-51",
+        "acceptance/cases.json#AC-82"
       ],
       "recordings": []
     },
@@ -181,7 +182,8 @@
         "acceptance/cases.json#AC-48",
         "acceptance/cases.json#AC-53",
         "acceptance/cases.json#AC-69",
-        "acceptance/cases.json#AC-70"
+        "acceptance/cases.json#AC-70",
+        "acceptance/cases.json#AC-81"
       ],
       "recordings": []
     },
@@ -209,7 +211,13 @@
         "acceptance/cases.json#AC-36",
         "acceptance/cases.json#AC-37",
         "acceptance/cases.json#AC-54",
-        "acceptance/cases.json#AC-58"
+        "acceptance/cases.json#AC-58",
+        "acceptance/cases.json#AC-72",
+        "acceptance/cases.json#AC-73",
+        "acceptance/cases.json#AC-74",
+        "acceptance/cases.json#AC-75",
+        "acceptance/cases.json#AC-77",
+        "acceptance/cases.json#AC-78"
       ],
       "recordings": []
     },
@@ -246,6 +254,19 @@
       "recordings": []
     },
     {
+      "id": "FR-12",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-72",
+        "acceptance/cases.json#AC-75",
+        "acceptance/cases.json#AC-83"
+      ],
+      "recordings": []
+    },
+    {
       "id": "FR-13",
       "specs": [
         "openspec/changes/add-flexible-splits-and-settlement/specs/weighted-splitting/spec.md"
@@ -255,7 +276,8 @@
         "acceptance/cases.json#AC-54",
         "acceptance/cases.json#AC-55",
         "acceptance/cases.json#AC-57",
-        "acceptance/cases.json#AC-58"
+        "acceptance/cases.json#AC-58",
+        "acceptance/cases.json#AC-83"
       ],
       "recordings": []
     },
@@ -269,7 +291,8 @@
         "acceptance/cases.json#AC-36",
         "acceptance/cases.json#AC-37",
         "acceptance/cases.json#AC-39",
-        "acceptance/cases.json#AC-58"
+        "acceptance/cases.json#AC-58",
+        "acceptance/cases.json#AC-75"
       ],
       "recordings": []
     },
@@ -320,7 +343,8 @@
         "acceptance/cases.json#AC-62",
         "acceptance/cases.json#AC-63",
         "acceptance/cases.json#AC-64",
-        "acceptance/cases.json#AC-71"
+        "acceptance/cases.json#AC-71",
+        "acceptance/cases.json#AC-84"
       ],
       "recordings": []
     },
@@ -335,7 +359,50 @@
         "acceptance/cases.json#AC-66",
         "acceptance/cases.json#AC-67",
         "acceptance/cases.json#AC-68",
-        "acceptance/cases.json#AC-71"
+        "acceptance/cases.json#AC-71",
+        "acceptance/cases.json#AC-84"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-19",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-72",
+        "acceptance/cases.json#AC-73",
+        "acceptance/cases.json#AC-74",
+        "acceptance/cases.json#AC-75",
+        "acceptance/cases.json#AC-77",
+        "acceptance/cases.json#AC-78"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-20",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-75",
+        "acceptance/cases.json#AC-79",
+        "acceptance/cases.json#AC-83"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-21",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/settlement/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-80",
+        "acceptance/cases.json#AC-81",
+        "acceptance/cases.json#AC-82"
       ],
       "recordings": []
     },
@@ -346,7 +413,8 @@
       ],
       "planned": true,
       "tests": [
-        "acceptance/cases.json#AC-12"
+        "acceptance/cases.json#AC-12",
+        "acceptance/cases.json#AC-76"
       ],
       "recordings": []
     },
@@ -359,7 +427,8 @@
       "tests": [
         "acceptance/cases.json#AC-13",
         "acceptance/cases.json#AC-40",
-        "acceptance/cases.json#AC-59"
+        "acceptance/cases.json#AC-59",
+        "acceptance/cases.json#AC-76"
       ],
       "recordings": []
     },
@@ -414,7 +483,10 @@
         "acceptance/cases.json#AC-68",
         "acceptance/cases.json#AC-69",
         "acceptance/cases.json#AC-70",
-        "acceptance/cases.json#AC-71"
+        "acceptance/cases.json#AC-71",
+        "acceptance/cases.json#AC-81",
+        "acceptance/cases.json#AC-82",
+        "acceptance/cases.json#AC-84"
       ],
       "recordings": []
     },
@@ -431,7 +503,8 @@
         "acceptance/cases.json#AC-48",
         "acceptance/cases.json#AC-52",
         "acceptance/cases.json#AC-60",
-        "acceptance/cases.json#AC-68"
+        "acceptance/cases.json#AC-68",
+        "acceptance/cases.json#AC-79"
       ],
       "recordings": []
     },
@@ -444,7 +517,8 @@
       "tests": [
         "acceptance/cases.json#AC-40",
         "acceptance/cases.json#AC-56",
-        "acceptance/cases.json#AC-59"
+        "acceptance/cases.json#AC-59",
+        "acceptance/cases.json#AC-76"
       ],
       "recordings": []
     },
@@ -470,7 +544,8 @@
       "tests": [
         "acceptance/cases.json#AC-39",
         "acceptance/cases.json#AC-47",
-        "acceptance/cases.json#AC-57"
+        "acceptance/cases.json#AC-57",
+        "acceptance/cases.json#AC-80"
       ],
       "recordings": []
     }

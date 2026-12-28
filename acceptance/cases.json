@@ -1,6 +1,6 @@
 {
   "method": "acceptance-test",
-  "expectedCaseCount": 71,
+  "expectedCaseCount": 84,
   "cases": [
     {
       "id": "AC-1",
@@ -837,6 +837,159 @@
       "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":10,\"split\":{\"type\":\"weighted\",\"weights\":[{\"participantId\":1,\"weight\":0},{\"participantId\":3,\"weight\":1}]}}]}",
       "expect": {
         "error": "INVALID_WEIGHT"
+      }
+    },
+    {
+      "id": "AC-72",
+      "requirements": [
+        "FR-10",
+        "FR-12",
+        "FR-19"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":1,\"amount\":600},{\"payerId\":2,\"amount\":300},{\"payerId\":1,\"amount\":300}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":100},{\"from\":3,\"to\":1,\"amount\":400}]}"
+      }
+    },
+    {
+      "id": "AC-73",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "input": "{\"participants\":[1,2,3,4],\"expenses\":[{\"payerId\":1,\"amount\":300},{\"payerId\":2,\"amount\":100}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":400,\"participants\":[{\"id\":1,\"paid\":300,\"share\":100,\"balance\":200},{\"id\":2,\"paid\":100,\"share\":100,\"balance\":0},{\"id\":3,\"paid\":0,\"share\":100,\"balance\":-100},{\"id\":4,\"paid\":0,\"share\":100,\"balance\":-100}],\"settlements\":[{\"from\":3,\"to\":1,\"amount\":100},{\"from\":4,\"to\":1,\"amount\":100}]}"
+      }
+    },
+    {
+      "id": "AC-74",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "input": "{\"participants\":[1,2,3],\"expenses\":[{\"payerId\":1,\"amount\":150},{\"payerId\":2,\"amount\":150}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":300,\"participants\":[{\"id\":1,\"paid\":150,\"share\":100,\"balance\":50},{\"id\":2,\"paid\":150,\"share\":100,\"balance\":50},{\"id\":3,\"paid\":0,\"share\":100,\"balance\":-100}],\"settlements\":[{\"from\":3,\"to\":1,\"amount\":50},{\"from\":3,\"to\":2,\"amount\":50}]}"
+      }
+    },
+    {
+      "id": "AC-75",
+      "requirements": [
+        "FR-10",
+        "FR-12",
+        "FR-14",
+        "FR-19",
+        "FR-20"
+      ],
+      "input": "{\"participants\":[1,2,3,4],\"expenses\":[{\"payerId\":3,\"amount\":60,\"split\":{\"type\":\"equal\",\"participants\":[1,2]}},{\"payerId\":4,\"amount\":40,\"split\":{\"type\":\"equal\",\"participants\":[2]}}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":30,\"balance\":-30},{\"id\":2,\"paid\":0,\"share\":70,\"balance\":-70},{\"id\":3,\"paid\":60,\"share\":0,\"balance\":60},{\"id\":4,\"paid\":40,\"share\":0,\"balance\":40}],\"settlements\":[{\"from\":1,\"to\":3,\"amount\":30},{\"from\":2,\"to\":3,\"amount\":30},{\"from\":2,\"to\":4,\"amount\":40}]}"
+      }
+    },
+    {
+      "id": "AC-76",
+      "requirements": [
+        "NFR-1",
+        "NFR-2",
+        "NFR-5"
+      ],
+      "input": "{\"settle\":true,\"expenses\":[{\"split\":{\"participants\":[2],\"type\":\"equal\"},\"amount\":40,\"payerId\":4},{\"amount\":60,\"split\":{\"participants\":[2,1],\"type\":\"equal\"},\"payerId\":3}],\"participants\":[4,3,2,1]}",
+      "expect": {
+        "output": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":30,\"balance\":-30},{\"id\":2,\"paid\":0,\"share\":70,\"balance\":-70},{\"id\":3,\"paid\":60,\"share\":0,\"balance\":60},{\"id\":4,\"paid\":40,\"share\":0,\"balance\":40}],\"settlements\":[{\"from\":1,\"to\":3,\"amount\":30},{\"from\":2,\"to\":3,\"amount\":30},{\"from\":2,\"to\":4,\"amount\":40}]}"
+      },
+      "repeat": true
+    },
+    {
+      "id": "AC-77",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":1},{\"payerId\":2,\"amount\":1}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":1,\"share\":1,\"balance\":0},{\"id\":2,\"paid\":1,\"share\":1,\"balance\":0}],\"settlements\":[]}"
+      }
+    },
+    {
+      "id": "AC-78",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "input": "{\"participants\":[7],\"expenses\":[{\"payerId\":7,\"amount\":250}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":250,\"participants\":[{\"id\":7,\"paid\":250,\"share\":250,\"balance\":0}],\"settlements\":[]}"
+      }
+    },
+    {
+      "id": "AC-79",
+      "requirements": [
+        "NFR-4",
+        "FR-20"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":9223372036854775807}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387904,\"balance\":4611686018427387903},{\"id\":2,\"paid\":0,\"share\":4611686018427387903,\"balance\":-4611686018427387903}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":4611686018427387903}]}"
+      }
+    },
+    {
+      "id": "AC-80",
+      "requirements": [
+        "FR-21",
+        "NFR-7"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":1000}],\"settle\":false}",
+      "expect": {
+        "output": "{\"total\":1000,\"participants\":[{\"id\":1,\"paid\":1000,\"share\":500,\"balance\":500},{\"id\":2,\"paid\":0,\"share\":500,\"balance\":-500}]}"
+      }
+    },
+    {
+      "id": "AC-81",
+      "requirements": [
+        "FR-9",
+        "FR-21",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":1000}],\"settle\":\"yes\"}",
+      "expect": {
+        "error": "INVALID_SCHEMA"
+      }
+    },
+    {
+      "id": "AC-82",
+      "requirements": [
+        "FR-21",
+        "NFR-3",
+        "FR-7"
+      ],
+      "input": "{\"participants\":[1],\"expenses\":[{\"payerId\":2,\"amount\":10}],\"settle\":true}",
+      "expect": {
+        "error": "UNKNOWN_PAYER"
+      }
+    },
+    {
+      "id": "AC-83",
+      "requirements": [
+        "FR-12",
+        "FR-20",
+        "FR-13"
+      ],
+      "input": "{\"participants\":[1,2,3,4],\"expenses\":[{\"payerId\":1,\"amount\":1003},{\"payerId\":2,\"amount\":200,\"split\":{\"type\":\"equal\",\"participants\":[3,4]}},{\"payerId\":3,\"amount\":101,\"split\":{\"type\":\"weighted\",\"weights\":[{\"participantId\":1,\"weight\":3},{\"participantId\":2,\"weight\":1}]}}],\"settle\":true}",
+      "expect": {
+        "output": "{\"total\":1304,\"participants\":[{\"id\":1,\"paid\":1003,\"share\":327,\"balance\":676},{\"id\":2,\"paid\":200,\"share\":276,\"balance\":-76},{\"id\":3,\"paid\":101,\"share\":351,\"balance\":-250},{\"id\":4,\"paid\":0,\"share\":350,\"balance\":-350}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":76},{\"from\":3,\"to\":1,\"amount\":250},{\"from\":4,\"to\":1,\"amount\":350}]}"
+      }
+    },
+    {
+      "id": "AC-84",
+      "requirements": [
+        "FR-17",
+        "FR-18",
+        "NFR-3"
+      ],
+      "input": "{\"participants\":[1,2],\"expenses\":[{\"payerId\":1,\"amount\":10,\"split\":{\"type\":\"weighted\",\"weights\":[{\"participantId\":1,\"weight\":1},{\"participantId\":3,\"weight\":0}]}}]}",
+      "expect": {
+        "error": "UNKNOWN_SPLIT_PARTICIPANT"
       }
     }
   ]

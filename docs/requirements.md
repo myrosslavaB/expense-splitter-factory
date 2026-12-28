@@ -1,11 +1,11 @@
 # Expense Splitter — Product Specification and Acceptance Criteria
 
-Status: Approved. v1 (MVP) released as `v1.0.0`. v2 slices S1 (expense scope) and S2 (weighted splitting) approved as part of OpenSpec change `add-flexible-splits-and-settlement`.
+Status: Approved. v1 (MVP) released as `v1.0.0`. v2 slices S1 (expense scope), S2 (weighted splitting) and S3 (settlement) approved as part of OpenSpec change `add-flexible-splits-and-settlement`.
 Date: 2026-12-28
 
 ## 1. Overview
 
-Expense Splitter is a .NET console application. It reads one JSON document that lists participants and the expenses they paid, splits the expenses, and writes each participant's balance as JSON. An expense is shared by the whole group unless it lists the participants who share it, equally or by weight.
+Expense Splitter is a .NET console application. It reads one JSON document that lists participants and the expenses they paid, splits the expenses, and writes each participant's balance as JSON. On request it also lists the transfers that settle the balances. An expense is shared by the whole group unless it lists the participants who share it, equally or by weight.
 
 The application is a single stateless calculation. It has no storage, network access, user accounts, or currency conversion.
 
@@ -15,7 +15,7 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 
 | ID | Phase | Area | Description | Verification |
 |---|---|---|---|---|
-| FR-1 | MVP | Input | Accept a list of participant IDs and a list of expenses, each with a payer ID, an amount, and an optional split. | acceptance-test |
+| FR-1 | MVP | Input | Accept a list of participant IDs, a list of expenses (each with a payer ID, an amount, and an optional split), and an optional settlement request. | acceptance-test |
 | FR-2 | MVP | Calculation | Calculate the total of all expenses. | acceptance-test |
 | FR-3 | MVP | Calculation | Split the combined total of the expenses that have no split equally across all participants using integer minor units. | acceptance-test |
 | FR-4 | MVP | Calculation | Distribute remainder units one each in ascending participant ID order, so the shares add up to the exact total. | acceptance-test |
@@ -24,18 +24,18 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | FR-7 | MVP | Validation | Reject an expense whose payer is not a registered participant. | acceptance-test |
 | FR-8 | MVP | Validation | Reject an expense whose amount is zero or negative. | acceptance-test |
 | FR-9 | MVP | Validation | Reject malformed input and input that violates the input contract. | acceptance-test |
-| FR-10 | MVP | Output | Write the result in the defined output contract, with participants in ascending ID order. | acceptance-test |
+| FR-10 | MVP | Output | Write the result in the defined output contract, with participants in ascending ID order, and with settlements only when requested. | acceptance-test |
 | FR-11 | MVP | Invariant | Ensure the sum of all participant balances equals zero. | acceptance-test |
-| FR-12 | Future | Settlement | Suggest the payments that settle the balances. | |
+| FR-12 | v2 | Settlement | When the input requests settlement, output the transfers that settle all balances. | acceptance-test |
 | FR-13 | v2 | Calculation | Split an expense among listed participants in proportion to positive integer weights. | acceptance-test |
 | FR-14 | v2 | Calculation | Allow an expense to be shared equally by a listed subset of the group's participants. | acceptance-test |
 | FR-15 | v2 | Calculation | Apply an expense without a split to the entire group, pooled with the other expenses without a split. | acceptance-test |
 | FR-16 | v2 | Calculation | Allocate each split expense on its own: each listed participant receives `floor(amount × weight / total weight)`, where an equal split gives every listed participant weight 1 and a weighted split uses the given weights. The remaining units go one each by largest remainder, ties broken by ascending participant ID, so the portions add up to exactly the expense amount. | acceptance-test |
 | FR-17 | v2 | Validation | Reject an empty split, a split participant who is not a registered participant, and a participant listed more than once in one split. | acceptance-test |
 | FR-18 | v2 | Validation | Reject weights below 1 and a split whose weights add up to more than the signed 64-bit maximum. | acceptance-test |
-| FR-19 | Future | Settlement | Produce settlement transfers by a defined deterministic rule. | |
-| FR-20 | Future | Invariant | Ensure the transfers settle every balance. | |
-| FR-21 | Future | Output | Output settlements only on request. | |
+| FR-19 | v2 | Settlement | Produce transfers by the defined matching (business rule 12): only from a participant with a negative balance to one with a positive balance, each amount at least 1, no participant with a zero balance, no repeated pair, at most (number of non-zero balances − 1) transfers, ordered by payer ID and then recipient ID. | acceptance-test |
+| FR-20 | v2 | Invariant | Applying all transfers brings every participant's balance to zero. | acceptance-test |
+| FR-21 | v2 | Output | Include `settlements` only when `settle` is `true`. Otherwise the output has exactly the v1 properties. | acceptance-test |
 
 ## 3. Non-functional requirements
 
@@ -45,9 +45,9 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | NFR-2 | MVP | Determinism | Reordering participants or expenses does not change a successful result. | acceptance-test |
 | NFR-3 | MVP | Robustness | Invalid input ends with the defined error response and never with an unhandled exception. | acceptance-test |
 | NFR-4 | MVP | Numeric safety | Monetary arithmetic never silently overflows. | acceptance-test |
-| NFR-5 | v2 | Determinism | Reordering participants, expenses, or the entries of a split does not change a successful result. | acceptance-test |
+| NFR-5 | v2 | Determinism | Reordering participants, expenses, the entries of a split, or the root properties does not change a successful result, including settlements. | acceptance-test |
 | NFR-6 | v2 | Numeric safety | Weighted allocation uses exact integer arithmetic. Intermediate products never overflow, and floating-point or decimal types are not used. | acceptance-test |
-| NFR-7 | v2 | Compatibility | Every input valid under the v1 contract produces byte-identical output, and every input the v1 contract rejects that doesn't use the `split` property is rejected with the same error code. | acceptance-test |
+| NFR-7 | v2 | Compatibility | Every input valid under the v1 contract produces byte-identical output, and every input the v1 contract rejects that doesn't use the `split` or `settle` property is rejected with the same error code. | acceptance-test |
 
 ## 4. Constraints
 
@@ -58,7 +58,7 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | TC-3 | Input is read from standard input. Results go to standard output and errors go to standard error. |
 | TC-4 | The application has no runtime dependencies outside the .NET base class library. |
 | BC-1 | The application covers one group and one currency. Expenses without a split share one equal split of their combined total. Each expense with a split is split among its listed participants, equally or in proportion to their weights. |
-| BC-2 | Persistence, multiple currencies, settlement transfers, and a graphical interface are out of scope. |
+| BC-2 | Persistence, multiple currencies, and a graphical interface are out of scope. Settlement transfers are calculated only on request, by the rule in business rule 12; finding the minimum number of transfers is out of scope. |
 
 ## 5. Business rules
 
@@ -77,7 +77,7 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 7. **Balance.** `paid` is the sum of the expenses that participant paid. `share` is the participant's pool share plus their portions of split expenses (rule 10). `balance = paid - share`.
    - A positive balance means the participant is owed that amount.
    - A negative balance means the participant owes that amount.
-8. **Invariants.** The shares sum to `total`, the paid amounts sum to `total`, and the balances sum to zero. The portions of each split expense sum to that expense's amount.
+8. **Invariants.** The shares sum to `total`, the paid amounts sum to `total`, and the balances sum to zero. The portions of each split expense sum to that expense's amount. When settlements are output, applying all of them brings every balance to zero (rule 12).
 9. **Split.** An expense may name the participants who share it. An equal split lists them in `split.participants`. A weighted split lists them in `split.weights`, each with a weight.
    - The list must not be empty.
    - Every listed ID must be a participant ID.
@@ -94,6 +94,15 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
     - For an equal split, and for any split whose weights are all equal, this gives the extra units to the `r` listed participants with the lowest IDs.
     - Example: `A` = 100 with weights 1, 2 and 4 for participants 1, 2 and 3. `W` = 7. The portions are 14, 28 and 57, with `(A × w) mod W` = 2, 4 and 1. `r` = 1, so participant 2 receives the extra unit: 14, 29, 57 (AC-55).
 11. **Explicit and omitted splits differ.** Expenses without a split are rounded once, together (rule 6). Expenses with a split are rounded one at a time (rule 10). So with more than one expense, listing the whole group in every split can give different shares than leaving `split` out. Example: two expenses of 1 between participants 1 and 2. With `split` omitted, the shares are 1 and 1 (AC-6). With both expenses listing both participants, they are 2 and 0, because each expense gives its remaining unit to participant 1 (AC-38). Both results are correct under this specification. Either way, the total of each split expense, and of the pool, is preserved exactly.
+12. **Settlement.** Only when the input has `"settle": true`. Settlement uses the final balances from rule 7.
+    - Debtors are the participants with a negative balance, in ascending ID order. Each owes `-balance`.
+    - Creditors are the participants with a positive balance, in ascending ID order. Each is owed `balance`.
+    - While both lists are non-empty: take the first debtor `d` and the first creditor `c`. Record a transfer of `m = min(owed by d, owed to c)` from `d` to `c`. Reduce both outstanding amounts by `m` and remove whichever reaches zero (or both).
+    - The transfers are output in the order they were produced, which is ascending by `from` and then by `to`.
+    - Every transfer goes from a participant with a negative balance to one with a positive balance and has an amount of at least 1. A participant with a zero balance never appears. No pair repeats. Each step removes at least one participant, so there are at most (number of non-zero balances − 1) transfers.
+    - Adding each transfer's `amount` to the `from` participant's balance and subtracting it from the `to` participant's balance leaves every balance at zero.
+    - When every balance is zero, `settlements` is an empty array.
+    - Example: balances -30, -70, 60 and 40 for participants 1 to 4 give `1→3 30`, `2→3 30`, `2→4 40` (AC-75).
 
 ## 6. Interface contract
 
@@ -117,6 +126,7 @@ The program takes no command-line arguments. It reads standard input to the end 
 |---|---|---|
 | `participants` | array of integers | Required. At least one element. Each ID is unique and at least 1. |
 | `expenses` | array of objects | Required. May be empty. |
+| `settle` | boolean | Optional. Default `false`. Must be JSON `true` or `false`. When `true`, the output includes `settlements`. |
 | `expenses[].payerId` | integer | Required. Must be a listed participant ID. |
 | `expenses[].amount` | integer | Required. Must be at least 1. |
 | `expenses[].split` | object | Optional. When present, it has exactly the properties `type` and `participants` (equal split), or exactly `type` and `weights` (weighted split). |
@@ -149,7 +159,25 @@ Exit code `0`. Standard output contains one JSON document. Standard error is emp
 }
 ```
 
-`participants` contains every input participant exactly once, in ascending `id` order. The output contains exactly the properties shown. Whitespace in the JSON is not significant, but the same input must always produce the same bytes.
+When the input has `"settle": true`, `settlements` follows `participants`:
+
+```json
+{
+  "total": 1500,
+  "participants": [
+    { "id": 10, "paid": 1000, "share": 500, "balance": 500 },
+    { "id": 20, "paid": 500, "share": 500, "balance": 0 },
+    { "id": 30, "paid": 0, "share": 500, "balance": -500 }
+  ],
+  "settlements": [
+    { "from": 30, "to": 10, "amount": 500 }
+  ]
+}
+```
+
+A transfer means `from` pays `amount` to `to`. `settlements` is `[]` when every balance is zero.
+
+`participants` contains every input participant exactly once, in ascending `id` order. The output contains exactly the properties shown: `total` and `participants`, plus `settlements` only when `settle` is `true`. Whitespace in the JSON is not significant, but the same input must always produce the same bytes.
 
 ### 6.4 Error output
 
@@ -163,13 +191,13 @@ Exit code `2`. Standard output is empty. Standard error contains one JSON docume
 
 ### 6.5 Validation order
 
-The program reports the first error found in this order. Within a step, array elements are checked in input order.
+The program reports the first error found in this order. Within a step, array elements are checked in input order. `settle` doesn't change validation: invalid input is rejected whether or not settlement was requested.
 
 | Step | Check | Code |
 |---|---|---|
 | 1 | Any command-line argument is present | `INVALID_ARGUMENTS` |
 | 2 | Input is empty, is not valid UTF-8, is not valid JSON, or has content after the document | `INVALID_JSON` |
-| 3 | The document does not match the structure in 6.2: wrong root type, missing, unknown, or repeated properties, wrong value types, a number that is not an integer, a `split` that is not an object, a `split.type` other than `"equal"` or `"weighted"`, or split properties that don't match the `type` | `INVALID_SCHEMA` |
+| 3 | The document does not match the structure in 6.2: wrong root type, missing, unknown, or repeated properties, wrong value types, a number that is not an integer, a `split` that is not an object, a `split.type` other than `"equal"` or `"weighted"`, split properties that don't match the `type`, or a `settle` that is not `true` or `false` | `INVALID_SCHEMA` |
 | 4 | Any integer is outside the signed 64-bit range. Participants are checked first. Then each expense in order: `payerId`, then `amount`, then its split entries in order (`participants[i]`, or `participantId` followed by `weight`) | `OUT_OF_RANGE` |
 | 5 | `participants` is empty | `NO_PARTICIPANTS` |
 | 6 | For each participant: ID below 1, then ID already seen | `INVALID_PARTICIPANT_ID`, `DUPLICATE_PARTICIPANT` |
@@ -179,7 +207,7 @@ The program reports the first error found in this order. Within a step, array el
 
 Each criterion is checked through the console interface. For every successful case, the tests also confirm that the shares sum to `total` and the balances sum to zero.
 
-The acceptance suite for this version contains exactly 71 cases, AC-1 to AC-71 (`expectedCaseCount` in `acceptance/cases.json`). A missing, extra, reordered, or unexecuted case fails verification. AC-1 to AC-35 are the v1 cases and AC-36 to AC-53 are the slice S1 cases. Both are unchanged.
+The acceptance suite for this version contains exactly 84 cases, AC-1 to AC-84 (`expectedCaseCount` in `acceptance/cases.json`). A missing, extra, reordered, or unexecuted case fails verification. AC-1 to AC-35 are the v1 cases, AC-36 to AC-53 the slice S1 cases and AC-54 to AC-71 the slice S2 cases. All are unchanged.
 
 ### 7.1 Successful calculations
 
@@ -278,6 +306,31 @@ In this table, "weights `{a: x, b: y}`" means `"split": {"type": "weighted", "we
 | AC-70 | FR-9 | Weights `{1: 1.5, 2: 1}` | `INVALID_SCHEMA` |
 | AC-71 | FR-17, FR-18 | Weights `{1: 0, 3: 1}` | `INVALID_WEIGHT`, because each entry is checked completely, in order: entry 1's weight fails before entry 2's participant |
 
+### 7.5 Settlement (v2 slice S3)
+
+"With settle" means the input has the root property `"settle": true`. A transfer `a→b x` means `{"from": a, "to": b, "amount": x}`. Rejected cases follow the rules in 7.2.
+
+| ID | Requirement | Input | Expected result |
+|---|---|---|---|
+| AC-72 | FR-12, FR-19 | AC-2 with settle | AC-2 output plus settlements `2→1 100`, `3→1 400`. |
+| AC-73 | FR-19 | Participants `[1, 2, 3, 4]`. 1 pays 300, 2 pays 100. With settle. | Balances 200, 0, -100, -100. Settlements `3→1 100`, `4→1 100`. Participant 2 is not involved. |
+| AC-74 | FR-19 | Participants `[1, 2, 3]`. 1 pays 150, 2 pays 150. With settle. | Balances 50, 50, -100. Settlements `3→1 50`, `3→2 50`. |
+| AC-75 | FR-12, FR-19, FR-20 | Participants `[1, 2, 3, 4]`. 3 pays 60, split `[1, 2]`. 4 pays 40, split `[2]`. With settle. | Balances -30, -70, 60, 40. Settlements `1→3 30`, `2→3 30`, `2→4 40` (3 = 4 non-zero balances − 1). |
+| AC-76 | NFR-1, NFR-5 | AC-75 with root properties, participants, expenses, split entries and split properties reordered. Run twice. | Same output as AC-75. Both runs are byte-identical. |
+| AC-77 | FR-19 | AC-6 with settle | AC-6 output plus `"settlements": []` |
+| AC-78 | FR-19 | AC-8 with settle | AC-8 output plus `"settlements": []` |
+| AC-79 | NFR-4, FR-20 | AC-11 with settle | AC-11 output plus settlement `2→1 4611686018427387903`. |
+| AC-80 | FR-21, NFR-7 | AC-1 with `"settle": false` | Same output as AC-1, with no `settlements` property. |
+| AC-81 | FR-9, FR-21 | AC-1 with `"settle": "yes"` | `INVALID_SCHEMA` |
+| AC-82 | FR-21, NFR-3 | Participants `[1]`. 2 pays 10. With settle. | `UNKNOWN_PAYER`, with empty standard output. |
+| AC-83 | FR-12, FR-20 | AC-58 with settle | AC-58 output plus settlements `2→1 76`, `3→1 250`, `4→1 350`. |
+
+### 7.6 Regression (added in baseline B3)
+
+| ID | Requirement | Input | Expected result |
+|---|---|---|---|
+| AC-84 | FR-17, FR-18 | Participants `[1, 2]`. 1 pays 10, weights `{1: 1, 3: 0}`. | `UNKNOWN_SPLIT_PARTICIPANT`, because each entry is checked completely, in order: entry 2's participant is checked before entry 2's weight. With AC-71 this fixes the order in both directions. |
+
 ## 8. Approved assumptions
 
 1. Participant IDs are positive integers, ordered numerically.
@@ -292,3 +345,4 @@ In this table, "weights `{a: x, b: y}`" means `"split": {"type": "weighted", "we
 10. The payer of an expense doesn't have to share it.
 11. The existing unit tests are kept. A unit test may be removed or weakened only when a requirement it checks has changed. The change must carry a comment `// Test change: <reason>` and is reviewed independently before the slice is approved.
 12. A weight of 0 is rejected. A participant who doesn't share an expense is left out of its split.
+13. Settlement is opt-in through `settle`, uses the final rounded balances, and is not required to use the minimum number of transfers.

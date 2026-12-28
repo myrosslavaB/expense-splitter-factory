@@ -1,0 +1,480 @@
+{
+  "cases": [
+    "AC-72",
+    "AC-73",
+    "AC-74",
+    "AC-75",
+    "AC-76",
+    "AC-77",
+    "AC-78",
+    "AC-79",
+    "AC-80",
+    "AC-81",
+    "AC-82",
+    "AC-83",
+    "AC-84"
+  ],
+  "checks": [
+    {
+      "name": "AC-72 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-72 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-73 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-73 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-74 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-74 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-75 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-75 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-76 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-76 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-77 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-77 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-78 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-78 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-79 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-79 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-83 settlement invariants",
+      "ok": true
+    },
+    {
+      "name": "AC-83 verifier F2 settlementViolation",
+      "ok": true
+    },
+    {
+      "name": "AC-80 has no settlements property",
+      "ok": true
+    },
+    {
+      "name": "AC-72 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-73 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-74 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-75 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-76 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-77 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-78 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-79 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-80 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-83 matches independent recomputation",
+      "ok": true
+    },
+    {
+      "name": "AC-72 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-73 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-74 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-75 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-76 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-77 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-78 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-79 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "AC-83 invariant under reordering",
+      "ok": true
+    },
+    {
+      "name": "planted wrong expectations are all flagged",
+      "ok": true,
+      "detail": [
+        "AC-74",
+        "AC-75",
+        "AC-77",
+        "AC-80",
+        "AC-84"
+      ]
+    },
+    {
+      "name": "mutant killed: largest debtor and creditor first",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: creditors in descending ID order",
+      "ok": true,
+      "detail": [
+        "AC-74",
+        "AC-75",
+        "AC-76"
+      ]
+    },
+    {
+      "name": "mutant killed: transfers listed in reverse order",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: transfer direction reversed",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-79",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: debtor pays only first creditor",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-73",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: settlements always output",
+      "ok": true,
+      "detail": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-36",
+        "AC-37",
+        "AC-38",
+        "AC-39",
+        "AC-40",
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61",
+        "AC-80"
+      ]
+    },
+    {
+      "name": "mutant killed: settlements never output",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-77",
+        "AC-78",
+        "AC-79",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: settle not validated as boolean",
+      "ok": true,
+      "detail": [
+        "AC-81"
+      ]
+    },
+    {
+      "name": "mutant killed: settle rejected as unknown property (S2 behaviour)",
+      "ok": true,
+      "detail": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-77",
+        "AC-78",
+        "AC-79",
+        "AC-80",
+        "AC-82",
+        "AC-83"
+      ]
+    },
+    {
+      "name": "mutant killed: all weights checked before any membership",
+      "ok": true,
+      "detail": [
+        "AC-84"
+      ]
+    },
+    {
+      "name": "mutant killed: all memberships checked before any weight",
+      "ok": true,
+      "detail": [
+        "AC-71"
+      ]
+    }
+  ],
+  "permutationVariants": 5226,
+  "plantedErrors": {
+    "planted": [
+      "AC-74",
+      "AC-75",
+      "AC-77",
+      "AC-80",
+      "AC-84"
+    ],
+    "flagged": [
+      "AC-74",
+      "AC-75",
+      "AC-77",
+      "AC-80",
+      "AC-84"
+    ]
+  },
+  "mutants": [
+    {
+      "mutant": "largest debtor and creditor first",
+      "killedBy": [
+        "AC-72",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "creditors in descending ID order",
+      "killedBy": [
+        "AC-74",
+        "AC-75",
+        "AC-76"
+      ]
+    },
+    {
+      "mutant": "transfers listed in reverse order",
+      "killedBy": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "transfer direction reversed",
+      "killedBy": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-79",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "debtor pays only first creditor",
+      "killedBy": [
+        "AC-72",
+        "AC-73",
+        "AC-75",
+        "AC-76",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "settlements always output",
+      "killedBy": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-36",
+        "AC-37",
+        "AC-38",
+        "AC-39",
+        "AC-40",
+        "AC-54",
+        "AC-55",
+        "AC-56",
+        "AC-57",
+        "AC-58",
+        "AC-59",
+        "AC-60",
+        "AC-61",
+        "AC-80"
+      ]
+    },
+    {
+      "mutant": "settlements never output",
+      "killedBy": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-77",
+        "AC-78",
+        "AC-79",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "settle not validated as boolean",
+      "killedBy": [
+        "AC-81"
+      ]
+    },
+    {
+      "mutant": "settle rejected as unknown property (S2 behaviour)",
+      "killedBy": [
+        "AC-72",
+        "AC-73",
+        "AC-74",
+        "AC-75",
+        "AC-76",
+        "AC-77",
+        "AC-78",
+        "AC-79",
+        "AC-80",
+        "AC-82",
+        "AC-83"
+      ]
+    },
+    {
+      "mutant": "all weights checked before any membership",
+      "killedBy": [
+        "AC-84"
+      ]
+    },
+    {
+      "mutant": "all memberships checked before any weight",
+      "killedBy": [
+        "AC-71"
+      ]
+    }
+  ],
+  "equivalentMutants": [
+    {
+      "mutant": "transfers sorted by recipient, then payer",
+      "reason": "Greedy matching in ascending ID order produces transfers that are non-decreasing in both from and to, so this order equals the specified one for every input."
+    }
+  ],
+  "passed": 50,
+  "failed": 0
+}

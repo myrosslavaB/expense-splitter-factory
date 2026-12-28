@@ -25,23 +25,23 @@ Dependency order: 0 → 1 → 2 → 3 → 4. Each slice is one factory run on it
   - Move FR-13, FR-18 and NFR-6 to `v2`.
   - Allow the `weighted` split type in the specification.
   - Add AC-54 to AC-71 and update F1 to AC-1 to AC-71.
-- [ ] 2.2 Run the same checks as 1.2. The S1 candidate must pass AC-1 to AC-53 and fail the new weighted cases.
-- [ ] 2.3 (human) Approve B2.
-- [ ] 2.4 Run `npm run factory:run -- --baseline <B2>` and record the evidence.
+- [x] 2.2 Run the same checks as 1.2. The S1 candidate must pass AC-1 to AC-53 and fail the new weighted cases.
+- [x] 2.3 (human) Approve B2.
+- [x] 2.4 Run `npm run factory:run -- --baseline <B2>` and record the evidence.
 
 ## 3. Slice S3: settlement (depends on 1; built on 2)
 
-- [ ] 3.1 Create baseline B3 from the accepted S2 candidate:
+- [x] 3.1 Create baseline B3 from the accepted S2 candidate:
   - Move FR-12 and FR-19 to FR-21 to `v2`.
   - Revise BC-2.
-  - Add AC-72 to AC-83 and update F1 to AC-1 to AC-83.
-- [ ] 3.2 Run the same checks as 1.2. The S2 candidate must pass AC-1 to AC-71 and fail the settlement cases.
+  - Add AC-72 to AC-83, plus regression case AC-84 (validation order, added by human direction), and update F1 to AC-1 to AC-84.
+- [ ] 3.2 Run the same checks as 1.2. The S2 candidate must pass AC-1 to AC-71 and fail the settlement cases that need settlement output.
 - [ ] 3.3 (human) Approve B3.
 - [ ] 3.4 Run `npm run factory:run -- --baseline <B3>` and record the evidence.
 
 ## 4. Regression, archive and delivery (depends on 3)
 
-- [ ] 4.1 Run `acceptance-test` on the final candidate against B3 (all 83 cases) and confirm the AC-1 to AC-35 results match v1.
+- [ ] 4.1 Run `acceptance-test` on the final candidate against B3 (all 84 cases) and confirm the AC-1 to AC-35 results match v1.
 - [ ] 4.2 Run `openspec archive add-flexible-splits-and-settlement` to merge the deltas into `openspec/specs/`. Then run `npm run check:trace -- --release` with no active changes.
 - [ ] 4.3 Update `docs/current-state.md` with the evidence paths for each slice.
 - [ ] 4.4 (human) Approve final delivery of v2.
