@@ -7,7 +7,10 @@ import { MAKER_TOOLS, claudeArgs, codexReviewArgs } from "./agents.mjs";
 import { APP_DIR, APP_PROJECT, METHOD, SANDBOX, TEST_DIR, TEST_HARNESS, TEST_PROJECT, cleanup, sandboxBuildArgs, sandboxExecArgs, collectSources, git, integrityViolations, listTree, runProcess, tempDir } from "./lib.mjs";
 import { reviewCandidate } from "./review.mjs";
 import { runFactory } from "./run.mjs";
-import { checkCase, parseExact, runCases } from "./verify.mjs";
+import { checkCase, parseExact, runCases, settlementViolation, suiteProblem } from "./verify.mjs";
+
+// Approved acceptance suite size for the current slice (S1 add-expense-scope). S2: 71, S3: 83.
+const EXPECTED_CASES = 53;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(readFileSync(join(root, "acceptance/cases.json"), "utf8"));
@@ -53,14 +56,44 @@ const unitOk = async () => ({ passed: true, total: 1, failed: 0 });
 const approve = async () => ({ status: "APPROVED", blocking: 0, findings: [] });
 const run = (opts) => runFactory({ repo, baseline, log: () => {}, unitTests: unitOk, review: approve, ...opts });
 
-test("acceptance suite covers AC-1 to AC-35 with consistent expectations", () => {
+test("acceptance suite has exactly the approved cases with consistent expectations", () => {
   assert.equal(suite.method, METHOD);
-  assert.deepEqual(suite.cases.map((c) => c.id), Array.from({ length: 35 }, (_, i) => `AC-${i + 1}`));
+  assert.equal(suite.expectedCaseCount, EXPECTED_CASES);
+  assert.equal(suiteProblem(suite), null);
+  assert.deepEqual(suite.cases.map((c) => c.id), Array.from({ length: EXPECTED_CASES }, (_, i) => `AC-${i + 1}`));
   for (const c of suite.cases.filter((x) => x.expect.output)) {
     const doc = parseExact(c.expect.output);
     assert.equal(doc.participants.reduce((s, p) => s + p.balance, 0n), 0n, c.id);
     assert.equal(checkCase(c, { exitCode: 0, stdout: c.expect.output, stderr: "" }), null, c.id);
   }
+});
+
+test("a suite with missing, extra, reordered or undeclared cases is refused", () => {
+  const ids = (n) => Array.from({ length: n }, (_, i) => ({ id: `AC-${i + 1}` }));
+  assert.equal(suiteProblem({ method: METHOD, expectedCaseCount: 3, cases: ids(3) }), null);
+  assert.match(suiteProblem({ method: METHOD, expectedCaseCount: 3, cases: ids(2) }), /has 2 cases, expected 3/);
+  assert.match(suiteProblem({ method: METHOD, expectedCaseCount: 3, cases: ids(4) }), /has 4 cases, expected 3/);
+  assert.match(suiteProblem({ method: METHOD, expectedCaseCount: 2, cases: [{ id: "AC-2" }, { id: "AC-1" }] }), /case 1 is AC-2/);
+  assert.match(suiteProblem({ method: METHOD, cases: ids(1) }), /expectedCaseCount/);
+  assert.match(suiteProblem({ method: "other", expectedCaseCount: 1, cases: ids(1) }), /method/);
+});
+
+test("settlements are checked independently of the expected output", () => {
+  const doc = (settlements) => parseExact(JSON.stringify({
+    total: 300, participants: [{ id: 1, paid: 300, share: 100, balance: 200 }, { id: 2, paid: 0, share: 100, balance: -100 }, { id: 3, paid: 0, share: 100, balance: -100 }],
+    settlements,
+  }));
+  assert.equal(settlementViolation(doc([{ from: 2, to: 1, amount: 100 }, { from: 3, to: 1, amount: 100 }])), null);
+  assert.match(settlementViolation(doc([{ from: 2, to: 9, amount: 100 }, { from: 3, to: 1, amount: 100 }])), /unknown participant/);
+  assert.match(settlementViolation(doc([{ from: 2, to: 2, amount: 0 }, { from: 2, to: 1, amount: 100 }, { from: 3, to: 1, amount: 100 }])), /pays itself/);
+  assert.match(settlementViolation(doc([{ from: 2, to: 1, amount: 0 }, { from: 2, to: 1, amount: 100 }, { from: 3, to: 1, amount: 100 }])), /not positive/);
+  assert.match(settlementViolation(doc([{ from: 1, to: 2, amount: -100 }, { from: 3, to: 1, amount: 100 }])), /not positive/);
+  assert.match(settlementViolation(doc([{ from: 2, to: 1, amount: 100 }])), /not zero for 1,3/);
+  assert.match(settlementViolation(doc([{ from: 2, to: 1 }])), /malformed/);
+  assert.match(settlementViolation(doc({})), /not an array/);
+  // A wrong settlement fails even when the expected output contains the same wrong settlement.
+  const bad = '{"total":2,"participants":[{"id":1,"paid":2,"share":1,"balance":1},{"id":2,"paid":0,"share":1,"balance":-1}],"settlements":[]}';
+  assert.match(checkCase({ expect: { output: bad } }, { exitCode: 0, stdout: bad, stderr: "" }), /settlement violated/);
 });
 
 test("verifier rejects wrong exit codes and imprecise numbers", async () => {
@@ -132,6 +165,14 @@ test("a failing agent gets exactly three attempts and each candidate is committe
     assert.match(a.candidate, /^[0-9a-f]{40}$/);
     assert.ok(listTree(repo, a.candidate, [APP_PROJECT]).length === 1);
   }
+});
+
+test("candidate commits carry the slice name", async () => {
+  const named = await run({ agent: okAgent, verifier: accept, slice: "add-expense-scope" });
+  assert.equal(named.slice, "add-expense-scope");
+  assert.match(git(repo, ["log", "-1", "--format=%B", named.candidate]), /^Slice: add-expense-scope$/m);
+  const plain = await run({ agent: okAgent, verifier: accept });
+  assert.match(git(repo, ["log", "-1", "--format=%B", plain.candidate]), /^Slice: add-expense-splitting$/m);
 });
 
 test("an accepted and approved candidate stops the run", async () => {

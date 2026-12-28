@@ -10,6 +10,7 @@ import {
 import { BLOCKING, reviewCandidate } from "./review.mjs";
 import { verifyFromBaseline } from "./verify.mjs";
 
+export const DEFAULT_SLICE = "add-expense-splitting";
 const FIXED_FILES = ["global.json", APP_PROJECT, TEST_PROJECT, TEST_HARNESS];
 
 export function makerPrompt(attempt, feedback) {
@@ -67,11 +68,11 @@ function summarize(report, evidenceRoot) {
 
 export async function runFactory({
   repo, baseline, agent = claudeMaker, verifier = verifyFromBaseline, unitTests = runUnitTests, review = reviewCandidate,
-  evidenceRoot = join(repo, "evidence"), agentTimeout = TIMEOUTS.agent, log = console.log,
+  evidenceRoot = join(repo, "evidence"), agentTimeout = TIMEOUTS.agent, log = console.log, slice = DEFAULT_SLICE,
 }) {
   const started = new Date();
   const runId = started.toISOString().replace(/[:.]/g, "-");
-  const record = { runId, startedAt: started.toISOString(), method: METHOD, maker: "claude-code", checker: "codex", sandbox: sandboxDescription(), baseline, maxAttempts: MAX_ATTEMPTS, outcome: null, attempts: [] };
+  const record = { runId, startedAt: started.toISOString(), method: METHOD, slice, maker: "claude-code", checker: "codex", sandbox: sandboxDescription(), baseline, maxAttempts: MAX_ATTEMPTS, outcome: null, attempts: [] };
   const finish = (outcome, detail) => {
     record.outcome = outcome;
     if (detail) record.detail = detail;
@@ -133,7 +134,7 @@ export async function runFactory({
       }
 
       const candidate = commitCandidate(repo, baseline, parent, files,
-        `factory: attempt ${attempt}\n\nSlice: add-expense-splitting\nBaseline: ${baseline}`);
+        `factory: attempt ${attempt}\n\nSlice: ${slice}\nBaseline: ${baseline}`);
       git(repo, ["update-ref", branch, candidate]);
       parent = candidate;
       entry.candidate = candidate;
@@ -187,7 +188,8 @@ export async function runFactory({
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const args = parseArgs(process.argv.slice(2));
-    const record = await runFactory({ repo: process.cwd(), baseline: args.baseline });
+    if (args.slice !== undefined && (typeof args.slice !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(args.slice))) throw new Error("--slice must be a kebab-case name");
+    const record = await runFactory({ repo: process.cwd(), baseline: args.baseline, slice: args.slice ?? DEFAULT_SLICE });
     process.exitCode = record.outcome === "ACCEPTED" ? 0 : 1;
   } catch (e) {
     console.error(e.message);

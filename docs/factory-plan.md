@@ -54,7 +54,7 @@ expense-splitter/
 
 ## 3. Runner flow
 
-`npm run factory:run -- --baseline <sha>`
+`npm run factory:run -- --baseline <sha> [--slice <name>]`
 
 1. Confirm the working tree is clean and the protected files match the baseline.
 2. Create a candidate branch from the baseline.

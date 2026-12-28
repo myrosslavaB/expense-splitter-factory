@@ -63,6 +63,8 @@ Verification: `npm run factory:preflight` confirms that the maker can write insi
 - The verifier starts the built application as a separate process and checks only its exit code, standard output, and standard error.
 - Cases use fixed inputs and expected outputs.
 - The suite passes only when every case runs and passes.
+- The suite declares `expectedCaseCount`, and its cases must be exactly `AC-1` to `AC-<expectedCaseCount>`. A suite with missing, extra or reordered cases stops verification with an error. A case that isn't executed rejects the candidate.
+- When a successful output contains `settlements`, the verifier independently checks that each transfer is well formed, names two different listed participants, has an amount of at least 1, and that applying all transfers leaves every balance at zero. This is in addition to comparing the output with the expected output.
 - Candidate code is built and executed only inside Docker containers from images pinned by digest: no network, a read-only root file system, all capabilities dropped, a non-root user, no host environment variables, and resource limits. The build container sees only a temporary export of the baseline project files and the candidate `.cs` sources. Each test run mounts only the build output, read-only. The verifier and unit test stage stop with an error if Docker or a pinned image is unavailable.
 
 Verification: the empty skeleton fails the suite, and repeated runs give the same results. `npm run factory:preflight` runs a probe program in the sandbox and confirms that it cannot write to its build output or root file system, reach the network, or read a host environment variable.
@@ -110,6 +112,7 @@ Verification: factory tests cover the timeout, exhaustion, and integrity outcome
 
 - Each candidate is committed on a dedicated branch before verification.
 - The verifier builds from an export of that commit.
+- Candidate commit messages and the run record name the slice given with `--slice` (default `add-expense-splitting`).
 - Evidence for each candidate records the baseline SHA, the candidate SHA, tool versions, commands, exit codes, and per-case results. Unit test and review results are stored beside it when those stages run.
 - Running the verifier again with the same baseline and candidate SHAs reproduces the verdict.
 

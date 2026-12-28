@@ -14,10 +14,21 @@
     "FR-11": "MVP",
     "FR-12": "Future",
     "FR-13": "Future",
+    "FR-14": "MVP",
+    "FR-15": "MVP",
+    "FR-16": "MVP",
+    "FR-17": "MVP",
+    "FR-18": "Future",
+    "FR-19": "Future",
+    "FR-20": "Future",
+    "FR-21": "Future",
     "NFR-1": "MVP",
     "NFR-2": "MVP",
     "NFR-3": "MVP",
     "NFR-4": "MVP",
+    "NFR-5": "MVP",
+    "NFR-6": "Future",
+    "NFR-7": "MVP",
     "TC-1": "MVP",
     "TC-2": "MVP",
     "TC-3": "MVP",
@@ -29,12 +40,15 @@
     {
       "id": "FR-1",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md",
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
         "acceptance/cases.json#AC-1",
-        "acceptance/cases.json#AC-9"
+        "acceptance/cases.json#AC-9",
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-37"
       ],
       "recordings": []
     },
@@ -54,13 +68,15 @@
     {
       "id": "FR-3",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md",
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
         "acceptance/cases.json#AC-1",
         "acceptance/cases.json#AC-6",
-        "acceptance/cases.json#AC-8"
+        "acceptance/cases.json#AC-8",
+        "acceptance/cases.json#AC-36"
       ],
       "recordings": []
     },
@@ -100,7 +116,8 @@
       "planned": true,
       "tests": [
         "acceptance/cases.json#AC-14",
-        "acceptance/cases.json#AC-34"
+        "acceptance/cases.json#AC-34",
+        "acceptance/cases.json#AC-49"
       ],
       "recordings": []
     },
@@ -113,7 +130,9 @@
       "tests": [
         "acceptance/cases.json#AC-15",
         "acceptance/cases.json#AC-34",
-        "acceptance/cases.json#AC-35"
+        "acceptance/cases.json#AC-35",
+        "acceptance/cases.json#AC-50",
+        "acceptance/cases.json#AC-51"
       ],
       "recordings": []
     },
@@ -151,14 +170,21 @@
         "acceptance/cases.json#AC-29",
         "acceptance/cases.json#AC-30",
         "acceptance/cases.json#AC-31",
-        "acceptance/cases.json#AC-33"
+        "acceptance/cases.json#AC-33",
+        "acceptance/cases.json#AC-44",
+        "acceptance/cases.json#AC-45",
+        "acceptance/cases.json#AC-46",
+        "acceptance/cases.json#AC-47",
+        "acceptance/cases.json#AC-48",
+        "acceptance/cases.json#AC-53"
       ],
       "recordings": []
     },
     {
       "id": "FR-10",
       "specs": [
-        "openspec/specs/expense-splitting/spec.md"
+        "openspec/specs/expense-splitting/spec.md",
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
       ],
       "planned": true,
       "tests": [
@@ -174,7 +200,9 @@
         "acceptance/cases.json#AC-10",
         "acceptance/cases.json#AC-11",
         "acceptance/cases.json#AC-12",
-        "acceptance/cases.json#AC-13"
+        "acceptance/cases.json#AC-13",
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-37"
       ],
       "recordings": []
     },
@@ -197,7 +225,65 @@
         "acceptance/cases.json#AC-10",
         "acceptance/cases.json#AC-11",
         "acceptance/cases.json#AC-12",
-        "acceptance/cases.json#AC-13"
+        "acceptance/cases.json#AC-13",
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-37",
+        "acceptance/cases.json#AC-38"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-14",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-36",
+        "acceptance/cases.json#AC-37",
+        "acceptance/cases.json#AC-39"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-15",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-36"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-16",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-37",
+        "acceptance/cases.json#AC-38",
+        "acceptance/cases.json#AC-39"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-17",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-scope/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-41",
+        "acceptance/cases.json#AC-42",
+        "acceptance/cases.json#AC-43",
+        "acceptance/cases.json#AC-49",
+        "acceptance/cases.json#AC-50",
+        "acceptance/cases.json#AC-51",
+        "acceptance/cases.json#AC-52",
+        "acceptance/cases.json#AC-53"
       ],
       "recordings": []
     },
@@ -219,7 +305,8 @@
       ],
       "planned": true,
       "tests": [
-        "acceptance/cases.json#AC-13"
+        "acceptance/cases.json#AC-13",
+        "acceptance/cases.json#AC-40"
       ],
       "recordings": []
     },
@@ -251,7 +338,20 @@
         "acceptance/cases.json#AC-32",
         "acceptance/cases.json#AC-33",
         "acceptance/cases.json#AC-34",
-        "acceptance/cases.json#AC-35"
+        "acceptance/cases.json#AC-35",
+        "acceptance/cases.json#AC-41",
+        "acceptance/cases.json#AC-42",
+        "acceptance/cases.json#AC-43",
+        "acceptance/cases.json#AC-44",
+        "acceptance/cases.json#AC-45",
+        "acceptance/cases.json#AC-46",
+        "acceptance/cases.json#AC-47",
+        "acceptance/cases.json#AC-48",
+        "acceptance/cases.json#AC-49",
+        "acceptance/cases.json#AC-50",
+        "acceptance/cases.json#AC-51",
+        "acceptance/cases.json#AC-52",
+        "acceptance/cases.json#AC-53"
       ],
       "recordings": []
     },
@@ -264,11 +364,41 @@
       "tests": [
         "acceptance/cases.json#AC-11",
         "acceptance/cases.json#AC-29",
-        "acceptance/cases.json#AC-32"
+        "acceptance/cases.json#AC-32",
+        "acceptance/cases.json#AC-48",
+        "acceptance/cases.json#AC-52"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-5",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-40"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-7",
+      "specs": [
+        "openspec/changes/add-flexible-splits-and-settlement/specs/expense-splitting/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/cases.json#AC-39",
+        "acceptance/cases.json#AC-47"
       ],
       "recordings": []
     }
   ],
   "failures": [],
-  "warnings": []
+  "warnings": [
+    {
+      "check": "active-changes",
+      "msg": "active change \"add-flexible-splits-and-settlement\" is not archived"
+    }
+  ]
 }

@@ -25,6 +25,24 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
+// Independent settlement check: every transfer is positive and between two different listed
+// participants, and applying all transfers brings every balance to zero.
+export function settlementViolation(actual) {
+  if (!Array.isArray(actual.settlements)) return "settlement violated: settlements is not an array";
+  const balances = new Map(actual.participants.map((p) => [p.id, p.balance]));
+  for (const [i, t] of actual.settlements.entries()) {
+    if (!t || typeof t !== "object" || Array.isArray(t) || Object.keys(t).sort().join() !== "amount,from,to"
+      || ![t.from, t.to, t.amount].every((v) => typeof v === "bigint")) return `settlement violated: transfer ${i} is malformed`;
+    if (!balances.has(t.from) || !balances.has(t.to)) return `settlement violated: transfer ${i} names an unknown participant`;
+    if (t.from === t.to) return `settlement violated: transfer ${i} pays itself`;
+    if (t.amount < 1n) return `settlement violated: transfer ${i} is not positive`;
+    balances.set(t.from, balances.get(t.from) + t.amount);
+    balances.set(t.to, balances.get(t.to) - t.amount);
+  }
+  const open = [...balances].filter(([, b]) => b !== 0n).map(([id]) => id);
+  return open.length ? `settlement violated: balances not zero for ${open.join(",")}` : null;
+}
+
 export function checkCase(testCase, result) {
   if (result.timedOut) return "timed out";
   try {
@@ -46,10 +64,23 @@ export function checkCase(testCase, result) {
     if (canonical(actual) !== canonical(expected)) return `output mismatch: ${canonical(actual)}`;
     const sum = (k) => actual.participants.reduce((s, p) => s + p[k], 0n);
     if (sum("share") !== actual.total || sum("paid") !== actual.total || sum("balance") !== 0n) return "invariant violated";
+    if ("settlements" in actual) return settlementViolation(actual);
     return null;
   } catch (e) {
     return `invalid output: ${e.message}`;
   }
+}
+
+// The suite must declare its expected size and contain exactly AC-1..AC-n, so missing cases fail.
+export function suiteProblem(suite) {
+  if (suite?.method !== METHOD) return "acceptance suite method is not acceptance-test";
+  const n = suite.expectedCaseCount;
+  if (!Number.isInteger(n) || n < 1) return "acceptance suite does not declare expectedCaseCount";
+  const ids = (suite.cases ?? []).map((c) => c?.id);
+  if (ids.length !== n) return `acceptance suite has ${ids.length} cases, expected ${n}`;
+  const bad = ids.findIndex((id, i) => id !== `AC-${i + 1}`);
+  if (bad >= 0) return `acceptance suite case ${bad + 1} is ${ids[bad]}, expected AC-${bad + 1}`;
+  return null;
 }
 
 export async function runCases(cases, invoke) {
@@ -78,7 +109,8 @@ export async function runCases(cases, invoke) {
 export async function verify({ repo, baseline, candidate, evidenceRoot }) {
   const here = resolve(fileURLToPath(new URL("..", import.meta.url)));
   const suite = JSON.parse(readFileSync(join(here, "acceptance/cases.json"), "utf8"));
-  if (suite.method !== METHOD || !suite.cases?.length) throw new Error("acceptance suite is missing or empty");
+  const problem = suiteProblem(suite);
+  if (problem) throw new Error(problem);
 
   assertSandboxReady();
   const work = tempDir("verify");
@@ -93,7 +125,7 @@ export async function verify({ repo, baseline, candidate, evidenceRoot }) {
         runSandboxed(sandboxExecArgs, { outDir, dll: "ExpenseSplitter.dll", args }, { input, timeout: TIMEOUTS.case }));
     }
     const passed = cases.filter((c) => c.passed).length;
-    const accepted = cases.length === suite.cases.length && passed === cases.length;
+    const accepted = cases.length === suite.expectedCaseCount && passed === cases.length;
     const report = {
       method: METHOD,
       verdict: accepted ? "ACCEPTED" : "REJECTED",
@@ -104,7 +136,7 @@ export async function verify({ repo, baseline, candidate, evidenceRoot }) {
       sandbox: sandboxDescription(),
       build: { command: build.command, exitCode: build.exitCode, timedOut: build.timedOut, durationMs: build.durationMs },
       caseCommand: sandboxExecArgs({ name: "<per-case>", outDir: "<build-output>", dll: "ExpenseSplitter.dll" }).join(" "),
-      summary: { total: suite.cases.length, executed: cases.length, passed, failed: cases.length - passed },
+      summary: { expected: suite.expectedCaseCount, total: suite.cases.length, executed: cases.length, passed, failed: cases.length - passed },
       cases,
     };
     const dir = join(evidenceRoot, candidate);

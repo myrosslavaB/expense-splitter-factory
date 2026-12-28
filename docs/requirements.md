@@ -1,13 +1,13 @@
-# Expense Splitter MVP — Product Specification and Acceptance Criteria
+# Expense Splitter — Product Specification and Acceptance Criteria
 
-Status: Approved
+Status: Approved. v1 (MVP) released as `v1.0.0`. v2 slice S1 (expense scope) approved as part of OpenSpec change `add-flexible-splits-and-settlement`.
 Date: 2026-12-28
 
 ## 1. Overview
 
-Expense Splitter is a .NET console application. It reads one JSON document that lists participants and the expenses they paid, splits the total equally, and writes each participant's balance as JSON.
+Expense Splitter is a .NET console application. It reads one JSON document that lists participants and the expenses they paid, splits the expenses, and writes each participant's balance as JSON. An expense is shared by the whole group unless it lists the participants who share it.
 
-The MVP is a single stateless calculation. It has no storage, network access, user accounts, or currency conversion.
+The application is a single stateless calculation. It has no storage, network access, user accounts, or currency conversion.
 
 ## 2. Functional requirements
 
@@ -15,9 +15,9 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 
 | ID | Phase | Area | Description | Verification |
 |---|---|---|---|---|
-| FR-1 | MVP | Input | Accept a list of participant IDs and a list of expenses, each with a payer ID and an amount. | acceptance-test |
+| FR-1 | MVP | Input | Accept a list of participant IDs and a list of expenses, each with a payer ID, an amount, and an optional split. | acceptance-test |
 | FR-2 | MVP | Calculation | Calculate the total of all expenses. | acceptance-test |
-| FR-3 | MVP | Calculation | Split the total equally across all participants using integer minor units. | acceptance-test |
+| FR-3 | MVP | Calculation | Split the combined total of the expenses that have no split equally across all participants using integer minor units. | acceptance-test |
 | FR-4 | MVP | Calculation | Distribute remainder units one each in ascending participant ID order, so the shares add up to the exact total. | acceptance-test |
 | FR-5 | MVP | Calculation | Calculate each participant's balance as the amount paid minus that participant's share. | acceptance-test |
 | FR-6 | MVP | Validation | Reject duplicate participant IDs. | acceptance-test |
@@ -28,6 +28,14 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | FR-11 | MVP | Invariant | Ensure the sum of all participant balances equals zero. | acceptance-test |
 | FR-12 | Future | Settlement | Suggest the payments that settle the balances. | |
 | FR-13 | Future | Calculation | Support unequal or weighted splits. | |
+| FR-14 | v2 | Calculation | Allow an expense to be shared equally by a listed subset of the group's participants. | acceptance-test |
+| FR-15 | v2 | Calculation | Apply an expense without a split to the entire group, pooled with the other expenses without a split. | acceptance-test |
+| FR-16 | v2 | Calculation | Allocate each split expense on its own: each listed participant receives `floor(amount × weight / total weight)`, where an equal split gives every listed participant weight 1. The remaining units go one each by largest remainder, ties broken by ascending participant ID, so the portions add up to exactly the expense amount. | acceptance-test |
+| FR-17 | v2 | Validation | Reject an empty split, a split participant who is not a registered participant, and a participant listed more than once in one split. | acceptance-test |
+| FR-18 | Future | Validation | Reject invalid weights. | |
+| FR-19 | Future | Settlement | Produce settlement transfers by a defined deterministic rule. | |
+| FR-20 | Future | Invariant | Ensure the transfers settle every balance. | |
+| FR-21 | Future | Output | Output settlements only on request. | |
 
 ## 3. Non-functional requirements
 
@@ -37,6 +45,9 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | NFR-2 | MVP | Determinism | Reordering participants or expenses does not change a successful result. | acceptance-test |
 | NFR-3 | MVP | Robustness | Invalid input ends with the defined error response and never with an unhandled exception. | acceptance-test |
 | NFR-4 | MVP | Numeric safety | Monetary arithmetic never silently overflows. | acceptance-test |
+| NFR-5 | v2 | Determinism | Reordering participants, expenses, or the participants listed in a split does not change a successful result. | acceptance-test |
+| NFR-6 | Future | Numeric safety | Weighted allocation uses exact integer arithmetic. | |
+| NFR-7 | v2 | Compatibility | Every input valid under the v1 contract produces byte-identical output, and every input the v1 contract rejects that doesn't use the `split` property is rejected with the same error code. | acceptance-test |
 
 ## 4. Constraints
 
@@ -46,7 +57,7 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | TC-2 | All monetary values are signed 64-bit integers in minor units. Floating-point and decimal types are not used for money. |
 | TC-3 | Input is read from standard input. Results go to standard output and errors go to standard error. |
 | TC-4 | The application has no runtime dependencies outside the .NET base class library. |
-| BC-1 | The MVP covers one group, one currency, and one equal split of the combined total. |
+| BC-1 | The application covers one group and one currency. Expenses without a split share one equal split of their combined total. Each expense with a split is split equally among its listed participants. |
 | BC-2 | Persistence, multiple currencies, settlement transfers, and a graphical interface are out of scope. |
 
 ## 5. Business rules
@@ -54,18 +65,32 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 1. **Money.** Every amount is an integer number of minor units, such as cents. The application does not interpret a currency.
 2. **Participants.** Each participant is identified by a positive integer ID. IDs are unique.
 3. **Payers.** Every expense's `payerId` must be one of the participant IDs.
-4. **Expenses.** Every expense amount must be greater than zero. One participant may pay several expenses. A participant may pay none.
+4. **Expenses.** Every expense amount must be greater than zero. One participant may pay several expenses. A participant may pay none. An expense may have a split (rule 9).
 5. **Total.** `total` is the sum of all expense amounts.
-6. **Equal split.** The split is applied once to `total`. With `n` participants:
-   - `base = total / n` using integer division
-   - `remainder = total % n`
+6. **Equal split of the pool.** `pool` is the sum of the amounts of the expenses without a split. Without any split, `pool` equals `total`. The split is applied once to `pool`. With `n` participants:
+   - `base = pool / n` using integer division
+   - `remainder = pool % n`
    - Sort participants by ascending ID.
-   - The first `remainder` participants receive `share = base + 1`.
-   - Every other participant receives `share = base`.
-7. **Balance.** `paid` is the sum of the expenses that participant paid. `balance = paid - share`.
+   - The first `remainder` participants receive `base + 1`.
+   - Every other participant receives `base`.
+   - These are the pool shares.
+7. **Balance.** `paid` is the sum of the expenses that participant paid. `share` is the participant's pool share plus their portions of split expenses (rule 10). `balance = paid - share`.
    - A positive balance means the participant is owed that amount.
    - A negative balance means the participant owes that amount.
-8. **Invariants.** The shares sum to `total`, the paid amounts sum to `total`, and the balances sum to zero.
+8. **Invariants.** The shares sum to `total`, the paid amounts sum to `total`, and the balances sum to zero. The portions of each split expense sum to that expense's amount.
+9. **Split.** An expense may name, in `split.participants`, the participants who share it.
+   - The list must not be empty.
+   - Every listed ID must be a participant ID.
+   - No ID may appear twice in the same split.
+   - The payer doesn't have to be listed.
+   - An expense without a split goes into the pool and is shared by the entire group (rule 6).
+10. **Split allocation.** Each expense with a split is allocated on its own, never pooled. For amount `A` and listed participants with weight `w = 1` each (an equal split):
+    - `W` is the sum of the weights.
+    - Each listed participant's portion is `floor(A × w / W)`.
+    - `r = A - sum of portions` is the number of remaining units.
+    - Order the listed participants by `(A × w) mod W`, largest first, with ties in ascending ID order. The first `r` of them receive one extra unit each.
+    - For an equal split, this gives the extra units to the `r` listed participants with the lowest IDs.
+11. **Explicit and omitted splits differ.** Expenses without a split are rounded once, together (rule 6). Expenses with a split are rounded one at a time (rule 10). So with more than one expense, listing the whole group in every split can give different shares than leaving `split` out. Example: two expenses of 1 between participants 1 and 2. With `split` omitted, the shares are 1 and 1 (AC-6). With both expenses listing both participants, they are 2 and 0, because each expense gives its remaining unit to participant 1 (AC-38). Both results are correct under this specification. Either way, the total of each split expense, and of the pool, is preserved exactly.
 
 ## 6. Interface contract
 
@@ -91,10 +116,15 @@ The program takes no command-line arguments. It reads standard input to the end 
 | `expenses` | array of objects | Required. May be empty. |
 | `expenses[].payerId` | integer | Required. Must be a listed participant ID. |
 | `expenses[].amount` | integer | Required. Must be at least 1. |
+| `expenses[].split` | object | Optional. When present, it has exactly the properties `type` and `participants`. |
+| `split.type` | string | Required. Must be `"equal"`. |
+| `split.participants` | array of integers | Required. The IDs of the participants who share the expense. |
+
+Example of an expense with a split: `{ "payerId": 20, "amount": 300, "split": { "type": "equal", "participants": [20, 30] } }`.
 
 An integer is a JSON number whose text matches `-?(0|[1-9][0-9]*)`. Fractions (`1.5`), decimal points (`1.0`), exponents (`1e3`), and numeric strings (`"10"`) are rejected. `-0` is read as `0`.
 
-Property names are case-sensitive. Unknown properties and repeated property names are rejected.
+Property names are case-sensitive. Unknown properties and repeated property names are rejected. The order of properties within an object is not significant.
 
 ### 6.3 Successful output
 
@@ -131,15 +161,17 @@ The program reports the first error found in this order. Within a step, array el
 |---|---|---|
 | 1 | Any command-line argument is present | `INVALID_ARGUMENTS` |
 | 2 | Input is empty, is not valid UTF-8, is not valid JSON, or has content after the document | `INVALID_JSON` |
-| 3 | The document does not match the structure in 6.2: wrong root type, missing, unknown, or repeated properties, wrong value types, or a number that is not an integer | `INVALID_SCHEMA` |
-| 4 | Any integer is outside the signed 64-bit range. Participants are checked first, then each expense's `payerId` followed by `amount` | `OUT_OF_RANGE` |
+| 3 | The document does not match the structure in 6.2: wrong root type, missing, unknown, or repeated properties, wrong value types, a number that is not an integer, a `split` that is not an object, or a `split.type` other than `"equal"` | `INVALID_SCHEMA` |
+| 4 | Any integer is outside the signed 64-bit range. Participants are checked first. Then each expense in order: `payerId`, then `amount`, then its split participant IDs in order | `OUT_OF_RANGE` |
 | 5 | `participants` is empty | `NO_PARTICIPANTS` |
 | 6 | For each participant: ID below 1, then ID already seen | `INVALID_PARTICIPANT_ID`, `DUPLICATE_PARTICIPANT` |
-| 7 | For each expense: payer not registered, then amount below 1, then adding the amount would exceed the signed 64-bit maximum | `UNKNOWN_PAYER`, `NON_POSITIVE_EXPENSE`, `TOTAL_OVERFLOW` |
+| 7 | For each expense in input order: payer not registered, then amount below 1, then adding the amount would exceed the signed 64-bit maximum. Then, if the expense has a split: the split is empty, then for each split participant in order: not a registered participant, then already listed in this split | `UNKNOWN_PAYER`, `NON_POSITIVE_EXPENSE`, `TOTAL_OVERFLOW`, `EMPTY_SPLIT`, `UNKNOWN_SPLIT_PARTICIPANT`, `DUPLICATE_SPLIT_PARTICIPANT` |
 
 ## 7. Acceptance criteria
 
 Each criterion is checked through the console interface. For every successful case, the tests also confirm that the shares sum to `total` and the balances sum to zero.
+
+The acceptance suite for this version contains exactly 53 cases, AC-1 to AC-53 (`expectedCaseCount` in `acceptance/cases.json`). A missing, extra, reordered, or unexecuted case fails verification. AC-1 to AC-35 are the v1 cases and are unchanged.
 
 ### 7.1 Successful calculations
 
@@ -188,6 +220,31 @@ Every case below exits with code `2`, writes nothing to standard output, and wri
 | AC-34 | FR-6, FR-7 | Participants `[1, 1]`, 9 pays 100 | `DUPLICATE_PARTICIPANT`, because participants are validated first |
 | AC-35 | FR-7, FR-8 | Participants `[1]`, 9 pays 0 | `UNKNOWN_PAYER`, because the payer is validated first |
 
+### 7.3 Expense-specific participants (v2 slice S1)
+
+In this table, "split `[a, b]`" means `"split": {"type": "equal", "participants": [a, b]}`. Rejected cases follow the rules in 7.2.
+
+| ID | Requirement | Input | Expected result |
+|---|---|---|---|
+| AC-36 | FR-14, FR-15 | Participants `[1, 2, 3]`. 1 pays 900. 2 pays 300, split `[2, 3]`. | Total 1200. 1: paid 900, share 300, balance 600. 2: paid 300, share 450, balance -150. 3: paid 0, share 450, balance -450. |
+| AC-37 | FR-14, FR-16 | Participants `[1, 2, 3, 4]`. 4 pays 100, split `[3, 1, 2]`. | Shares 34, 33, 33, 0. Balances -34, -33, -33, 100. The payer is not in the split. |
+| AC-38 | FR-16 | Participants `[1, 2]`. 1 pays 1, split `[1, 2]`. 2 pays 1, split `[1, 2]`. | Shares 2 and 0. Balances -1 and 1. Each split expense is rounded on its own. Compare AC-6. |
+| AC-39 | FR-14, NFR-7 | AC-3 with the expense given split `[1, 2, 3]`. | Same output as AC-3. |
+| AC-40 | NFR-2, NFR-5 | AC-36 with participants `[3, 2, 1]`, the expenses reversed, and split `[3, 2]` with `participants` written before `type`. | Same output as AC-36. |
+| AC-41 | FR-17 | Participants `[1, 2]`. 1 pays 10, split `[]`. | `EMPTY_SPLIT` |
+| AC-42 | FR-17 | Participants `[1, 2]`. 1 pays 10, split `[1, 3]`. | `UNKNOWN_SPLIT_PARTICIPANT` |
+| AC-43 | FR-17 | Participants `[1, 2]`. 1 pays 10, split `[2, 2]`. | `DUPLICATE_SPLIT_PARTICIPANT` |
+| AC-44 | FR-9 | `split.type` is `"percent"` | `INVALID_SCHEMA` |
+| AC-45 | FR-9 | An equal split that also has a `weights` property | `INVALID_SCHEMA` |
+| AC-46 | FR-9 | `split` is `null` | `INVALID_SCHEMA` |
+| AC-47 | FR-9, NFR-7 | The split object has an unknown property `note` | `INVALID_SCHEMA` |
+| AC-48 | FR-9, NFR-4 | A split participant ID is `9223372036854775808` | `OUT_OF_RANGE` |
+| AC-49 | FR-6, FR-17 | Participants `[1, 1]`. 1 pays 10, split `[5]`. | `DUPLICATE_PARTICIPANT`, because participants are validated before splits |
+| AC-50 | FR-7, FR-17 | Participants `[1]`. 9 pays 10, split `[]`. | `UNKNOWN_PAYER`, because the payer is validated before the split |
+| AC-51 | FR-7, FR-17 | Participants `[1]`. 1 pays 10, split `[2]`. Then 9 pays 10. | `UNKNOWN_SPLIT_PARTICIPANT`, because expenses are validated in input order |
+| AC-52 | NFR-4, FR-17 | Participants `[1]`. 1 pays 9223372036854775807. Then 1 pays 1, split `[]`. | `TOTAL_OVERFLOW`, because the total is checked before the same expense's split |
+| AC-53 | FR-9, FR-17 | Participants `[1]`. 1 pays 10, split `[99]`. Then 1 pays `"x"`. | `INVALID_SCHEMA`, because structure is validated before business rules |
+
 ## 8. Approved assumptions
 
 1. Participant IDs are positive integers, ordered numerically.
@@ -198,3 +255,6 @@ Every case below exits with code `2`, writes nothing to standard output, and wri
 6. At least one participant is required.
 7. The first validation error is reported, using the order in section 6.5.
 8. The target framework is .NET 10.
+9. Expenses without a split keep the v1 pooled equal split. Expenses with a split are rounded one at a time (business rules 10 and 11).
+10. The payer of an expense doesn't have to share it.
+11. The existing unit tests are kept. A unit test may be removed or weakened only when a requirement it checks has changed. The change must carry a comment `// Test change: <reason>` and is reviewed independently before the slice is approved.

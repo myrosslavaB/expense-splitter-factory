@@ -1,6 +1,6 @@
 # Proposal: Flexible splits and settlement (Expense Splitter v2)
 
-Status: Draft, awaiting human approval
+Status: Approved 2026-12-28. Decisions: D3 approved as proposed, three slices, factory changes F1 to F3.
 Date: 2026-12-28
 Base: accepted v1 candidate `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d` (factory baseline `4015027`)
 

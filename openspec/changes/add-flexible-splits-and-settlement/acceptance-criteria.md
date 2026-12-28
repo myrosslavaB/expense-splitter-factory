@@ -1,4 +1,6 @@
-# Proposed Acceptance Criteria: AC-36 to AC-83
+# Acceptance Criteria: AC-36 to AC-83
+
+Status: approved. S1 (AC-36 to AC-53) is frozen in baseline B1 (`acceptance/cases.json`, `expectedCaseCount` 53). S2 and S3 cases stay pending here until their own approved baselines (B2: 71 cases, B3: 83 cases).
 
 These cases are written from the specification, before implementation, by the acceptance author. They don't depend on the maker or the checker. Each one runs through the console interface on the unchanged verifier.
 
