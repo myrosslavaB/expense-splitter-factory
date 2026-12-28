@@ -3,6 +3,7 @@
 // fields the dashboard shows, and scrubs every string again. It never reads evidence-raw/, never writes
 // to the repository, and runs Git read-only without optional locks, so it is safe during a factory run.
 import { spawnSync } from "node:child_process";
+import { loadShaMap } from "./sha-map.mjs";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
@@ -42,9 +43,12 @@ function readJson(repo, rel) {
 const listDir = (repo, rel) => (existsSync(join(repo, rel)) ? readdirSync(join(repo, rel)).sort() : []);
 const isDir = (repo, rel) => existsSync(join(repo, rel)) && statSync(join(repo, rel)).isDirectory();
 
+const shaMaps = new Map();
+const shaMap = (repo) => { if (!shaMaps.has(repo)) shaMaps.set(repo, loadShaMap(repo)); return shaMaps.get(repo); };
 function git(repo, args) {
-  const r = spawnSync("git", ["--no-optional-locks", ...args], { cwd: repo, encoding: "utf8" });
-  return r.status === 0 ? r.stdout.trim() : null;
+  const m = shaMap(repo);
+  const r = spawnSync("git", ["--no-optional-locks", ...args.map(m.arg)], { cwd: repo, encoding: "utf8" });
+  return r.status === 0 ? m.output(r.stdout.trim()) : null;
 }
 const commitInfo = (repo, sha) => {
   if (!sha || !SHA.test(sha)) return null;

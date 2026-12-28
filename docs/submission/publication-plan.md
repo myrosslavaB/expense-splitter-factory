@@ -1,6 +1,21 @@
 # Publication plan (privacy-safe)
 
-Status: **plan only. Nothing has been published, pushed or shared.** The repository has no remote. Every step below needs an explicit decision by the owner.
+Status: **decided on 2026-12-28. Nothing has been published, pushed or shared yet.**
+
+## Decision
+
+The owner chose a **separate public copy with rewritten history**: option C, applied to a copy and not to this repository.
+
+- This repository is **not rewritten**. It stays the private audit record with the original SHAs.
+- The public copy is named `expense-splitter-factory`. In it:
+  - the author, committer and tagger email is replaced with a placeholder;
+  - P-1 and P-3 are replaced by blobs sanitized the same way as the current evidence (`%USERPROFILE%`, `<user>`).
+  - Nothing else changes, so the trees match the original except in those four files.
+- Every commit SHA changes. `docs/publication/sha-map.json` and `sha-map.md` map each recorded SHA to its published SHA. The evidence keeps the recorded SHAs and is not rewritten.
+- The dashboard reads the map (`dashboard/sha-map.mjs`), so it works on both repositories.
+- The demo video `factory-demo.mp4` is not committed to either repository. It is attached to the homework PR.
+
+The rest of this file is the original analysis.
 
 ## 1. What must stay private
 

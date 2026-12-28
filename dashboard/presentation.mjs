@@ -3,6 +3,7 @@
 // argument builders (imported, never executed). Nothing is estimated: a value the evidence doesn't hold is null and
 // the page shows it as "not recorded". Raw logs, prompts and evidence-raw/ are never read.
 import { spawnSync } from "node:child_process";
+import { loadShaMap } from "./sha-map.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,8 +18,9 @@ const readJson = (repo, rel) => {
 };
 const readText = (repo, rel) => (existsSync(join(repo, rel)) ? readFileSync(join(repo, rel), "utf8") : null);
 const git = (repo, args) => {
-  const r = spawnSync("git", ["--no-optional-locks", ...args], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 });
-  return r.status === 0 ? r.stdout : null;
+  const m = loadShaMap(repo);
+  const r = spawnSync("git", ["--no-optional-locks", ...args.map(m.arg)], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 });
+  return r.status === 0 ? m.output(r.stdout) : null;
 };
 const ratio = (s) => (s ? { passed: s.passed ?? null, expected: s.expected ?? s.total ?? null } : null);
 

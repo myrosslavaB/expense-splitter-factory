@@ -149,3 +149,19 @@ test("server is read-only and serves only its public files", async () => {
     }
   } finally { server.close(); }
 });
+
+test("a publication SHA map translates git lookups and keeps the recorded SHAs", async () => {
+  const { loadShaMap } = await import("./sha-map.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "dashboard-shamap-"));
+  try {
+    assert.equal(loadShaMap(dir).arg("abc1234:x"), "abc1234:x");
+    const rec = "1".repeat(40), pub = "2".repeat(40);
+    mkdirSync(join(dir, "docs/publication"), { recursive: true });
+    writeFileSync(join(dir, "docs/publication/sha-map.json"), JSON.stringify({ commits: [{ recorded: rec, published: pub }] }));
+    const m = loadShaMap(dir);
+    assert.equal(m.arg("1111111:acceptance/cases.json"), `${pub}:acceptance/cases.json`);
+    assert.equal(m.arg("--format=%H"), "--format=%H");
+    assert.equal(m.arg("v2.0.0:docs/requirements.md"), "v2.0.0:docs/requirements.md");
+    assert.equal(m.output(`tag\0${pub}`), `tag\0${rec}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

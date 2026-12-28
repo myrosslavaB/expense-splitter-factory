@@ -2,3 +2,4 @@ node_modules/
 bin/
 obj/
 evidence-raw/
+submission/*.mp4
