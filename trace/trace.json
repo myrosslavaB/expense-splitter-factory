@@ -34,7 +34,23 @@
     "TC-3": "MVP",
     "TC-4": "MVP",
     "BC-1": "MVP",
-    "BC-2": "MVP"
+    "BC-2": "MVP",
+    "FR-22": "MVP",
+    "FR-23": "Future",
+    "FR-24": "Future",
+    "FR-25": "Future",
+    "FR-26": "Future",
+    "FR-27": "Future",
+    "FR-28": "Future",
+    "FR-29": "Future",
+    "FR-30": "MVP",
+    "FR-31": "Future",
+    "NFR-8": "MVP",
+    "NFR-9": "MVP",
+    "NFR-10": "Future",
+    "NFR-11": "Future",
+    "NFR-12": "MVP",
+    "TC-5": "MVP"
   },
   "links": [
     {
@@ -543,6 +559,73 @@
         "acceptance/cases.json#AC-47",
         "acceptance/cases.json#AC-57",
         "acceptance/cases.json#AC-80"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-22",
+      "specs": [
+        "openspec/changes/add-web-interface/specs/web-adapter/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/web/suite.json#API-14"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "FR-30",
+      "specs": [
+        "openspec/changes/add-web-interface/specs/web-adapter/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/web/suite.json#API-1",
+        "acceptance/web/suite.json#API-2",
+        "acceptance/web/suite.json#API-3",
+        "acceptance/web/suite.json#API-4",
+        "acceptance/web/suite.json#API-13"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-8",
+      "specs": [
+        "openspec/changes/add-web-interface/specs/web-adapter/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/web/suite.json#API-1",
+        "acceptance/web/suite.json#API-13"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-9",
+      "specs": [
+        "openspec/changes/add-web-interface/specs/web-adapter/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/web/suite.json#API-5",
+        "acceptance/web/suite.json#API-6",
+        "acceptance/web/suite.json#API-7",
+        "acceptance/web/suite.json#API-8",
+        "acceptance/web/suite.json#API-9",
+        "acceptance/web/suite.json#API-10",
+        "acceptance/web/suite.json#API-11",
+        "acceptance/web/suite.json#API-12"
+      ],
+      "recordings": []
+    },
+    {
+      "id": "NFR-12",
+      "specs": [
+        "openspec/changes/add-web-interface/specs/web-adapter/spec.md"
+      ],
+      "planned": true,
+      "tests": [
+        "acceptance/web/suite.json#API-2"
       ],
       "recordings": []
     }

@@ -3,21 +3,22 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { claudeMaker } from "./agents.mjs";
 import {
-  APP_DIR, APP_PROJECT, MAX_ATTEMPTS, METHOD, SOURCE_DIRS, TEST_DIR, TEST_HARNESS, TEST_PROJECT, TIMEOUTS,
-  assertSandboxReady, cleanup, collectSources, commitCandidate, exportTree, git, integrityViolations, isMakerSource, parseArgs,
-  resolveSha, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, writeJson,
+  APP_DIR, APP_PROJECT, ASSET_EXTENSIONS, MAX_ASSET_BYTES, MAX_ATTEMPTS, METHOD, SOURCE_DIRS, TEST_DIR, TEST_HARNESS, TEST_PROJECT, TIMEOUTS,
+  WEB_DIR, WEB_PROJECT, WEB_ROOT, assertSandboxReady, cleanup, collectSources, commitCandidate, engineChanges, exportTree, git,
+  integrityViolations, isMakerSource, parseArgs, resolveSha, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, writeJson,
 } from "./lib.mjs";
 import { BLOCKING, reviewCandidate } from "./review.mjs";
 import { verifyFromBaseline } from "./verify.mjs";
 
 export const DEFAULT_SLICE = "add-expense-splitting";
-const FIXED_FILES = ["global.json", APP_PROJECT, TEST_PROJECT, TEST_HARNESS];
+const FIXED_FILES = ["global.json", APP_PROJECT, WEB_PROJECT, TEST_PROJECT, TEST_HARNESS];
 
 export function makerPrompt(attempt, feedback) {
   return [
-    "Implement the Expense Splitter .NET 10 console application described in requirements.md.",
-    `Write application code as .cs files in ${APP_DIR}/.`,
-    `Write unit tests as .cs files in ${TEST_DIR}/. Use the ExpenseSplitter.Tests namespace, mark static parameterless test methods with [UnitTest], and assert with Check.True and Check.Equal from TestHarness.cs.`,
+    "Implement the requirements in requirements.md that are not marked Future, for the Expense Splitter .NET 10 solution.",
+    `The console engine in ${APP_DIR}/ is complete, verified and read-only. Read it if useful, but do not change, add or delete any file there.`,
+    `Write the web adapter as .cs files in ${WEB_DIR}/ and its static files (${ASSET_EXTENSIONS.join(", ")}, at most ${MAX_ASSET_BYTES / 1024} KiB each) in ${WEB_ROOT}/. Other file types are discarded.`,
+    `Write unit tests as .cs files in ${TEST_DIR}/. Use the ExpenseSplitter.Tests namespace, mark static parameterless test methods with [UnitTest], and assert with Check.True and Check.Equal from TestHarness.cs. Keep the existing unit tests.`,
     "Do not change the .csproj files, TestHarness.cs, global.json, or requirements.md. Do not add packages.",
     "You can only read and edit files in this workspace. The factory builds and tests your code after you finish.",
     `This is implementation attempt ${attempt} of ${MAX_ATTEMPTS}.`,
@@ -30,6 +31,7 @@ export async function runUnitTests({ repo, baseline, candidate, evidenceRoot }) 
   const work = tempDir("unit");
   try {
     exportTree(repo, baseline, FIXED_FILES, work);
+    exportTree(repo, baseline, [APP_DIR], work, (p) => p.endsWith(".cs"));
     exportTree(repo, candidate, SOURCE_DIRS, work, isMakerSource);
     const out = join(work, "out");
     const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: TEST_PROJECT }, { timeout: TIMEOUTS.build });
@@ -59,11 +61,16 @@ export async function runUnitTests({ repo, baseline, candidate, evidenceRoot }) 
 }
 
 function summarize(report, evidenceRoot) {
-  if (report.build.exitCode !== 0) {
-    const logPath = join(evidenceRoot, report.candidate ?? "", "build.log");
-    return `The build failed.\n${existsSync(logPath) ? readFileSync(logPath, "utf8").slice(0, 4000) : ""}`;
-  }
-  return report.cases.filter((c) => !c.passed).slice(0, 15).map((c) => `${c.id}: ${c.failure}`).join("\n");
+  const log = (name) => {
+    const logPath = join(evidenceRoot, report.candidate ?? "", name);
+    return existsSync(logPath) ? readFileSync(logPath, "utf8").slice(0, 4000) : "";
+  };
+  if (report.engineModified) return `The engine in ${APP_DIR}/ is read-only and must equal the baseline.`;
+  if (report.build?.exitCode !== 0) return `The build failed.\n${log("build.log")}`;
+  if (report.webBuild && report.webBuild.exitCode !== 0) return `The web project ${WEB_PROJECT} failed to build.\n${log("web-build.log")}`;
+  const problems = report.summary?.web?.problems ?? [];
+  const failed = report.cases.filter((c) => !c.passed).slice(0, 15).map((c) => `${c.id}: ${c.failure}`);
+  return [...problems.map((p) => `Web suite: ${p}`), ...failed].join("\n");
 }
 
 export async function runFactory({
@@ -105,6 +112,7 @@ export async function runFactory({
     record.attempts.push(entry);
     try {
       exportTree(repo, baseline, ["docs/requirements.md", ...FIXED_FILES], workspace);
+      exportTree(repo, baseline, [APP_DIR], workspace, (p) => p.endsWith(".cs"));
       exportTree(repo, parent, SOURCE_DIRS, workspace, isMakerSource);
       copyFileSync(join(workspace, "docs/requirements.md"), join(workspace, "requirements.md"));
 
@@ -125,11 +133,19 @@ export async function runFactory({
         continue;
       }
 
+      const engine = engineChanges(workspace, repo, baseline);
+      if (engine.length) {
+        entry.result = "ENGINE_MODIFIED";
+        entry.rejected = engine;
+        feedback = `The engine is read-only. Do not change, add or delete files in ${APP_DIR}/. Changed: ${engine.join(", ")}`;
+        continue;
+      }
+
       const { files, rejected } = collectSources(workspace);
-      if (![...files.keys()].some((f) => f.startsWith(`${APP_DIR}/`)) || rejected.length) {
+      if (![...files.keys()].some((f) => f.startsWith(`${WEB_DIR}/`) && f.endsWith(".cs")) || rejected.length) {
         entry.result = "IMPORT_REJECTED";
         entry.rejected = rejected;
-        feedback = `Only .cs files are allowed in ${SOURCE_DIRS.join(" and ")}. Rejected: ${rejected.join(", ") || "no application source files"}`;
+        feedback = `Only .cs files in ${SOURCE_DIRS.join(" and ")}, and ${ASSET_EXTENSIONS.join(", ")} files of at most ${MAX_ASSET_BYTES / 1024} KiB in ${WEB_ROOT}, are allowed. Rejected: ${rejected.join(", ") || "no web adapter source files"}`;
         continue;
       }
 

@@ -16,6 +16,7 @@
     "factory:run": "node factory/run.mjs"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.2"
+    "@fission-ai/openspec": "2.4.2",
+    "@playwright/test": "1.66.1"
   }
 }

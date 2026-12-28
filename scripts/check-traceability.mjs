@@ -160,9 +160,13 @@ for (const dir of PATHS.testDirs) {
     }
   }
 }
-const suitePath = "acceptance/cases.json";
-const suiteText = read(suitePath);
-if (suiteText) {
+// F9: the console suite is required; the web suite (change add-web-interface) is read when present.
+for (const [suitePath, required] of [["acceptance/cases.json", true], ["acceptance/web/suite.json", false]]) {
+  const suiteText = read(suitePath);
+  if (!suiteText) {
+    if (required) fail("test-trace", `${suitePath} not found`);
+    continue;
+  }
   const suite = JSON.parse(suiteText);
   if (suite.method !== "acceptance-test") fail("verification-method", `${suitePath} method is "${suite.method}"`);
   for (const c of suite.cases ?? []) {
@@ -172,8 +176,6 @@ if (suiteText) {
       testTraces.get(id).push(`${suitePath}#${c.id}`);
     }
   }
-} else {
-  fail("test-trace", `${suitePath} not found`);
 }
 for (const id of mvpFRs) {
   if (!testTraces.has(id)) {

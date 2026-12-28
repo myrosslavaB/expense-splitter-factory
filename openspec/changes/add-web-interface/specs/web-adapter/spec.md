@@ -42,7 +42,11 @@ The application SHALL satisfy NFR-9: The adapter listens on 127.0.0.1 only, chec
 
 #### Scenario: Foreign host
 - **WHEN** a request carries `Host: evil.example:5180` (API-10)
-- **THEN** the response is 403 `FORBIDDEN_HOST`
+- **THEN** the response is 403 `FORBIDDEN_HOST` or 404, never the page or an engine result
+
+#### Scenario: Loopback only
+- **WHEN** the listening sockets of the adapter's network namespace are read (API-10)
+- **THEN** the only listening socket on port 5180 is 127.0.0.1:5180 and nothing listens on a non-loopback address
 
 ### Requirement: NFR-12
 The application SHALL satisfy NFR-12: The console program, its 84 acceptance cases and the 52 existing unit tests are unchanged and keep passing. Verification: acceptance-test.

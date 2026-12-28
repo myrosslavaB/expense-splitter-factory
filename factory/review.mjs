@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { codexReviewer, parseEvents } from "./agents.mjs";
-import { APP_PROJECT, SOURCE_DIRS, TEST_HARNESS, TEST_PROJECT, TIMEOUTS, cleanup, exportTree, isMakerSource, tempDir, writeJson } from "./lib.mjs";
+import { APP_PROJECT, SOURCE_DIRS, TEST_HARNESS, TEST_PROJECT, TIMEOUTS, WEB_PROJECT, cleanup, exportTree, isMakerSource, tempDir, writeJson } from "./lib.mjs";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const CATEGORIES = ["specification", "correctness", "security", "edge-case"];
@@ -79,6 +79,10 @@ export function reviewPrompt(candidate, bundle) {
     "Check specification compliance, correctness, security, and edge cases.",
     "Report only concrete findings. For each one give severity, category, location (file and line), evidence quoted or derived from the code, and a description.",
     "Use critical or high only for defects that violate the specification, produce wrong results, crash on input, or create a security problem.",
+    "For the web adapter and its static files, also check (NFR-8, NFR-9): it listens only on 127.0.0.1; it starts no process other than the engine DLL next to its own assembly, without a shell or arguments;",
+    "no request value becomes a file path outside wwwroot, a process argument or an environment variable; there are no directory listings and no access to evidence, factory, acceptance, credentials or the Docker socket;",
+    "request bodies over 64 KiB are refused before the engine starts; the engine is stopped after 5 seconds; Host, Origin, method and Content-Type are checked; the security headers are sent;",
+    "request bodies are not logged; and no splitting, rounding, balance or settlement calculation is done outside the engine.",
     "Do not modify any files. Return an empty findings list if you find no defects.",
     "",
     bundle,
@@ -91,7 +95,7 @@ export async function reviewCandidate({ repo, baseline, candidate, evidenceRoot,
   mkdirSync(workspace);
   try {
     const files = [
-      ...exportTree(repo, baseline, ["docs/requirements.md", APP_PROJECT, TEST_PROJECT, TEST_HARNESS], workspace),
+      ...exportTree(repo, baseline, ["docs/requirements.md", APP_PROJECT, WEB_PROJECT, TEST_PROJECT, TEST_HARNESS], workspace),
       ...exportTree(repo, candidate, SOURCE_DIRS, workspace, isMakerSource),
     ];
     const bundle = bundleFiles(workspace, files);

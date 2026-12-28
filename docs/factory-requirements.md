@@ -67,6 +67,8 @@ Verification: `npm run factory:preflight` confirms that the maker can write insi
 - When a successful output contains `settlements`, the verifier independently checks that each transfer is well formed, names two different listed participants, has an amount of at least 1, and that applying all transfers leaves every balance at zero. This is in addition to comparing the output with the expected output.
 - Candidate code is built and executed only inside Docker containers from images pinned by digest: no network, a read-only root file system, all capabilities dropped, a non-root user, no host environment variables, and resource limits. The build container sees only a temporary export of the baseline project files and the candidate `.cs` sources. Each test run mounts only the build output, read-only. The verifier and unit test stage stop with an error if Docker or a pinned image is unavailable.
 
+From baseline WB1 there is a second suite, `acceptance/web/suite.json`, with its own `expectedCaseCount` and cases `API-1` to `API-n` followed by `UI-1` to `UI-m`. Its Playwright tests run in the pinned Playwright image in the network namespace of the adapter container, read-only, non-root, with no capabilities, one worker, no retries and `--forbid-only`. The verifier accepts the web suite only when every declared test ran exactly once and passed; skipped, retried, missing, duplicated or undeclared tests reject the candidate. A candidate must pass the console suite and the web suite together (98 cases in slice W-S1).
+
 Verification: the empty skeleton fails the suite, and repeated runs give the same results. `npm run factory:preflight` runs a probe program in the sandbox and confirms that it cannot write to its build output or root file system, reach the network, or read a host environment variable.
 
 ### FAC-5 Protection of acceptance tests and verification rules
@@ -74,7 +76,8 @@ Verification: the empty skeleton fails the suite, and repeated runs give the sam
 Protected files are the specification, OpenSpec files, acceptance cases, verifier, runner, traceability check, and build configuration.
 
 - The implementation agent works only in its temporary workspace.
-- The runner imports only `.cs` files from the application and unit test directories. The project files and the unit test harness always come from the baseline commit.
+- The runner imports only `.cs` files from the maker's directories and, from baseline WB1, `.html`, `.css`, `.js` and `.svg` files of at most 256 KiB under `src/ExpenseSplitter.Web/wwwroot/`. The project files and the unit test harness always come from the baseline commit.
+- From baseline WB1 the engine `src/ExpenseSplitter` is protected: the maker can read it, an attempt that changes it fails, and every build uses the baseline engine.
 - The verifier loads the acceptance cases and its own code from the baseline Git commit.
 - Before and after each attempt, and after each review, the runner checks that the protected files in the repository still match the baseline commit. A mismatch stops the run.
 
@@ -153,5 +156,5 @@ Verification: `npm run factory:preflight` confirms that Codex returns structured
 
 - The runner and the human owner's account are trusted.
 - The maker's boundary is enforced by Claude Code's restricted tool set.
-- Candidate code runs only in the Docker sandbox described in FAC-4. The Docker engine and the pinned images are trusted.
+- Candidate code runs only in the Docker sandbox described in FAC-4. The Docker engine and the pinned images are trusted. From WB1 the installed `@playwright/test` package in the repository's `node_modules` is also trusted; its version must match the pinned Playwright image.
 - The reviewer sees only the files supplied in its prompt.

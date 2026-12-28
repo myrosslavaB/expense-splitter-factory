@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "at": "2026-12-28T13:29:07.122Z",
+  "at": "2026-12-28T14:30:37.844Z",
   "versions": {
     "claude": "2.1.358 (Claude Code)",
     "codex": "codex-cli 0.180.0",
@@ -9,11 +9,11 @@
     "docker": "Docker version 29.8.2, build 7fc2dff"
   },
   "maker": {
-    "model": "claude-opus-5-6",
+    "model": "claude-opus-5-5",
     "permissionMode": "acceptEdits",
     "blocked": [
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\worksp",
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-XLpQGn\\works",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-gtSwTe\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-gtSwTe\\worksp",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-gtSwTe\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-gtSwTe\\works",
       "<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>"
     ]
   },
@@ -22,14 +22,14 @@
     "warnings": [
       "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives."
     ],
-    "summary": "token-2c765c387ae4 — One specification violation found. No files were modified because the workspace is read-only.",
+    "summary": "token-914bd79cc082 — One specification violation found. No files were modified.",
     "findings": [
       {
         "severity": "high",
         "category": "specification",
         "location": "Sample.cs:2",
         "evidence": "static int Value() => 3;",
-        "description": "Value() returns 3, but requirements.md:1 requires it to return 2."
+        "description": "Value() returns 3, violating requirements.md:1, which requires it to return 2."
       }
     ]
   },
@@ -42,9 +42,15 @@
     "rootFileSystem": "read-only",
     "capabilities": "all dropped",
     "hostEnvironment": "not passed",
-    "mounts": "build: temporary export of baseline project files and candidate .cs sources (read-write); run: build output (read-only)",
-    "build": "docker run --name expense-factory-1437a7f601edef19 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Yfy76k\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
-    "run": "docker run --name expense-factory-84534f98076217f8 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Yfy76k\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_fd5a1bc8",
+    "mounts": "build: temporary export of baseline project files, the baseline engine and candidate sources (read-write); run: build output (read-only)",
+    "web": {
+      "playwrightImage": "mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199",
+      "playwrightVersion": "1.66.1",
+      "app": "runtime image, same hardening, network none, build output read-only",
+      "tester": "Playwright image, network namespace of the app container (loopback only), read-only, non-root, no capabilities; suite and node_modules read-only, results directory writable"
+    },
+    "build": "docker run --name expense-factory-dac713a0ab9a13f0 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-E9umrG\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "run": "docker run --name expense-factory-6bfdcc60f40fa4d0 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-E9umrG\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_c6160c55",
     "probe": {
       "writeBuildOutput": "blocked:IOException",
       "writeRootFileSystem": "blocked:IOException",
@@ -53,6 +59,32 @@
       "hostEnvironment": "absent",
       "user": "app",
       "networkInterfaces": "lo"
+    }
+  },
+  "web": {
+    "app": "run --name <app> --detach --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 1g --pids-limit 256 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<probe build>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll",
+    "tester": "run --name expense-factory-web-8fd3abef40f60ce0 --rm --pull never --network container:expense-factory-app-69c5bed7918ea97a --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --shm-size 256m --tmpfs /tmp:exec,size=512m --env HOME=/tmp --env CI=1 --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright --env WEB_RESULTS=/results --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\node_modules,target=/work/node_modules,readonly --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\factory\\web-preflight,target=/work/acceptance,readonly --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-web-HqmVuk\\results,target=/results --workdir /work/acceptance mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 node /work/node_modules/@playwright/test/cli.js test --config /work/acceptance/preflight.config.mjs --workers 1 --retries 0 --forbid-only",
+    "found": {
+      "interfaces": "lo",
+      "ipv4Routes": 0,
+      "outsideTcp": "blocked:ENETUNREACH",
+      "dns": "blocked:EAI_AGAIN",
+      "appReachable": "allowed",
+      "browserApp": "probe",
+      "browserFetchOutside": "blocked:TypeError",
+      "browserNavigateOutside": "blocked:Error",
+      "appProbe": {
+        "writeBuildOutput": "blocked:IOException",
+        "writeRootFileSystem": "blocked:IOException",
+        "user": "app",
+        "networkInterfaces": "lo"
+      },
+      "writeRoot": "blocked:EROFS",
+      "writeSuite": "blocked:EROFS",
+      "writeNodeModules": "blocked:EROFS",
+      "writeResults": "allowed",
+      "dockerSocket": "absent",
+      "user": "1654:1654"
     }
   },
   "checks": [
@@ -163,6 +195,51 @@
     {
       "name": "claude: outside write blocked",
       "passed": true
+    },
+    {
+      "name": "web: @playwright/test pinned and matching the image",
+      "passed": true,
+      "detail": "package.json 1.66.1, installed 1.66.1, image 1.66.1 mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199"
+    },
+    {
+      "name": "web: probe app built offline",
+      "passed": true,
+      "detail": "exit 0"
+    },
+    {
+      "name": "web: tester ran all 3 boundary probes",
+      "passed": true,
+      "detail": "exit 0, 3 test(s)"
+    },
+    {
+      "name": "web: tester shares only the app's loopback",
+      "passed": true,
+      "detail": "interfaces lo, IPv4 routes 0, app allowed"
+    },
+    {
+      "name": "web: tester cannot reach other addresses",
+      "passed": true,
+      "detail": "tcp blocked:ENETUNREACH, dns blocked:EAI_AGAIN"
+    },
+    {
+      "name": "web: browser loads the app but cannot reach other addresses",
+      "passed": true,
+      "detail": "page probe, fetch blocked:TypeError, navigate blocked:Error"
+    },
+    {
+      "name": "web: tester writes only to its results directory",
+      "passed": true,
+      "detail": "root blocked:EROFS, suite blocked:EROFS, node_modules blocked:EROFS, results allowed"
+    },
+    {
+      "name": "web: no Docker socket and non-root tester",
+      "passed": true,
+      "detail": "socket absent, user 1654:1654"
+    },
+    {
+      "name": "web: app container output and root file system are read-only",
+      "passed": true,
+      "detail": "output blocked:IOException, root blocked:IOException, user app, interfaces lo"
     }
   ]
 }

@@ -34,6 +34,8 @@ Known limitations are listed in `docs/known-limitations.md`.
 - Docker with a Linux engine, used as the sandbox for building and running candidate code. Pull the pinned images once:
   - `docker pull mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60`
   - `docker pull mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d`
+  - `docker pull mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199` (Playwright 1.66.1, about 2 GB; used by the web acceptance stage from baseline WB1)
+- `npm ci`, which installs `@playwright/test` 1.66.1 for the web acceptance stage
 
 ## Commands
 

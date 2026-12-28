@@ -1,0 +1,225 @@
+{
+  "purpose": "Independent validation of the web suite API-1 to API-14 for baseline WB1 (slice W-S1), before the factory run.",
+  "method": "acceptance-test",
+  "harness": "factory/web-verify.mjs runWebStage (the same stage the verifier uses): the adapter in the hardened runtime container with no network, the Playwright suite in the pinned Playwright image in the adapter's network namespace.",
+  "reference": "docs/qa/reference-adapter.mjs (Node.js, written from docs/requirements.md section 9; runs the unchanged v2.0.0 engine as a child process; QA tool only, not product code, never shown to the maker)",
+  "expectedValues": "All API cases take inputs and expected outputs from acceptance/cases.json (AC-1, AC-71, AC-75/AC-76, AC-83); AC-75 and AC-76 outputs are byte-identical.",
+  "conclusion": "PASS: the reference adapter passes 14/14 and every planted defect is rejected by exactly the expected cases.",
+  "mutants": [
+    {
+      "name": "none",
+      "defect": "correct reference adapter",
+      "verdict": "ACCEPTED",
+      "passed": 14,
+      "failedCases": [],
+      "expectedFailedCases": [],
+      "asExpected": true
+    },
+    {
+      "name": "no-limit",
+      "defect": "no request size limit",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-5"
+      ],
+      "expectedFailedCases": [
+        "API-5"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "chunked-limit",
+      "defect": "limit only on declared Content-Length",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-5"
+      ],
+      "expectedFailedCases": [
+        "API-5"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "strip-lf",
+      "defect": "strips the engine's final line feed",
+      "verdict": "REJECTED",
+      "passed": 9,
+      "failedCases": [
+        "API-1",
+        "API-2",
+        "API-5",
+        "API-11",
+        "API-13"
+      ],
+      "expectedFailedCases": [
+        "API-1",
+        "API-2",
+        "API-5",
+        "API-11",
+        "API-13"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "bind-all",
+      "defect": "listens on 0.0.0.0",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-10"
+      ],
+      "expectedFailedCases": [
+        "API-10"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "any-host",
+      "defect": "accepts any Host header",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-10"
+      ],
+      "expectedFailedCases": [
+        "API-10"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "origin",
+      "defect": "no Origin check",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-11"
+      ],
+      "expectedFailedCases": [
+        "API-11"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "csp",
+      "defect": "weak Content-Security-Policy",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-12"
+      ],
+      "expectedFailedCases": [
+        "API-12"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "allow",
+      "defect": "405 without Allow header",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-7"
+      ],
+      "expectedFailedCases": [
+        "API-7"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "traversal",
+      "defect": "serves files outside wwwroot",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-9"
+      ],
+      "expectedFailedCases": [
+        "API-9"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "exec",
+      "defect": "extra /api/run endpoint",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-8"
+      ],
+      "expectedFailedCases": [
+        "API-8"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "head-body",
+      "defect": "sends a body on HEAD",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-14"
+      ],
+      "expectedFailedCases": [
+        "API-14"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "media",
+      "defect": "accepts any Content-Type",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-6"
+      ],
+      "expectedFailedCases": [
+        "API-6"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "error-200",
+      "defect": "engine errors returned as 200",
+      "verdict": "REJECTED",
+      "passed": 12,
+      "failedCases": [
+        "API-3",
+        "API-4"
+      ],
+      "expectedFailedCases": [
+        "API-3",
+        "API-4"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "single-flight",
+      "defect": "refuses concurrent requests",
+      "verdict": "REJECTED",
+      "passed": 13,
+      "failedCases": [
+        "API-13"
+      ],
+      "expectedFailedCases": [
+        "API-13"
+      ],
+      "asExpected": true
+    }
+  ],
+  "httpListenerFeasibility": {
+    "purpose": "Show that a C# adapter using HttpListener (decision W1) on Linux can receive every request the suite sends.",
+    "probe": "Scratchpad echo listener on http://127.0.0.1:5180/ (reports method, raw URL and body size; not adapter code), run in the runtime container; requests sent from the Playwright container with acceptance/web/http.mjs.",
+    "results": [
+      "POST with a 65,536-byte body reaches the handler and the full body is readable.",
+      "POST with Content-Length 65,537 reaches the handler; a 413 sent without reading the body is received by the client.",
+      "A chunked body of 70,000 bytes reaches the handler (ContentLength64 = -1) and can be counted while read; the 413 is received.",
+      "GET, PUT, DELETE and PATCH on /api/calculate reach the handler.",
+      "Raw paths /../ExpenseSplitter.dll, /%2e%2e/ExpenseSplitter.Web.dll (normalized to /ExpenseSplitter.Web.dll), /..%2fExpenseSplitter.deps.json, /.env, /wwwroot/, /api/run and /evidence/SANITIZATION.json reach the handler.",
+      "HEAD / with ContentLength64 set and no body written produces a response without a body.",
+      "Origin headers reach the handler; 10 concurrent POSTs are all served.",
+      "A request with Host: evil.example:5180 does NOT reach the handler: HttpListener answers 404 itself. With prefix http://+:5180/ or http://*:5180/ it reaches the handler but the listener binds 0.0.0.0:5180 (seen in /proc/net/tcp). This led to the approved API-10 amendment."
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "method": "acceptance-test",
+  "expectedCaseCount": 14,
+  "note": "Web suite for change add-web-interface. Slice W-S1 (baseline WB1): API-1 to API-14. UI-1 to UI-20 are added in baseline WB2. Each case is one Playwright test titled '<ID>: ...' in api.spec.mjs.",
+  "cases": [
+    {
+      "id": "API-1",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "title": "POST AC-83 input returns the engine output unchanged"
+    },
+    {
+      "id": "API-2",
+      "requirements": [
+        "FR-30",
+        "NFR-12"
+      ],
+      "title": "POST AC-1 input returns the v1 output without settlements"
+    },
+    {
+      "id": "API-3",
+      "requirements": [
+        "FR-30",
+        "FR-29"
+      ],
+      "title": "an engine error document is returned with 422"
+    },
+    {
+      "id": "API-4",
+      "requirements": [
+        "FR-30"
+      ],
+      "title": "malformed JSON is reported by the engine as INVALID_JSON"
+    },
+    {
+      "id": "API-5",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "request bodies are limited to 64 KiB"
+    },
+    {
+      "id": "API-6",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "only application/json is accepted"
+    },
+    {
+      "id": "API-7",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "other methods on /api/calculate get 405 with Allow: POST"
+    },
+    {
+      "id": "API-8",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "no execution, factory or evidence endpoints exist"
+    },
+    {
+      "id": "API-9",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "no traversal, build output, hidden files or directory listings"
+    },
+    {
+      "id": "API-10",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "listens on 127.0.0.1 only and refuses foreign Host headers"
+    },
+    {
+      "id": "API-11",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "cross-origin POST is refused"
+    },
+    {
+      "id": "API-12",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "security headers on pages and API responses"
+    },
+    {
+      "id": "API-13",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "title": "concurrent requests get identical engine results"
+    },
+    {
+      "id": "API-14",
+      "requirements": [
+        "FR-22"
+      ],
+      "title": "GET and HEAD of the page"
+    }
+  ]
+}

@@ -3,9 +3,10 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  APP_DIR, APP_PROJECT, METHOD, TIMEOUTS, assertSandboxReady, cleanup, exportTree, parseArgs, resolveSha, runSandboxed,
-  sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, toolVersion, writeJson,
+  APP_DIR, APP_PROJECT, METHOD, TIMEOUTS, WEB_DIR, WEB_PROJECT, assertSandboxReady, cleanup, exportTree, git, isMakerSource, parseArgs,
+  resolveSha, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, toolVersion, writeJson,
 } from "./lib.mjs";
+import { runWebStage, webSuiteProblem } from "./web-verify.mjs";
 
 // Parse JSON while keeping integers exact.
 export function parseExact(text) {
@@ -106,41 +107,83 @@ export async function runCases(cases, invoke) {
   return results;
 }
 
-export async function verify({ repo, baseline, candidate, evidenceRoot }) {
+// F5: the candidate's engine tree must be the baseline's engine tree.
+export function engineModified(repo, baseline, candidate) {
+  const tree = (sha) => { try { return git(repo, ["rev-parse", `${sha}:${APP_DIR}`]); } catch { return null; } };
+  return tree(baseline) !== tree(candidate);
+}
+
+const buildSummary = (b) => (b ? { command: b.command, exitCode: b.exitCode, timedOut: b.timedOut, durationMs: b.durationMs } : null);
+
+export async function verify({ repo, baseline, candidate, evidenceRoot, webStage = runWebStage }) {
   const here = resolve(fileURLToPath(new URL("..", import.meta.url)));
   const suite = JSON.parse(readFileSync(join(here, "acceptance/cases.json"), "utf8"));
   const problem = suiteProblem(suite);
   if (problem) throw new Error(problem);
+  const webSuite = JSON.parse(readFileSync(join(here, "acceptance/web/suite.json"), "utf8"));
+  const webProblem = webSuiteProblem(webSuite);
+  if (webProblem) throw new Error(webProblem);
+  const expected = suite.expectedCaseCount + webSuite.expectedCaseCount;
 
   assertSandboxReady();
   const work = tempDir("verify");
+  const dir = join(evidenceRoot, candidate);
+  mkdirSync(dir, { recursive: true });
   try {
-    exportTree(repo, baseline, ["global.json", APP_PROJECT], work);
-    const sources = exportTree(repo, candidate, [APP_DIR], work, (p) => p.endsWith(".cs"));
-    const outDir = join(work, "out");
+    // F5: the engine is always built from the baseline. The candidate contributes only the web adapter.
+    exportTree(repo, baseline, ["global.json", APP_PROJECT, APP_DIR, WEB_PROJECT], work, (p) => p === "global.json" || p.endsWith(".csproj") || p.endsWith(".cs"));
+    const sources = exportTree(repo, candidate, [WEB_DIR], work, (p) => isMakerSource(p));
+    const engineChanged = engineModified(repo, baseline, candidate);
     const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: APP_PROJECT }, { timeout: TIMEOUTS.build });
     let cases = [];
     if (build.exitCode === 0 && !build.timedOut) {
       cases = await runCases(suite.cases, (input, args) =>
-        runSandboxed(sandboxExecArgs, { outDir, dll: "ExpenseSplitter.dll", args }, { input, timeout: TIMEOUTS.case }));
+        runSandboxed(sandboxExecArgs, { outDir: join(work, "out"), dll: "ExpenseSplitter.dll", args }, { input, timeout: TIMEOUTS.case }));
     }
-    const passed = cases.filter((c) => c.passed).length;
-    const accepted = cases.length === suite.expectedCaseCount && passed === cases.length;
+    let webBuild = null;
+    let web = null;
+    if (!engineChanged) {
+      const webWork = tempDir("verify-web");
+      try {
+        exportTree(repo, baseline, ["global.json", APP_PROJECT, APP_DIR, WEB_PROJECT], webWork, (p) => p === "global.json" || p.endsWith(".csproj") || p.endsWith(".cs"));
+        exportTree(repo, candidate, [WEB_DIR], webWork, (p) => isMakerSource(p));
+        webBuild = await runSandboxed(sandboxBuildArgs, { hostDir: webWork, project: WEB_PROJECT }, { timeout: TIMEOUTS.build });
+        writeFileSync(join(dir, "web-build.log"), webBuild.stdout + webBuild.stderr);
+        if (webBuild.exitCode === 0 && !webBuild.timedOut) {
+          web = await webStage({ outDir: join(webWork, "out"), suiteDir: join(here, "acceptance"), nodeModules: join(repo, "node_modules"), evidenceDir: dir });
+        }
+      } finally {
+        cleanup(webWork);
+      }
+    }
+    const webCases = web?.cases ?? webSuite.cases.map((c) => ({
+      id: c.id, requirements: c.requirements, passed: false,
+      failure: engineChanged ? "the engine differs from the baseline" : "the web project did not build", durationMs: null,
+    }));
+    const all = [...cases, ...webCases];
+    const executed = cases.length + (web ? web.executed : 0);
+    const passed = all.filter((c) => c.passed).length;
+    const accepted = !engineChanged && cases.length === suite.expectedCaseCount && web?.verdict === "ACCEPTED"
+      && all.length === expected && passed === expected;
     const report = {
       method: METHOD,
       verdict: accepted ? "ACCEPTED" : "REJECTED",
       baseline,
       candidate,
       sources,
+      engineModified: engineChanged,
       tools: { node: process.version, docker: toolVersion("docker"), git: toolVersion("git") },
       sandbox: sandboxDescription(),
-      build: { command: build.command, exitCode: build.exitCode, timedOut: build.timedOut, durationMs: build.durationMs },
+      build: buildSummary(build),
+      webBuild: buildSummary(webBuild),
       caseCommand: sandboxExecArgs({ name: "<per-case>", outDir: "<build-output>", dll: "ExpenseSplitter.dll" }).join(" "),
-      summary: { expected: suite.expectedCaseCount, total: suite.cases.length, executed: cases.length, passed, failed: cases.length - passed },
-      cases,
+      summary: {
+        expected, total: suite.cases.length + webSuite.cases.length, executed, passed, failed: all.length - passed,
+        console: { expected: suite.expectedCaseCount, executed: cases.length, passed: cases.filter((c) => c.passed).length },
+        web: { expected: webSuite.expectedCaseCount, executed: web?.executed ?? 0, passed: webCases.filter((c) => c.passed).length, verdict: web?.verdict ?? "NOT_RUN", problems: web?.problems ?? [] },
+      },
+      cases: all,
     };
-    const dir = join(evidenceRoot, candidate);
-    mkdirSync(dir, { recursive: true });
     writeJson(join(dir, "verification.json"), report);
     writeFileSync(join(dir, "build.log"), build.stdout + build.stderr);
     return report;

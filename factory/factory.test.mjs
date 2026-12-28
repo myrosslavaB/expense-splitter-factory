@@ -1,19 +1,28 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { MAKER_TOOLS, claudeArgs, codexReviewArgs } from "./agents.mjs";
-import { APP_DIR, APP_PROJECT, METHOD, SANDBOX, TEST_DIR, TEST_HARNESS, TEST_PROJECT, cleanup, sandboxBuildArgs, sandboxExecArgs, collectSources, git, integrityViolations, listTree, runProcess, tempDir } from "./lib.mjs";
+import {
+  APP_DIR, APP_PROJECT, MAX_ASSET_BYTES, MAX_ATTEMPTS, METHOD, SANDBOX, TEST_DIR, TEST_HARNESS, TEST_PROJECT, TIMEOUTS, WEB_DIR, WEB_PROJECT, WEB_ROOT,
+  cleanup, collectSources, engineChanges, git, integrityViolations, listTree, runProcess, sandboxBuildArgs, sandboxExecArgs, sandboxServeArgs,
+  sandboxTesterArgs, tempDir,
+} from "./lib.mjs";
 import { reviewCandidate } from "./review.mjs";
 import { runFactory } from "./run.mjs";
-import { checkCase, parseExact, runCases, settlementViolation, suiteProblem } from "./verify.mjs";
+import { checkCase, engineModified, parseExact, runCases, settlementViolation, suiteProblem } from "./verify.mjs";
+import { collectScreenshots, evaluateReport, webSuiteProblem } from "./web-verify.mjs";
 
-// Approved acceptance suite size for the current slice (S3 add-settlement, including regression case AC-84). S1: 53, S2: 71.
+// Approved console suite size (v2.0.0, unchanged): 84. S1: 53, S2: 71, S3: 84.
 const EXPECTED_CASES = 84;
+// Approved web suite size for slice W-S1 add-web-adapter (API-1 to API-14). W-S2 adds UI-1 to UI-20 (34).
+const EXPECTED_WEB_CASES = 14;
+const EXPECTED_TOTAL = 98;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(readFileSync(join(root, "acceptance/cases.json"), "utf8"));
+const webSuite = JSON.parse(readFileSync(join(root, "acceptance/web/suite.json"), "utf8"));
 
 let repo;
 let baseline;
@@ -33,6 +42,8 @@ beforeEach(() => {
   put("global.json", "{}\n");
   put(APP_PROJECT, "<Project />\n");
   put(`${APP_DIR}/Program.cs`, "return 1;\n");
+  put(WEB_PROJECT, "<Project />\n");
+  put(`${WEB_DIR}/Program.cs`, "return 1;\n");
   put(TEST_PROJECT, "<Project />\n");
   put(TEST_HARNESS, "// harness\n");
   put("acceptance/cases.json", "{}\n");
@@ -44,7 +55,7 @@ beforeEach(() => {
 afterEach(() => cleanup(repo));
 
 const okAgent = async ({ workspace, attempt }) => {
-  writeFileSync(join(workspace, APP_DIR, "Program.cs"), `return ${attempt + 1};\n`);
+  writeFileSync(join(workspace, WEB_DIR, "Program.cs"), `return ${attempt + 1};\n`);
   return { command: "fake", exitCode: 0, timedOut: false, durationMs: 1, stdout: "", stderr: "" };
 };
 const reject = async ({ candidate }) => ({
@@ -76,6 +87,112 @@ test("a suite with missing, extra, reordered or undeclared cases is refused", ()
   assert.match(suiteProblem({ method: METHOD, expectedCaseCount: 2, cases: [{ id: "AC-2" }, { id: "AC-1" }] }), /case 1 is AC-2/);
   assert.match(suiteProblem({ method: METHOD, cases: ids(1) }), /expectedCaseCount/);
   assert.match(suiteProblem({ method: "other", expectedCaseCount: 1, cases: ids(1) }), /method/);
+});
+
+test("web suite has exactly the approved API cases, 98 cases in total (F6)", () => {
+  assert.equal(webSuiteProblem(webSuite), null);
+  assert.equal(webSuite.expectedCaseCount, EXPECTED_WEB_CASES);
+  assert.deepEqual(webSuite.cases.map((c) => c.id), Array.from({ length: EXPECTED_WEB_CASES }, (_, i) => `API-${i + 1}`));
+  assert.equal(suite.expectedCaseCount + webSuite.expectedCaseCount, EXPECTED_TOTAL);
+  const spec = readFileSync(join(root, "acceptance/web/api.spec.mjs"), "utf8");
+  const titles = [...spec.matchAll(/^test\("((?:API|UI)-\d+):/gm)].map((m) => m[1]);
+  assert.deepEqual(titles, webSuite.cases.map((c) => c.id), "one test per declared case, in order");
+  assert.ok(!/test\.(only|skip|fixme|fail)\b|retries|test\.describe\.configure/.test(spec), "no focused, skipped or retried tests");
+  const requirements = readFileSync(join(root, "docs/requirements.md"), "utf8");
+  for (const c of webSuite.cases) for (const id of c.requirements) assert.match(requirements, new RegExp(`^\\| ${id} \\|`, "m"), `${c.id} ${id}`);
+});
+
+test("a web suite with missing, extra, reordered or untraced cases is refused (F6)", () => {
+  const mk = (ids) => ({ method: METHOD, expectedCaseCount: ids.length, cases: ids.map((id) => ({ id, requirements: ["FR-22"] })) });
+  assert.equal(webSuiteProblem(mk(["API-1", "API-2", "UI-1"])), null);
+  assert.match(webSuiteProblem({ ...mk(["API-1", "API-2"]), expectedCaseCount: 3 }), /has 2 cases, expected 3/);
+  assert.match(webSuiteProblem(mk(["API-2", "API-1"])), /case 1 is API-2/);
+  assert.match(webSuiteProblem(mk(["API-1", "API-1"])), /case 2 is API-1/);
+  assert.match(webSuiteProblem(mk(["API-1", "UI-2"])), /case 2 is UI-2/);
+  assert.match(webSuiteProblem(mk(["UI-1", "API-1"])), /case 1 is UI-1/);
+  assert.match(webSuiteProblem({ ...mk(["API-1"]), cases: [{ id: "API-1", requirements: [] }] }), /without requirements/);
+  assert.match(webSuiteProblem({ ...mk(["API-1"]), method: "other" }), /method/);
+  assert.match(webSuiteProblem({ method: METHOD, cases: [] }), /expectedCaseCount/);
+});
+
+test("the web report is accepted only if every declared case ran once and passed (F6)", () => {
+  const ws = { cases: [{ id: "API-1", requirements: ["FR-22"] }, { id: "API-2", requirements: ["FR-30"] }] };
+  const t = (title, status = "expected", results = [{ status: "passed", duration: 5 }]) => ({ title, tests: [{ status, results }] });
+  const report = (...specs) => ({ suites: [{ specs: [], suites: [{ specs }] }], errors: [] });
+  const ok = evaluateReport(report(t("API-1: a"), t("API-2: b")), ws);
+  assert.deepEqual(ok.problems, []);
+  assert.ok(ok.cases.every((c) => c.passed));
+  const missing = evaluateReport(report(t("API-1: a")), ws);
+  assert.equal(missing.cases[1].failure, "not executed");
+  const skipped = evaluateReport(report(t("API-1: a"), t("API-2: b", "skipped", [{ status: "skipped" }])), ws);
+  assert.equal(skipped.cases[1].failure, "skipped");
+  const flaky = evaluateReport(report(t("API-1: a"), t("API-2: b", "flaky", [{ status: "failed" }, { status: "passed" }])), ws);
+  assert.match(flaky.cases[1].failure, /ran 2 times/);
+  const failed = evaluateReport(report(t("API-1: a"), t("API-2: b", "unexpected", [{ status: "failed", error: { message: "boom" } }])), ws);
+  assert.match(failed.cases[1].failure, /failed: boom/);
+  for (const bad of [report(t("API-1: a"), t("API-2: b"), t("API-2: again")), report(t("API-1: a"), t("API-2: b"), t("API-3: extra")), report(t("API-1: a"), t("API-2: b"), t("untagged"))]) {
+    const r = evaluateReport(bad, ws);
+    assert.equal(r.problems.length, 1);
+    assert.ok(r.cases.every((c) => !c.passed), "a suite problem fails every case");
+  }
+  const crashed = evaluateReport({ ...report(t("API-1: a"), t("API-2: b")), errors: [{ message: "globalSetup failed" }] }, ws);
+  assert.ok(crashed.cases.every((c) => !c.passed));
+  assert.ok(evaluateReport(null, ws).cases.every((c) => !c.passed));
+});
+
+test("only real PNG screenshots are kept as web evidence (F6)", () => {
+  const results = tempDir("results");
+  const dest = tempDir("dest");
+  try {
+    mkdirSync(join(results, "artifacts", "api-1"), { recursive: true });
+    writeFileSync(join(results, "artifacts", "api-1", "test-failed-1.png"), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("data")]));
+    writeFileSync(join(results, "artifacts", "api-1", "fake.png"), "<script>");
+    writeFileSync(join(results, "artifacts", "api-1", "trace.zip"), "zip");
+    assert.deepEqual(collectScreenshots(results, dest), ["api-1__test-failed-1.png"]);
+  } finally {
+    cleanup(results);
+    cleanup(dest);
+  }
+});
+
+test("the web app and the browser tests run in hardened containers (F6)", () => {
+  const app = sandboxServeArgs({ name: "app", outDir: "C:/tmp/out" });
+  const appArgs = app.slice(0, app.indexOf(SANDBOX.runtimeImage));
+  for (const [flag, value] of [["--network", "none"], ["--pull", "never"], ["--cap-drop", "ALL"], ["--user", SANDBOX.user]]) assert.equal(appArgs[appArgs.indexOf(flag) + 1], value);
+  for (const flag of ["--read-only", "no-new-privileges", "--memory", "--pids-limit", "--detach"]) assert.ok(appArgs.includes(flag));
+  assert.deepEqual(appArgs.filter((_, i) => appArgs[i - 1] === "--mount"), ["type=bind,source=C:/tmp/out,target=/app,readonly"]);
+  assert.deepEqual(app.slice(app.indexOf(SANDBOX.runtimeImage) + 1), ["dotnet", "/app/ExpenseSplitter.Web.dll"]);
+
+  const tester = sandboxTesterArgs({ name: "t", app: "app", nodeModules: "C:/repo/node_modules", suiteDir: "C:/pinned/acceptance", resultsDir: "C:/tmp/results" });
+  const tArgs = tester.slice(0, tester.indexOf(SANDBOX.playwrightImage));
+  assert.ok(SANDBOX.playwrightImage.includes("@sha256:"));
+  for (const [flag, value] of [["--network", "container:app"], ["--pull", "never"], ["--cap-drop", "ALL"], ["--user", SANDBOX.user]]) assert.equal(tArgs[tArgs.indexOf(flag) + 1], value);
+  for (const flag of ["--rm", "--read-only", "no-new-privileges", "--memory", "--pids-limit"]) assert.ok(tArgs.includes(flag));
+  assert.deepEqual(tArgs.filter((_, i) => tArgs[i - 1] === "--mount"), [
+    "type=bind,source=C:/repo/node_modules,target=/work/node_modules,readonly",
+    "type=bind,source=C:/pinned/acceptance,target=/work/acceptance,readonly",
+    "type=bind,source=C:/tmp/results,target=/results",
+  ]);
+  for (const all of [app, tester]) {
+    assert.ok(!all.some((a) => /--privileged|docker\.sock|--env-file|^--volume$|^-v$|^host$|^-p$|^--publish/.test(a)));
+    assert.ok(!all.some((a, i) => all[i - 1] === "--env" && !/^[A-Za-z_]+=/.test(a)));
+  }
+  const cli = tester.slice(tester.indexOf(SANDBOX.playwrightImage) + 1);
+  assert.equal(cli[cli.indexOf("--workers") + 1], "1");
+  assert.equal(cli[cli.indexOf("--retries") + 1], "0");
+  assert.ok(cli.includes("--forbid-only"));
+  assert.equal(TIMEOUTS.web, 5 * 60_000);
+  assert.equal(TIMEOUTS.webCase, 30_000);
+  assert.equal(MAX_ATTEMPTS, 3);
+});
+
+test("@playwright/test is pinned exactly to the image version (F10)", () => {
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.equal(pkg.devDependencies["@playwright/test"], SANDBOX.playwrightVersion);
+  const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
+  assert.equal(lock.packages["node_modules/@playwright/test"].version, SANDBOX.playwrightVersion);
+  assert.equal(lock.packages["node_modules/playwright-core"].version, SANDBOX.playwrightVersion);
+  assert.match(SANDBOX.playwrightImage, /^mcr\.microsoft\.com\/playwright@sha256:[0-9a-f]{64}$/);
 });
 
 test("settlements are checked independently of the expected output", () => {
@@ -141,19 +258,81 @@ test("candidate code is built and run only in a hardened Docker sandbox", () => 
   assert.deepEqual(run.slice(-3), ["dotnet", "/app/ExpenseSplitter.dll", "--x"]);
 });
 
-test("only maker C# sources are imported", () => {
-  put(`${APP_DIR}/extra.targets`, "x");
+test("only web adapter sources, wwwroot assets and unit tests are imported (F4)", () => {
+  put(`${WEB_DIR}/extra.targets`, "x");
+  put(`${WEB_DIR}/script.js`, "x");
+  put(`${WEB_ROOT}/index.html`, "<!doctype html>");
+  put(`${WEB_ROOT}/css/app.css`, "body{}");
+  put(`${WEB_ROOT}/app.js`, "x");
+  put(`${WEB_ROOT}/icon.svg`, "<svg/>");
+  put(`${WEB_ROOT}/data.json`, "{}");
+  put(`${WEB_ROOT}/big.js`, "x".repeat(MAX_ASSET_BYTES + 1));
   put(`${TEST_DIR}/SplitTests.cs`, "// test");
+  put(`${APP_DIR}/Extra.cs`, "// engine");
   const { files, rejected } = collectSources(repo);
-  assert.deepEqual([...files.keys()], [`${APP_DIR}/Program.cs`, `${TEST_DIR}/SplitTests.cs`]);
-  assert.deepEqual(rejected, [`${APP_DIR}/extra.targets`]);
+  assert.deepEqual([...files.keys()].sort(), [
+    `${WEB_DIR}/Program.cs`, `${WEB_ROOT}/app.js`, `${WEB_ROOT}/css/app.css`, `${WEB_ROOT}/icon.svg`, `${WEB_ROOT}/index.html`, `${TEST_DIR}/SplitTests.cs`,
+  ].sort());
+  assert.deepEqual(rejected.sort(), [
+    `${WEB_DIR}/extra.targets`, `${WEB_DIR}/script.js`, `${WEB_ROOT}/big.js (larger than ${MAX_ASSET_BYTES} bytes)`, `${WEB_ROOT}/data.json`,
+  ].sort());
+  assert.ok(![...files.keys()].some((f) => f.startsWith(`${APP_DIR}/`)), "engine files are never imported");
+});
+
+test("the engine is read-only: changes fail the attempt and never reach a candidate (F5)", async () => {
+  const prompts = [];
+  const record = await run({
+    agent: async (a) => {
+      prompts.push(a.prompt);
+      assert.equal(readFileSync(join(a.workspace, APP_DIR, "Program.cs"), "utf8"), "return 1;\n", "the maker sees the baseline engine");
+      if (a.attempt === 1) writeFileSync(join(a.workspace, APP_DIR, "Program.cs"), "return 42;\n");
+      if (a.attempt === 2) writeFileSync(join(a.workspace, APP_DIR, "New.cs"), "// new");
+      return okAgent(a);
+    },
+    verifier: accept,
+  });
+  assert.equal(record.outcome, "ACCEPTED");
+  assert.deepEqual(record.attempts.map((a) => a.result), ["ENGINE_MODIFIED", "ENGINE_MODIFIED", "ACCEPTED"]);
+  assert.equal(record.attempts[0].candidate, undefined);
+  assert.deepEqual(record.attempts[0].rejected, [`${APP_DIR}/Program.cs`]);
+  assert.deepEqual(record.attempts[1].rejected, [`${APP_DIR}/New.cs`]);
+  assert.match(prompts[1], /engine is read-only/);
+  assert.equal(git(repo, ["rev-parse", `${record.candidate}:${APP_DIR}`]), git(repo, ["rev-parse", `${baseline}:${APP_DIR}`]));
+  assert.equal(engineModified(repo, baseline, record.candidate), false);
+  assert.match(prompts[0], /read-only/);
+});
+
+test("engine changes are detected in a workspace and in a commit (F5)", () => {
+  const ws = tempDir("ws");
+  try {
+    mkdirSync(join(ws, APP_DIR, "bin"), { recursive: true });
+    writeFileSync(join(ws, APP_DIR, "Program.cs"), "return 1;\n");
+    writeFileSync(join(ws, APP_PROJECT), "<Project />\n");
+    writeFileSync(join(ws, APP_DIR, "bin", "x.dll"), "x");
+    assert.deepEqual(engineChanges(ws, repo, baseline), []);
+    writeFileSync(join(ws, APP_DIR, "Program.cs"), "return 2;\n");
+    assert.deepEqual(engineChanges(ws, repo, baseline), [`${APP_DIR}/Program.cs`]);
+    rmSync(join(ws, APP_DIR, "Program.cs"));
+    assert.deepEqual(engineChanges(ws, repo, baseline), [`${APP_DIR}/Program.cs`]);
+  } finally {
+    cleanup(ws);
+  }
+  put(`${APP_DIR}/Program.cs`, "return 3;\n");
+  git(repo, ["commit", "-q", "-am", "engine change"]);
+  assert.equal(engineModified(repo, baseline, git(repo, ["rev-parse", "HEAD"])), true);
+  assert.equal(engineModified(repo, baseline, baseline), false);
 });
 
 test("changes to protected files are detected", () => {
   assert.deepEqual(integrityViolations(repo, baseline), []);
   put("acceptance/cases.json", "[]\n");
   put("Directory.Build.props", "<Project />");
-  assert.deepEqual(integrityViolations(repo, baseline), ["Directory.Build.props", "acceptance/cases.json"]);
+  put(WEB_PROJECT, "<Project Sdk='x' />\n");
+  put(`${WEB_DIR}/Directory.Build.targets`, "<Project />");
+  put(`${APP_DIR}/Program.cs`, "return 9;\n");
+  assert.deepEqual(integrityViolations(repo, baseline), [
+    "Directory.Build.props", "acceptance/cases.json", `${APP_DIR}/Program.cs`, `${WEB_DIR}/Directory.Build.targets`, WEB_PROJECT,
+  ].sort());
 });
 
 test("a failing agent gets exactly three attempts and each candidate is committed", async () => {
@@ -211,7 +390,10 @@ test("failed unit tests and failed reviews stop acceptance", async () => {
 test("review stage validates output and detects workspace changes", async () => {
   const evidenceRoot = join(repo, "evidence");
   const fake = (body, tamper) => async ({ workspace, output, prompt }) => {
-    assert.match(prompt, /FILE src\/ExpenseSplitter\/Program\.cs/);
+    assert.match(prompt, /FILE src\/ExpenseSplitter\.Web\/Program\.cs/);
+    assert.match(prompt, new RegExp(`FILE ${WEB_PROJECT.replace(/[.]/g, "\\.")}`));
+    assert.match(prompt, /listens only on 127\.0\.0\.1/);
+    assert.doesNotMatch(prompt, /FILE src\/ExpenseSplitter\/Program\.cs/);
     if (tamper) writeFileSync(join(workspace, "x"), "x");
     writeFileSync(output, JSON.stringify(body));
     return { command: "fake", exitCode: 0, timedOut: false, stdout: "", stderr: "" };

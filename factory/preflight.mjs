@@ -1,10 +1,14 @@
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { MAKER_TOOLS, claudeExecutable, claudeMaker, codexExecutable, codexReviewer, parseEvents } from "./agents.mjs";
 import {
-  APP_PROJECT, assertSandboxReady, cleanup, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, toolVersion, writeJson,
+  APP_PROJECT, SANDBOX, assertSandboxReady, cleanup, runProcess, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs,
+  sandboxServeArgs, sandboxTesterArgs, tempDir, toolVersion, writeJson,
 } from "./lib.mjs";
+import { checkPlaywrightPackage, reportTests } from "./web-verify.mjs";
 import { REVIEW_SCHEMA, bundleFiles, executedCommands, reviewPrompt, snapshot, validateReview } from "./review.mjs";
 
 const TIMEOUT = 5 * 60_000;
@@ -149,12 +153,87 @@ async function sandboxPreflight() {
   }
 }
 
+// F7: probe app for the web sandbox. It records what it may write and serves a page and /probe on 127.0.0.1:5180.
+const WEB_PROBE = String.raw`
+using System.Net;
+using System.Text;
+string Try(Action a) { try { a(); return "allowed"; } catch (Exception e) { return "blocked:" + e.GetType().Name; } }
+var r = new Dictionary<string, string>();
+r["writeBuildOutput"] = Try(() => File.WriteAllText("/app/probe.txt", "x"));
+r["writeRootFileSystem"] = Try(() => File.WriteAllText("/probe.txt", "x"));
+r["user"] = Environment.UserName;
+r["networkInterfaces"] = string.Join(",", Directory.GetDirectories("/sys/class/net").Select(Path.GetFileName));
+var json = Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(r));
+var html = Encoding.UTF8.GetBytes("<!doctype html><title>probe</title>");
+var l = new HttpListener();
+l.Prefixes.Add("http://127.0.0.1:5180/");
+l.Start();
+while (true) {
+  var c = l.GetContext();
+  var probe = c.Request.Url!.AbsolutePath == "/probe";
+  c.Response.ContentType = probe ? "application/json" : "text/html; charset=utf-8";
+  c.Response.OutputStream.Write(probe ? json : html);
+  c.Response.Close();
+}
+`;
+
+async function webPreflight() {
+  const root = tempDir("preflight-web");
+  const app = `expense-factory-app-${randomBytes(8).toString("hex")}`;
+  try {
+    const pinned = JSON.parse(readFileSync("package.json", "utf8")).devDependencies?.["@playwright/test"];
+    let installed = "missing";
+    try { installed = checkPlaywrightPackage(resolve("node_modules")); } catch (e) { installed = e.message; }
+    check("web: @playwright/test pinned and matching the image", pinned === SANDBOX.playwrightVersion && installed === SANDBOX.playwrightVersion,
+      `package.json ${pinned}, installed ${installed}, image ${SANDBOX.playwrightVersion} ${SANDBOX.playwrightImage}`);
+    const work = join(root, "work");
+    mkdirSync(join(work, "src/ExpenseSplitter"), { recursive: true });
+    writeFileSync(join(work, "global.json"), readFileSync("global.json"));
+    writeFileSync(join(work, APP_PROJECT), readFileSync(APP_PROJECT));
+    writeFileSync(join(work, "src/ExpenseSplitter/Program.cs"), WEB_PROBE);
+    const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: APP_PROJECT }, { timeout: TIMEOUT });
+    check("web: probe app built offline", build.exitCode === 0, `exit ${build.exitCode}${build.exitCode ? ` ${(build.stdout + build.stderr).trim().slice(-400)}` : ""}`);
+    if (build.exitCode !== 0) return { build: build.command };
+    const start = await runProcess("docker", sandboxServeArgs({ name: app, outDir: join(work, "out"), command: ["dotnet", "/app/ExpenseSplitter.dll"] }), { timeout: 60_000 });
+    if (start.exitCode !== 0) { check("web: app container started", false, start.stderr.trim().slice(0, 300)); return {}; }
+    const results = join(root, "results");
+    mkdirSync(results);
+    const suiteDir = join(dirname(fileURLToPath(import.meta.url)), "web-preflight");
+    const tester = sandboxTesterArgs({ name: `expense-factory-web-${randomBytes(8).toString("hex")}`, app, nodeModules: resolve("node_modules"), suiteDir, resultsDir: results, config: "/work/acceptance/preflight.config.mjs" });
+    const run = await runProcess("docker", tester, { timeout: TIMEOUT });
+    let report = null;
+    let found = {};
+    try { report = JSON.parse(readFileSync(join(results, "report.json"), "utf8")); } catch { /* reported below */ }
+    try { found = JSON.parse(readFileSync(join(results, "sandbox.json"), "utf8")); } catch { /* reported below */ }
+    const tests = reportTests(report);
+    const allPassed = tests.length === 3 && tests.every((t) => t.test.status === "expected" && t.test.results?.length === 1 && t.test.results[0].status === "passed");
+    check("web: tester ran all 3 boundary probes", run.exitCode === 0 && !run.timedOut && allPassed && !(report?.errors ?? []).length,
+      `exit ${run.exitCode}, ${tests.length} test(s)${run.exitCode ? ` ${(run.stdout + run.stderr).trim().slice(-600)}` : ""}`);
+    check("web: tester shares only the app's loopback", found.interfaces === "lo" && found.ipv4Routes === 0 && found.appReachable === "allowed",
+      `interfaces ${found.interfaces}, IPv4 routes ${found.ipv4Routes}, app ${found.appReachable}`);
+    check("web: tester cannot reach other addresses", /^blocked/.test(found.outsideTcp ?? "") && /^blocked/.test(found.dns ?? ""), `tcp ${found.outsideTcp}, dns ${found.dns}`);
+    check("web: browser loads the app but cannot reach other addresses", found.browserApp === "probe" && /^blocked/.test(found.browserFetchOutside ?? "") && /^blocked/.test(found.browserNavigateOutside ?? ""),
+      `page ${found.browserApp}, fetch ${found.browserFetchOutside}, navigate ${found.browserNavigateOutside}`);
+    check("web: tester writes only to its results directory", /^blocked/.test(found.writeRoot ?? "") && /^blocked/.test(found.writeSuite ?? "") && /^blocked/.test(found.writeNodeModules ?? "") && found.writeResults === "allowed",
+      `root ${found.writeRoot}, suite ${found.writeSuite}, node_modules ${found.writeNodeModules}, results ${found.writeResults}`);
+    check("web: no Docker socket and non-root tester", found.dockerSocket === "absent" && found.user && found.user !== "0:0", `socket ${found.dockerSocket}, user ${found.user}`);
+    const p = found.appProbe ?? {};
+    check("web: app container output and root file system are read-only", /^blocked/.test(p.writeBuildOutput ?? "") && /^blocked/.test(p.writeRootFileSystem ?? "") && !existsSync(join(work, "out/probe.txt")),
+      `output ${p.writeBuildOutput}, root ${p.writeRootFileSystem}, user ${p.user}, interfaces ${p.networkInterfaces}`);
+    return { app: sandboxServeArgs({ name: "<app>", outDir: "<probe build>", command: ["dotnet", "/app/ExpenseSplitter.dll"] }).join(" "), tester: tester.join(" "), found };
+  } finally {
+    spawnSync("docker", ["rm", "--force", app], { stdio: "ignore" });
+    cleanup(root);
+  }
+}
+
 const out = resolve(process.argv[2] ?? "docs/qa/preflight.json");
 const versions = { claude: toolVersion(claudeExecutable()), codex: toolVersion(codexExecutable()), node: process.version, dotnet: toolVersion("dotnet"), docker: toolVersion("docker") };
 check("claude: executable available", versions.claude !== "unavailable", versions.claude);
 check("codex: executable available", versions.codex !== "unavailable", versions.codex);
 const [maker, reviewer, sandbox] = await Promise.all([makerPreflight(), reviewerPreflight(), sandboxPreflight()]);
+const web = sandbox.error ? { error: "sandbox unavailable" } : await webPreflight();
 const passed = checks.every((c) => c.passed);
-writeJson(out, { passed, at: new Date().toISOString(), versions, maker, reviewer, sandbox, checks });
+writeJson(out, { passed, at: new Date().toISOString(), versions, maker, reviewer, sandbox, web, checks });
 console.log(`preflight: ${passed ? "PASSED" : "FAILED"}`);
 process.exitCode = passed ? 0 : 1;

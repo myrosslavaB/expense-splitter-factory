@@ -1,6 +1,6 @@
 # Expense Splitter — Product Specification and Acceptance Criteria
 
-Status: Approved. v1 (MVP) released as `v1.0.0`. v2 (slices S1 expense scope, S2 weighted splitting, S3 settlement) released as `v2.0.0`; OpenSpec change archived as `openspec/changes/archive/2026-12-28-add-flexible-splits-and-settlement`.
+Status: Approved. v1 (MVP) released as `v1.0.0`. v2 (slices S1 expense scope, S2 weighted splitting, S3 settlement) released as `v2.0.0`; OpenSpec change archived as `openspec/changes/archive/2026-12-28-add-flexible-splits-and-settlement`. Section 9 (local web interface, OpenSpec change `add-web-interface`) is approved; slice W-S1 (web adapter) is active, and the requirements marked `Future` in section 9 belong to slice W-S2.
 Date: 2026-12-28
 
 ## 1. Overview
@@ -58,7 +58,7 @@ The verification method `acceptance-test` is the black-box acceptance suite in `
 | TC-3 | Input is read from standard input. Results go to standard output and errors go to standard error. |
 | TC-4 | The application has no runtime dependencies outside the .NET base class library. |
 | BC-1 | The application covers one group and one currency. Expenses without a split share one equal split of their combined total. Each expense with a split is split among its listed participants, equally or in proportion to their weights. |
-| BC-2 | Persistence, multiple currencies, and a graphical interface are out of scope. Settlement transfers are calculated only on request, by the rule in business rule 12; finding the minimum number of transfers is out of scope. |
+| BC-2 | Persistence and multiple currencies are out of scope. The console program has no graphical interface; the local web interface in section 9 is a separate program that uses it. Settlement transfers are calculated only on request, by the rule in business rule 12; finding the minimum number of transfers is out of scope. |
 
 ## 5. Business rules
 
@@ -346,3 +346,92 @@ In this table, "weights `{a: x, b: y}`" means `"split": {"type": "weighted", "we
 11. The existing unit tests are kept. A unit test may be removed or weakened only when a requirement it checks has changed. The change must carry a comment `// Test change: <reason>` and is reviewed independently before the slice is approved.
 12. A weight of 0 is rejected. A participant who doesn't share an expense is left out of its split.
 13. Settlement is opt-in through `settle`, uses the final rounded balances, and is not required to use the minimum number of transfers.
+
+## 9. Web interface
+
+The web interface is a local single-page application served by a small adapter program, `src/ExpenseSplitter.Web`. The adapter runs the unchanged console program from sections 1 to 8 (the engine, `src/ExpenseSplitter`) for every calculation. Requirements marked `Future` belong to a later slice and are not implemented yet.
+
+### 9.1 Requirements
+
+| ID | Phase | Area | Description | Verification |
+|---|---|---|---|---|
+| FR-22 | v2.1 | Web | Serve a local single-page interface on the loopback interface that uses the engine for every calculation. | acceptance-test |
+| FR-23 | Future | Web: participants | Add, rename and remove participants. Names are 1–40 characters after trimming and unique without regard to case. A participant used by an expense can't be removed. | acceptance-test |
+| FR-24 | Future | Web: expenses | Create, edit and delete expenses with an optional description, an amount and a payer chosen from the participants. | acceptance-test |
+| FR-25 | Future | Web: splits | Offer three split modes per expense: everyone (no `split`, group pool), selected participants (`equal` split), and weights (`weighted` split with whole-number weights of at least 1). | acceptance-test |
+| FR-26 | Future | Web: balances | Show the total and, for every participant, the paid amount, share and balance exactly as returned by the engine. | acceptance-test |
+| FR-27 | Future | Web: settlement | Always request settlement and show the engine's transfers in engine order, with participant names, or an explicit settled-up message when there are none. | acceptance-test |
+| FR-28 | Future | Web: demonstration | Open with a demonstration scenario, and offer **Load demo** and **Start empty**. | acceptance-test |
+| FR-29 | Future | Web: feedback | Validate form input next to each field before anything is sent, and show any engine error document as a plain-language banner that names the error code. | acceptance-test |
+| FR-30 | v2.1 | Web: adapter | `POST /api/calculate` passes the request body to the engine on standard input, unchanged, and returns the engine's standard output (200) or error document (422), unchanged, as defined in 9.3. | acceptance-test |
+| FR-31 | Future | Web: amounts | Accept amounts with up to 2 decimal places and convert them to integer minor units exactly; show every amount with 2 decimal places and exact digits up to the signed 64-bit maximum. | acceptance-test |
+
+| ID | Phase | Category | Description | Verification |
+|---|---|---|---|---|
+| NFR-8 | v2.1 | Engine reuse | Every amount, share, balance and transfer comes from an engine response. The adapter and the page contain no splitting, rounding, balance or settlement calculation. `src/ExpenseSplitter` is unchanged from `v2.0.0`. | acceptance-test |
+| NFR-9 | v2.1 | Security | The adapter listens on 127.0.0.1 only; checks `Host` and `Origin`; allows only `GET` and `HEAD` for static files and `POST` for `/api/calculate`; limits request bodies to 64 KiB; runs only the fixed engine executable, without arguments or a shell, with a 5-second timeout; serves files only from `wwwroot`; sends a strict Content Security Policy; and loads nothing from other origins (rules in 9.3 and 9.4). | acceptance-test |
+| NFR-10 | Future | Responsive | Usable from 360 to 1600 CSS pixels wide without horizontal scrolling. Two columns from 1024 pixels, one column below. | acceptance-test |
+| NFR-11 | Future | Accessibility | Every control has an accessible name, everything works with the keyboard, focus is visible, text contrast meets WCAG 2.2 AA, field errors are linked to their fields, and banners use `role="alert"`. Colour is never the only signal. | acceptance-test |
+| NFR-12 | v2.1 | Compatibility | The console program, its 84 acceptance cases and the 52 existing unit tests are unchanged and keep passing. | acceptance-test |
+
+| ID | Description |
+|---|---|
+| TC-5 | The page is plain HTML, CSS and JavaScript with no framework, build step, package or external resource. The adapter is a C# program using only the .NET base class library (`System.Net.HttpListener` for HTTP) and runs the engine as a child process. |
+
+### 9.2 Running the adapter
+
+`dotnet run --project src/ExpenseSplitter.Web -c Release` serves `http://127.0.0.1:5180`. The only optional argument is `--port <n>` (1024 to 65535); any other argument is an error. The adapter listens only on 127.0.0.1, with the `HttpListener` prefix `http://127.0.0.1:<port>/`. It never listens on another address, a wildcard host (`+` or `*`) or `localhost`.
+
+The engine is `ExpenseSplitter.dll` in the adapter's own output directory (the project reference copies it there). For each calculation the adapter starts the .NET host that runs the adapter itself (`Environment.ProcessPath`) with that DLL as its only argument, without a shell. No request value becomes a file path outside `wwwroot`, a process argument or an environment variable. The engine's internal types are not accessible to the adapter.
+
+### 9.3 HTTP contract
+
+Every response, including errors, has these headers:
+
+- `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: no-referrer`
+- `Cache-Control: no-store`
+
+No CORS headers (`Access-Control-*`) are ever sent. Errors produced by the adapter use the engine's error format, `{"error":{"code":"...","message":"..."}}`, with a non-empty message and `Content-Type: application/json; charset=utf-8`.
+
+Checks apply in this order:
+
+| Step | Condition | Response |
+|---|---|---|
+| 1 | `Host` is not `127.0.0.1:<port>` or `localhost:<port>` | 403 `FORBIDDEN_HOST`. (`HttpListener` itself already answers 404 to a request whose host does not match its prefix; either response is correct.) |
+| 2 | The path is `/api/calculate` and the method is not `POST` | 405 `METHOD_NOT_ALLOWED` with `Allow: POST` |
+| 3 | `/api/calculate` with an `Origin` header other than `http://127.0.0.1:<port>` or `http://localhost:<port>` | 403 `FORBIDDEN_ORIGIN`. A request without `Origin` is allowed. |
+| 4 | `/api/calculate` whose `Content-Type` media type is not `application/json` (parameters such as `charset=utf-8` are allowed) | 415 `UNSUPPORTED_MEDIA_TYPE` |
+| 5 | `/api/calculate` whose body is larger than 65,536 bytes, whether the size is declared by `Content-Length` or found while reading a chunked body | 413 `REQUEST_TOO_LARGE`. The engine is not started. A body of exactly 65,536 bytes is accepted. |
+| 6 | `POST /api/calculate` | The body bytes are written unchanged to the engine's standard input, which is then closed. Engine exit code 0: 200 with the engine's standard output bytes unchanged, including the final line feed. Exit code 2: 422 with the engine's standard error bytes unchanged. Both use `Content-Type: application/json; charset=utf-8`. The engine runs at most 5 seconds; after that its process tree is killed and the response is 504 `ENGINE_TIMEOUT`. Any other exit code or a failure to start gives 502 `ENGINE_FAILURE`. Requests are handled concurrently, each with its own engine process. |
+| 7 | `GET` or `HEAD` of `/` or of a file in `wwwroot` with extension `.html`, `.css`, `.js` or `.svg` | 200 with the file and its type: `text/html; charset=utf-8`, `text/css; charset=utf-8`, `text/javascript; charset=utf-8` or `image/svg+xml`. `/` serves `wwwroot/index.html`. `HEAD` sends the same status and headers without a body. |
+| 8 | Another method on `/` or on an existing file of step 7 | 405 `METHOD_NOT_ALLOWED` with `Allow: GET, HEAD` |
+| 9 | Anything else: unknown paths, other file types, hidden files or directories (a segment starting with `.`), directory paths (ending in `/`, other than `/`), encoded or literal `..`, `\` or `%2f`, and files outside `wwwroot` such as the DLLs in the output directory | 404 `NOT_FOUND`. No directory listings. |
+
+The adapter has no other endpoints. It never runs commands, starts the factory, reads `evidence/`, `factory/`, `acceptance/`, the repository, credentials or the Docker socket, and never logs request bodies.
+
+### 9.4 Page (slice W-S1)
+
+In slice W-S1, `wwwroot/index.html` may be a placeholder: an HTML5 document (`<!doctype html>`) whose `<title>` is `Expense Splitter`. The interface itself (FR-23 to FR-29, FR-31, NFR-10, NFR-11) follows in slice W-S2.
+
+### 9.5 Acceptance criteria
+
+The web suite `acceptance/web/suite.json` contains exactly 14 cases in slice W-S1, API-1 to API-14. Together with the 84 console cases, a candidate must pass exactly 98 cases. The cases send raw HTTP requests to the adapter running in an isolated container; inputs and expected outputs are console cases from section 7.
+
+| ID | Requirements | Request | Expected result |
+|---|---|---|---|
+| API-1 | FR-30, NFR-8 | `POST /api/calculate`, `Content-Type: application/json`, AC-83 input | 200, `Content-Type: application/json; charset=utf-8`, body equals the AC-83 output followed by one line feed. |
+| API-2 | FR-30, NFR-12 | The same with AC-1 input | 200, AC-1 output and a line feed (no `settlements`). |
+| API-3 | FR-30, FR-29 | The same with AC-71 input | 422, `Content-Type: application/json; charset=utf-8`, error code `INVALID_WEIGHT`. |
+| API-4 | FR-30 | Body `{` | 422, error code `INVALID_JSON`. |
+| API-5 | NFR-9 | AC-1 input padded with spaces to exactly 65,536 bytes; then 65,537 bytes; then a chunked body of over 70,000 bytes | 200 with the AC-1 output; then 413 `REQUEST_TOO_LARGE`; then 413 `REQUEST_TOO_LARGE`. |
+| API-6 | NFR-9 | AC-1 input with `Content-Type: text/plain` | 415 `UNSUPPORTED_MEDIA_TYPE`. |
+| API-7 | NFR-9 | `GET`, `PUT`, `DELETE`, `PATCH` on `/api/calculate` | 405 `METHOD_NOT_ALLOWED` with `Allow: POST`. |
+| API-8 | NFR-9 | `GET` and `POST` on `/api/run`, `/api/exec`, `/api/shell`, `/api/factory`, `/evidence/SANITIZATION.json`, `/factory/run.mjs`, `/acceptance/cases.json` | 404 `NOT_FOUND` each. |
+| API-9 | NFR-9 | `GET` of `/../ExpenseSplitter.dll`, `/%2e%2e/ExpenseSplitter.Web.dll`, `/..%2fExpenseSplitter.deps.json`, `/ExpenseSplitter.dll`, `/ExpenseSplitter.Web.runtimeconfig.json`, `/wwwroot/index.html`, `/.env`, `/wwwroot/`, `/api/`, `/css/`, `/js/` | 404 each; no file content and no directory listing. |
+| API-10 | NFR-9 | The listening sockets of the adapter's network namespace; then `GET /` and `POST /api/calculate` with `Host: evil.example:5180` | The only listening socket on port 5180 is 127.0.0.1:5180 and nothing listens on a non-loopback address; each foreign-host request gets 403 `FORBIDDEN_HOST` or 404, never the page or an engine result. |
+| API-11 | NFR-9 | AC-1 input with `Origin: http://evil.example`; with `Origin: http://127.0.0.1:5180`; without `Origin` | 403 `FORBIDDEN_ORIGIN`; 200; 200. |
+| API-12 | NFR-9 | `GET /` and a successful `POST` | Both carry exactly the headers listed in 9.3 and no `Access-Control-Allow-Origin`; `GET /` has `Content-Type: text/html; charset=utf-8`. |
+| API-13 | FR-30, NFR-8 | 10 concurrent `POST` requests with AC-76 input | All 200, each body equal to the AC-75 output and a line feed. |
+| API-14 | FR-22 | `GET /`, then `HEAD /` | 200 with an HTML5 document whose `<title>` is `Expense Splitter`; `HEAD` returns 200 with the same `Content-Type` and no body. |

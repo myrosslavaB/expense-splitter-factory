@@ -98,7 +98,7 @@ shows results, transfers, errors       Content-Type, size <= 64 KiB             
 | Other `Content-Type` | **415** `UNSUPPORTED_MEDIA_TYPE` |
 | Other method on a known path | **405** `METHOD_NOT_ALLOWED`, with `Allow` |
 | Unknown path, traversal, hidden file, file outside `wwwroot` | **404** `NOT_FOUND` |
-| `Host` other than `127.0.0.1:<port>` or `localhost:<port>` | **403** `FORBIDDEN_HOST` (protects against DNS rebinding) |
+| `Host` other than `127.0.0.1:<port>` or `localhost:<port>` | **403** `FORBIDDEN_HOST`, or the 404 that `HttpListener` itself sends for a host that doesn't match its prefix (protects against DNS rebinding; amended with API-10) |
 | `POST` with an `Origin` other than the page's own | **403** `FORBIDDEN_ORIGIN` |
 | Engine runs longer than 5 s, crashes, or exits with another code | **504** `ENGINE_TIMEOUT` (process tree killed) or **502** `ENGINE_FAILURE` |
 

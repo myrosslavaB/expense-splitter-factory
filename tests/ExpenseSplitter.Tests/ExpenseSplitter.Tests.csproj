@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ExpenseSplitter\ExpenseSplitter.csproj" />
+    <ProjectReference Include="..\..\src\ExpenseSplitter.Web\ExpenseSplitter.Web.csproj" />
   </ItemGroup>
 
 </Project>

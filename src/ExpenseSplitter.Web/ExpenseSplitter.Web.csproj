@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Copies the unchanged engine (ExpenseSplitter.dll and its runtime configuration) next to the adapter. -->
+    <ProjectReference Include="..\ExpenseSplitter\ExpenseSplitter.csproj" />
+    <InternalsVisibleTo Include="ExpenseSplitter.Tests" />
+    <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,19 +1,21 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2.0.0 released locally (release commit `c902339`). All four slices accepted; OpenSpec change archived. The repository has not been published.
+Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candidate `0f5c084`). v2.0.0 released locally (release commit `c902339`). All four slices accepted; OpenSpec change archived. The repository has not been published. Web UI change `add-web-interface` approved; baseline WB1 for slice W-S1 (web adapter) prepared.
 
 ## Approvals
 
 - Product specification: approved.
 - Implementation: approved (baseline `4015027`).
-- v1 final delivery: pending.
+- v1 final delivery: approved 2026-12-28 (explicit approval recorded with the Web UI baseline WB1).
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
 - v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
 - v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s2-accepted`.
 - v2 S3 baseline B3 (`fb8c8f8`): approved to launch automatically when all readiness checks pass. Run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s3-accepted`.
 - v2 final delivery: approved 2026-12-28 (OpenSpec task 4.4), released as `v2.0.0`.
-- Web UI proposal (`openspec/changes/add-web-interface`, branch `web-ui-planning`): proposed 2026-12-28, awaiting approval (decisions W1 to W8, factory changes F4 to F10). No application or factory code changed.
+- Web UI proposal (`openspec/changes/add-web-interface`, branch `web-ui-planning`): approved 2026-12-28, including decisions W1 to W8 and factory changes F4 to F10.
+- API-10 amendment: approved 2026-12-28. `HttpListener` bound to 127.0.0.1 answers a foreign `Host` itself with 404, so API-10 accepts 403 `FORBIDDEN_HOST` or 404 and additionally requires the only listening socket on port 5180 to be 127.0.0.1.
+- Web slice W-S1 baseline WB1 (branch `web-ui-planning`): F4 to F10 implemented, 14 API cases active (98 cases with the console suite). Approved to launch automatically when all readiness checks pass.
 
 ## Checks executed during setup
 
