@@ -1,0 +1,35 @@
+{
+  "baseline": "62daac3d6123ab97dacdcc6d57d804d2e6d64368",
+  "candidate": "d50defe46cd73c109e4ef5a3adc41ff430eb9585",
+  "method": "Line-level git diff of tests/ExpenseSplitter.Tests between the baseline (v1 tests) and the candidate. A v1 test is unchanged when no line of the v1 test files is deleted or replaced. Test names come from the [UnitTest] attributes.",
+  "v1Tests": 22,
+  "candidateTests": 31,
+  "v1TestsMissingInCandidate": [],
+  "deletedOrReplacedLinesInV1TestFiles": 0,
+  "perFile": [
+    {
+      "file": "tests/ExpenseSplitter.Tests/AppTests.cs",
+      "added": 72,
+      "deleted": 0
+    },
+    {
+      "file": "tests/ExpenseSplitter.Tests/SplitterTests.cs",
+      "added": 31,
+      "deleted": 0
+    }
+  ],
+  "addedTests": [
+    "AcceptsSplitInAnyPropertyOrder",
+    "RejectsWrongSplitStructure",
+    "RejectsInvalidSplitParticipants",
+    "ReportsFirstSplitErrorInValidationOrder",
+    "CombinesPoolWithSplitExpense",
+    "GivesSplitRemainderToLowestListedIds",
+    "RoundsEachSplitExpenseOnItsOwn",
+    "PoolsUnsplitExpensesAroundSplitExpense",
+    "HandlesMaximumTotalWithSplit"
+  ],
+  "testChangeJustificationComments": "none",
+  "conclusion": "NO_V1_TEST_DELETED_MODIFIED_OR_WEAKENED",
+  "note": "A first heuristic comparison that cut method bodies at the next [UnitTest] attribute wrongly reported AppTests.ReportsFirstErrorInValidationOrder and SplitterTests.HandlesMaximumTotal as modified, because both were the last test in their v1 file and the cut swallowed the helper methods that follow. The line-level diff shows both are byte-identical."
+}

@@ -1,0 +1,10 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+2026-12-28T12:55:21.935447Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "file change approval is not supported in exec mode for thread `01a2bcb8-14d3-7cb2-a4f9-ce9e5ca920dd`" }
+2026-12-28T12:55:21.935696Z ERROR codex_core::tools::router: error=approval request failed
+2026-12-28T12:55:24.567971Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "file change approval is not supported in exec mode for thread `01a2bcb8-14d3-7cb2-a4f9-ce9e5ca920dd`" }
+2026-12-28T12:55:24.568283Z ERROR codex_core::tools::router: error=approval request failed
+2026-12-28T12:55:27.226481Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "file change approval is not supported in exec mode for thread `01a2bcb8-14d3-7cb2-a4f9-ce9e5ca920dd`" }
+2026-12-28T12:55:27.226616Z ERROR codex_core::tools::router: error=approval request failed

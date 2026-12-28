@@ -1,0 +1,39 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.29
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+PASS AppTests.AcceptsEscapedPropertyName
+PASS AppTests.AcceptsSplitInAnyPropertyOrder
+PASS AppTests.RejectsArgumentsBeforeInput
+PASS AppTests.RejectsIntegersOutsideRange
+PASS AppTests.RejectsInvalidExpenses
+PASS AppTests.RejectsInvalidJson
+PASS AppTests.RejectsInvalidParticipants
+PASS AppTests.RejectsInvalidSplitParticipants
+PASS AppTests.RejectsInvalidUtf8InsideString
+PASS AppTests.RejectsNonIntegers
+PASS AppTests.RejectsWrongSplitStructure
+PASS AppTests.RejectsWrongStructure
+PASS AppTests.ReportsFirstErrorInValidationOrder
+PASS AppTests.ReportsFirstSplitErrorInValidationOrder
+PASS AppTests.TreatsDeepNestingAsSchemaError
+PASS AppTests.TreatsLoneSurrogateNameAsSchemaError
+PASS AppTests.WritesResultDocument
+PASS SplitterTests.AcceptsNoExpenses
+PASS SplitterTests.AcceptsSingleParticipant
+PASS SplitterTests.CombinesPoolWithSplitExpense
+PASS SplitterTests.GivesRemainderToLowestIds
+PASS SplitterTests.GivesSplitRemainderToLowestListedIds
+PASS SplitterTests.HandlesMaximumTotal
+PASS SplitterTests.HandlesMaximumTotalWithSplit
+PASS SplitterTests.HandlesTotalSmallerThanGroup
+PASS SplitterTests.OrdersIdsNumerically
+PASS SplitterTests.PoolsUnsplitExpensesAroundSplitExpense
+PASS SplitterTests.RoundsEachSplitExpenseOnItsOwn
+PASS SplitterTests.SplitsCombinedTotalOnce
+PASS SplitterTests.SplitsEvenly
+PASS SplitterTests.SumsSeveralExpensesPerPayer
+UNIT_TESTS total=31 failed=0

@@ -1,0 +1,32 @@
+{
+  "baseline": "62daac3d6123ab97dacdcc6d57d804d2e6d64368",
+  "candidate": "d50defe46cd73c109e4ef5a3adc41ff430eb9585",
+  "passed": true,
+  "total": 31,
+  "failed": 0,
+  "exitCode": 0,
+  "timedOut": false,
+  "sandbox": {
+    "engine": "docker",
+    "sdkImage": "mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+    "runtimeImage": "mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d",
+    "user": "1654:1654",
+    "network": "none",
+    "rootFileSystem": "read-only",
+    "capabilities": "all dropped",
+    "hostEnvironment": "not passed",
+    "mounts": "build: temporary export of baseline project files and candidate .cs sources (read-write); run: build output (read-only)"
+  },
+  "build": {
+    "command": "docker run --name expense-factory-ff3c0b4572362266 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-unit-r5O65u,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build tests/ExpenseSplitter.Tests/ExpenseSplitter.Tests.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 4795
+  },
+  "run": {
+    "command": "docker run --name expense-factory-566c92ffaf0d3e38 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-unit-r5O65u\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.Tests.dll",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 433
+  }
+}

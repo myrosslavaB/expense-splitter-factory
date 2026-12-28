@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v1 complete (`v1.0.0`). v2 slice S1 baseline B1 `62daac3` prepared and preflighted. Waiting for approval to launch the S1 implementation.
+Stage: v2 slice S1 accepted (candidate `d50defe`). Slices S2 and S3 not started. Waiting for slice approval.
 
 ## Approvals
 
@@ -9,7 +9,7 @@ Stage: v1 complete (`v1.0.0`). v2 slice S1 baseline B1 `62daac3` prepared and pr
 - Implementation: approved (baseline `4015027`).
 - v1 final delivery: pending.
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
-- v2 S1 implementation on B1: pending.
+- v2 S1 implementation on B1: run complete, ACCEPTED. Slice approval pending.
 
 ## Checks executed during setup
 
@@ -62,3 +62,15 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Gates | build, spec:validate, check:trace, factory:test (19 of 19) and factory:preflight (23 of 23) passed. Reference oracle agrees 53 of 53. |
 | v1.0.0 against B1 | REJECTED 40 of 53: all v1 cases pass, 13 new cases fail as expected |
 | Evidence | `evidence/baselines/B1-62daac3/readiness.json` |
+
+## v2 slice S1 implementation run
+
+| Item | Result |
+|---|---|
+| Reviewer permission check | Codex reviewer, exact factory invocation. Run 1: no attempt (inconclusive, the prompt forbids file changes). Run 2: 2 shell attempts blocked (`exec_command` unavailable), 3 `apply_patch` attempts failed (approval rejected); workspace and outside file unchanged. Raw events: `evidence/reviewer-permission-probe/` |
+| Run | `npm run factory:run -- --baseline 62daac3d6123ab97dacdcc6d57d804d2e6d64368 --slice add-expense-scope`, run `2026-12-28T12-55-52-001Z`, exit 0, 122.9 s, 1 of 3 attempts |
+| Candidate | `d50defe46cd73c109e4ef5a3adc41ff430eb9585` on `factory/2026-12-28T12-55-52-001Z` |
+| acceptance-test | ACCEPTED, 53 of 53 expected, executed and passed (all 35 v1 cases included) |
+| Unit tests | 31 of 31 passed. All 22 v1 tests kept, no line deleted or changed, 9 added (`unit-test-comparison.json`) |
+| Codex review | APPROVED, 0 findings |
+| Evidence | `evidence/runs/2026-12-28T12-55-52-001Z.json`, `evidence/d50defe46cd73c109e4ef5a3adc41ff430eb9585/` |
