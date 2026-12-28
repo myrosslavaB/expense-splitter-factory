@@ -107,7 +107,7 @@ Add `--evidence <empty folder>` to `acceptance-test` to keep the new evidence ou
 |---|---|---|
 | Commit | `39c469e55bb269da6596b08263cdd55b3b34844a` (branch `experiment/v1-rounding-defect`) | `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d` (`v1.0.0`) |
 | Difference | One line in `Splitter.cs`: remainder units are not allocated | — |
-| Verifier and suite | Baseline `4015027`, 35 cases | Same |
+| Verifier and suite | v1 baseline `4015027` (published `27309ab`; not B1), 35 cases | Same |
 | Verdict | **REJECTED 29/35**, exit 1. Failed cases AC-3, AC-4, AC-5, AC-7, AC-10 and AC-11 | **ACCEPTED 35/35**, exit 0 |
 | Attribution | The failed cases are exactly the cases whose total has a remainder. Each failing output equals the predicted base-share-only output; every other case matches `v1.0.0` | — |
 

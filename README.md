@@ -94,7 +94,7 @@ The verifier is deterministic. It takes the acceptance suite and its own code fr
 
 ### Known defect rejected: 29/35
 
-Candidate `bd2cc6d` (recorded `39c469e`, branch `experiment/v1-rounding-defect`) changes one line in `Splitter.cs` so that remainder units are not allocated.
+Candidate `bd2cc6d` (recorded `39c469e`, branch `experiment/v1-rounding-defect`) changes one line in `Splitter.cs` so that remainder units are not allocated. The verifier and the 35-case suite come from the **v1 baseline `27309ab`** (recorded `4015027`). That is not B1 (`ea121fe`, recorded `62daac3`), which is the baseline of v2 slice S1.
 
 ```sh
 npm run acceptance-test -- --baseline 27309ab --candidate bd2cc6d    # REJECTED 29/35, exit 1
@@ -108,7 +108,7 @@ The failed cases are AC-3, AC-4, AC-5, AC-7, AC-10 and AC-11: exactly the cases 
 npm run acceptance-test -- --baseline 27309ab --candidate v1.0.0     # ACCEPTED 35/35, exit 0  (v1.0.0 = b4d4cf3, recorded 4e7cce8)
 ```
 
-Same verifier, same baseline (`27309ab`, recorded `4015027`), same 35 cases.
+Same verifier, same v1 baseline (`27309ab`, recorded `4015027`), same 35 cases.
 
 ### Final release: 84/84 acceptance, 52/52 unit tests
 
