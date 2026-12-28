@@ -10,6 +10,15 @@ node dashboard/serve.mjs
 
 The command starts a server on `http://127.0.0.1:4178/` and opens it in your browser. Use `--no-open` to skip opening the browser, and `--port <n>` to choose another port. Use Node.js 22.20 or later; the factory runs used 24.21.0. Press Ctrl+C to stop.
 
+## Presentation mode
+
+Click **Start demo** in the header, or open `http://127.0.0.1:4178/demo.html`. Seven full-screen screens for a recorded walkthrough: project and requirement, architecture, successful runs, the rounding-defect experiment, product evolution, rejected runs, and the v2.0.0 result.
+
+- Navigate with **Previous** / **Next**, the arrow keys, Page Up / Page Down, Home / End, or the progress bar. `demo.html#3` opens screen 3. **F** toggles full screen.
+- Every value comes from the same read-only export (`/api/evidence`, built by `dashboard/presentation.mjs`). Screens that replay past executions carry a "Recorded evidence" label; the timeline replay is a compressed playback of recorded durations, not a live run. Durations the runner did not record are shown as not recorded.
+- The result screen shows acceptance case AC-83 (pooled, equal and weighted expenses with settlement): its input from the verifier's baseline commit and the output recorded by the v2.0.0 release verification.
+- Laid out for 1920×1080; smaller windows scroll.
+
 ## Refresh the evidence
 
 The page rebuilds its data from the repository on every load and every time you click **Refresh evidence**. Tick **Auto-refresh** to reload every 15 seconds while a factory run is in progress. A run directory that has no run record yet is shown as in progress or interrupted.

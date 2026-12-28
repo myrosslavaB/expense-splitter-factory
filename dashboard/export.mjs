@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { presentationData } from "./presentation.mjs";
 
 export const DEFAULT_REPO = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const SHA = /^[0-9a-f]{40}$/;
@@ -306,11 +307,13 @@ export async function buildEvidence({ repo = DEFAULT_REPO, scrub = makeScrubber(
   const runList = runs(repo);
   const readiness = readinessRecords(repo);
   const ov = overview(repo, runList, readiness);
+  const factory = await factoryConfig(repo), exps = experiments(repo), ver = verification(repo);
   const data = {
     schema: 1, generatedAt: new Date().toISOString(),
     sources: "Sanitized evidence committed under evidence/, docs/qa/preflight.json, docs/mvp-capability-plan.md, factory/lib.mjs constants and Git refs. evidence-raw/ is never read.",
-    overview: ov, factory: await factoryConfig(repo), runSummary: runSummary(runList), runs: runList, baselines: readiness,
-    experiments: experiments(repo), capabilities: capabilities(repo, runList, ov.tags), verification: verification(repo),
+    overview: ov, factory, runSummary: runSummary(runList), runs: runList, baselines: readiness,
+    experiments: exps, capabilities: capabilities(repo, runList, ov.tags), verification: ver,
+    presentation: await presentationData({ repo, runs: runList, experiments: exps, factory, verification: ver, tags: ov.tags }),
     sanitization: existsSync(join(repo, "evidence/SANITIZATION.json")) ? "evidence/SANITIZATION.json present" : "no sanitization manifest found",
   };
   return scrub(data);

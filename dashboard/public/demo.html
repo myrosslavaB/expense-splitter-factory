@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Splitter — Factory demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo">
+  <header class="demo-top">
+    <div class="brand">Expense Splitter · Software Factory</div>
+    <div class="demo-badges" id="badges"></div>
+    <div class="demo-actions">
+      <button type="button" id="fullscreen" title="Full screen (F)">Full screen</button>
+      <a class="demo-exit" href="./">Exit demo</a>
+    </div>
+  </header>
+  <main id="slide" class="demo-slide" aria-live="polite" tabindex="-1">
+    <p class="demo-loading">Loading recorded evidence…</p>
+  </main>
+  <footer class="demo-nav">
+    <button type="button" id="prev" aria-label="Previous screen">← Previous</button>
+    <nav id="progress" class="demo-progress" aria-label="Screens"></nav>
+    <span id="counter" class="demo-counter"></span>
+    <button type="button" id="next" aria-label="Next screen">Next →</button>
+  </footer>
+  <script src="demo.js"></script>
+</body>
+</html>

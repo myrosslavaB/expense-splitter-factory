@@ -50,6 +50,38 @@ test("accepted and rejected runs are counted from the run records", async () => 
   }
 });
 
+test("presentation data is taken from the recorded evidence", async () => {
+  const d = await buildEvidence({ repo: DEFAULT_REPO });
+  const P = d.presentation;
+  const records = readdirSync(join(DEFAULT_REPO, "evidence/runs")).filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/runs", f), "utf8")));
+  assert.equal(P.timeline.length, records.filter((r) => r.outcome === "ACCEPTED").length);
+  assert.equal(P.failures.runs.length, records.filter((r) => r.outcome !== "ACCEPTED").length);
+  for (const t of P.timeline) {
+    const rec = records.find((r) => r.runId === t.runId);
+    assert.equal(t.durationMs, rec.durationMs);
+    assert.equal(t.candidate, rec.candidate);
+    assert.equal(t.stages.find((s) => s.id === "maker").durationMs, rec.attempts.at(-1).agent.durationMs);
+    assert.equal(t.stages.find((s) => s.id === "review").durationMs, null, "review time is not recorded and must not be invented");
+  }
+  for (const f of P.failures.runs) {
+    const rec = records.find((r) => r.runId === f.runId);
+    assert.equal(f.attempts.length, rec.attempts.length);
+    assert.deepEqual(f.attempts.map((a) => a.result), rec.attempts.map((a) => a.result));
+  }
+  const attribution = JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/experiments/v1-rounding-defect/attribution.json"), "utf8"));
+  assert.equal(P.experiment.defective.candidate, attribution.defectiveCandidate);
+  assert.equal(P.experiment.accepted.candidate, attribution.acceptedCandidate);
+  assert.deepEqual(P.experiment.failedCases, attribution.failedCases);
+  const release = JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/release/v2.0.0/release.json"), "utf8"));
+  const v = JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/release/v2.0.0/final", release.releaseCommit, "verification.json"), "utf8"));
+  const c = v.cases.find((x) => x.id === P.product.caseId);
+  assert.equal(P.product.recordedOutput, c.stdout, "the product screen shows the recorded output unchanged");
+  assert.equal(P.product.passed, true);
+  assert.equal(P.product.candidate, release.releaseCommit);
+  assert.ok(Object.values(P.product.checks).every(Boolean));
+});
+
 test("review stage duration is reported as not recorded, never estimated", async () => {
   const d = await buildEvidence({ repo: DEFAULT_REPO });
   for (const r of d.runs) for (const a of r.attempts) {
@@ -103,6 +135,10 @@ test("server is read-only and serves only its public files", async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
+    const demo = await fetch(`${base}/demo.html`);
+    assert.equal(demo.status, 200);
+    assert.match(demo.headers.get("content-security-policy"), /script-src 'self'/);
+    assert.match(await (await fetch(`${base}/`)).text(), /href="demo.html"/);
     const home = await fetch(`${base}/`);
     assert.equal(home.status, 200);
     assert.match(home.headers.get("content-security-policy"), /default-src 'self'/);
