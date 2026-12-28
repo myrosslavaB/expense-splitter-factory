@@ -16,6 +16,8 @@ Stage: v2 slice S1 approved (candidate `d50defe`). v2 slice S2 approved (candida
 - Web UI proposal (`openspec/changes/add-web-interface`, branch `web-ui-planning`): approved 2026-12-28, including decisions W1 to W8 and factory changes F4 to F10.
 - API-10 amendment: approved 2026-12-28. `HttpListener` bound to 127.0.0.1 answers a foreign `Host` itself with 404, so API-10 accepts 403 `FORBIDDEN_HOST` or 404 and additionally requires the only listening socket on port 5180 to be 127.0.0.1.
 - Web slice W-S1 baseline WB1 (branch `web-ui-planning`): F4 to F10 implemented, 14 API cases active (98 cases with the console suite). Approved to launch automatically when all readiness checks pass.
+- W-S1 run 1 on WB1 (`2026-12-28T14-47-55-208Z`): ATTEMPTS_EXHAUSTED, acknowledged. All three candidates passed 98/98 acceptance cases; attempt 1 failed a unit test, attempts 2 and 3 had blocking review findings (symbolic links in `wwwroot`). No candidate accepted. Evidence committed.
+- Option 2 approved 2026-12-28: baseline WB1′ from the attempt 3 candidate (not accepted), section 9 clarified, regression cases API-15 to API-17 (101 cases). A new run with a fresh budget of three attempts is approved once WB1′ passes preflight.
 
 ## Checks executed during setup
 

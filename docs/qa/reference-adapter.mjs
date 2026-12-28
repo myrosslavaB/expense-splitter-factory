@@ -5,11 +5,11 @@
 //
 // Usage (inside the runtime container): node reference-adapter.mjs   (env: ENGINE_DLL, WWWROOT, MUTANT)
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, normalize, sep } from "node:path";
 
-const PORT = 5180;
+const PORT = process.argv.includes("--port") ? Number(process.argv[process.argv.indexOf("--port") + 1]) : 5180;
 const MUTANT = process.env.MUTANT ?? "";
 const ENGINE = process.env.ENGINE_DLL ?? "/app/ExpenseSplitter.dll";
 const ROOT = process.env.WWWROOT ?? "/app/wwwroot";
@@ -55,6 +55,7 @@ async function calculate(req, res) {
   if (type !== "application/json" && MUTANT !== "media") return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE", "Send application/json.");
   if (req.headers.origin !== undefined && !ORIGINS.has(req.headers.origin) && MUTANT !== "origin") return fail(res, 403, "FORBIDDEN_ORIGIN", "Cross-origin request.");
   const declared = Number(req.headers["content-length"] ?? "0");
+  if (declared > LIMIT && MUTANT === "drain") { for await (const chunk of req) void chunk; }
   if (declared > LIMIT && MUTANT !== "no-limit") return fail(res, 413, "REQUEST_TOO_LARGE", "Request body over 64 KiB.", { Connection: "close" });
   const parts = [];
   let size = 0;
@@ -82,6 +83,11 @@ function staticFile(req, res, path) {
   if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[a-z]+$/.test(rel) || !TYPES[rel.slice(rel.lastIndexOf("."))]) return fail(res, 404, "NOT_FOUND", "Not found.");
   const target = normalize(join(ROOT, rel));
   if (!target.startsWith(ROOT + sep) || !existsSync(target) || !statSync(target).isFile()) return fail(res, 404, "NOT_FOUND", "Not found.");
+  // Section 9.3: no symbolic link anywhere: wwwroot itself, each directory below it, and the file (lstat, not following).
+  const entries = [ROOT];
+  for (const part of rel.split("/")) entries.push(join(entries.at(-1), part));
+  const checked = MUTANT === "follow-links" ? [] : MUTANT === "root-link" ? entries.slice(1) : entries;
+  if (checked.some((p) => lstatSync(p).isSymbolicLink())) return fail(res, 404, "NOT_FOUND", "Not found.");
   if (req.method !== "GET" && req.method !== "HEAD") return fail(res, 405, "METHOD_NOT_ALLOWED", "Use GET.", { Allow: "GET, HEAD" });
   return send(res, 200, readFileSync(target), TYPES[rel.slice(rel.lastIndexOf("."))]);
 }

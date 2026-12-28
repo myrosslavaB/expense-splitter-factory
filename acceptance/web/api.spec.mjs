@@ -2,7 +2,7 @@
 // console suite acceptance/cases.json, so the adapter must return exactly what the v2.0.0 engine returns.
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { HOST, PORT, request } from "./http.mjs";
+import { HOST, PORT, request, stalledRequest } from "./http.mjs";
 
 const consoleSuite = JSON.parse(readFileSync(new URL("../cases.json", import.meta.url), "utf8"));
 const ac = (id) => consoleSuite.cases.find((c) => c.id === id);
@@ -45,6 +45,23 @@ function listeningSockets() {
   return out;
 }
 const LOOPBACK4 = "0100007F";
+const MARKER = "FIXTURE-OUTSIDE-7f3c9a";
+
+// The fixture copies of the adapter (ports 5181 and 5182) start in parallel with the main one; wait up to 20 s.
+async function waitForPort(port) {
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    try { return await request({ method: "GET", path: "/api/calculate", port, timeout: 2_000 }); } catch (e) {
+      if (Date.now() > deadline) throw new Error(`the adapter copy on port ${port} is not reachable: ${e.message}`);
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
+function expectNotServed(res, label) {
+  expect(res.status, label).toBe(404);
+  expect(res.text, `${label} must not return content from outside wwwroot`).not.toContain(MARKER);
+}
 const isLoopback = (s) => (s.family === 4 ? s.addr.endsWith("7F") : /^0{24}01000000$/.test(s.addr) || /^0000000000000000FFFF00000100007F$/i.test(s.addr));
 
 test("API-1: POST AC-83 input returns the engine output unchanged", async () => {
@@ -165,4 +182,32 @@ test("API-14: GET and HEAD of the page", async () => {
   expect(head.status).toBe(200);
   expect(head.headers["content-type"]).toBe(get.headers["content-type"]);
   expect(head.rawBody.length, "HEAD response has no body").toBe(0);
+});
+
+test("API-15: no file is served through a symbolic link inside wwwroot", async () => {
+  const port = 5181;
+  await waitForPort(port);
+  const page = await request({ path: "/", port });
+  expect(page.status, "GET / on the fixture copy").toBe(200);
+  const control = await request({ path: "/fixture-real/control.html", port });
+  expect(control.status, "a real file in a real subdirectory is served").toBe(200);
+  expect(control.text).toContain("FIXTURE-CONTROL");
+  for (const path of ["/fixture-file-link.html", "/fixture-relative-link.css", "/fixture-dir-link/secret.html", "/fixture-dir-link/style.css", "/fixture-real/nested-dir-link/secret.html"]) {
+    expectNotServed(await request({ path, port }), path);
+  }
+});
+
+test("API-16: nothing is served when wwwroot itself is a symbolic link", async () => {
+  const port = 5182;
+  await waitForPort(port);
+  for (const path of ["/", "/index.html", "/secret.html", "/style.css"]) expectNotServed(await request({ path, port }), path);
+  const res = await request({ method: "POST", path: "/api/calculate", port, headers: { "Content-Type": "application/json" }, body: ac("AC-1").input });
+  expect(res.status, "the API still works").toBe(200);
+  expect(res.text).toBe(`${ac("AC-1").expect.output}\n`);
+});
+
+test("API-17: an oversized declared body is refused at once, even if the client stops sending", async () => {
+  const res = await stalledRequest({ path: "/api/calculate", headers: { "Content-Type": "application/json" }, declaredLength: 1_000_000, partial: ac("AC-1").input.slice(0, 16), timeout: 1_000 });
+  expectError(res, 413, "REQUEST_TOO_LARGE");
+  expect(res.elapsedMs).toBeLessThanOrEqual(1_000);
 });

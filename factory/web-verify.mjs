@@ -110,8 +110,15 @@ export function checkPlaywrightPackage(nodeModules) {
   return version;
 }
 
+// Fixture copies of the adapter for API-15 and API-16: [mode of acceptance/web/fixtures/symlinks.sh, port].
+export const WEB_FIXTURES = [["nested", 5181], ["root", 5182]];
+const defaultFixtureCommand = (port) => ["dotnet", "/fixture/app/ExpenseSplitter.Web.dll", "--port", String(port)];
+const containerState = (name) => spawnSync("docker", ["inspect", "--format", "{{.State.Status}} exit code {{.State.ExitCode}}", name], { encoding: "utf8" }).stdout?.trim() || "unknown";
+const containerLogs = (name) => { const l = spawnSync("docker", ["logs", name], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }); return `${l.stdout ?? ""}${l.stderr ?? ""}`; };
+
 // Run the web suite against an adapter build. `suiteDir` is the pinned acceptance directory of the baseline.
-export async function runWebStage({ outDir, suiteDir, nodeModules, evidenceDir, command, timeout = TIMEOUTS.web }) {
+// `fixtureCommand(port)` starts the adapter from the fixture copy at /fixture/app (default: the real adapter).
+export async function runWebStage({ outDir, suiteDir, nodeModules, evidenceDir, command, fixtureCommand = defaultFixtureCommand, timeout = TIMEOUTS.web }) {
   const suite = JSON.parse(readFileSync(join(suiteDir, "web/suite.json"), "utf8"));
   const problem = webSuiteProblem(suite);
   if (problem) throw new Error(problem);
@@ -120,16 +127,30 @@ export async function runWebStage({ outDir, suiteDir, nodeModules, evidenceDir, 
   const app = `expense-factory-app-${randomBytes(8).toString("hex")}`;
   const tester = `expense-factory-web-${randomBytes(8).toString("hex")}`;
   const started = Date.now();
+  const fixtureScript = readFileSync(join(suiteDir, "web/fixtures/symlinks.sh"), "utf8");
+  const fixtures = WEB_FIXTURES.map(([mode, port]) => ({ mode, port, name: `${app}-${mode}` }));
   try {
     const start = await runProcess("docker", sandboxServeArgs({ name: app, outDir, command }), { timeout: 60_000 });
     if (start.exitCode !== 0) throw new Error(`web app container did not start: ${start.stderr.trim().slice(0, 500)}`);
+    for (const f of fixtures) {
+      const args = sandboxServeArgs({ name: f.name, outDir, network: `container:${app}`, fixture: true, command: ["sh", "-c", fixtureScript, "fixture", f.mode, ...fixtureCommand(f.port)] });
+      const r = await runProcess("docker", args, { timeout: 60_000 });
+      f.startError = r.exitCode === 0 ? null : r.stderr.trim().slice(0, 500);
+    }
     const run = await runProcess("docker", sandboxTesterArgs({ name: tester, app, nodeModules, suiteDir, resultsDir: results }), { timeout });
     if (run.timedOut) spawnSync("docker", ["rm", "--force", tester], { stdio: "ignore" });
-    const logs = spawnSync("docker", ["logs", app], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-    const state = spawnSync("docker", ["inspect", "--format", "{{.State.Status}} exit code {{.State.ExitCode}}", app], { encoding: "utf8" }).stdout?.trim() || "unknown";
-    const appOutput = `${logs.stdout ?? ""}${logs.stderr ?? ""}`;
+    const state = containerState(app);
+    const appOutput = containerLogs(app);
     mkdirSync(evidenceDir, { recursive: true });
     writeFileSync(join(evidenceDir, "web-app.log"), appOutput.slice(0, 64 * 1024));
+    // A fixture copy that is not running fails only its own cases; its state is reported to the maker.
+    const diagnostics = [];
+    for (const f of fixtures) {
+      f.state = f.startError ? `not started: ${f.startError}` : containerState(f.name);
+      const out = f.startError ? "" : containerLogs(f.name);
+      writeFileSync(join(evidenceDir, `web-app-${f.port}.log`), out.slice(0, 64 * 1024));
+      if (!f.state.startsWith("running")) diagnostics.push(`adapter copy on port ${f.port} (${f.mode} symbolic-link fixture): ${f.state}; output: ${out.trim().slice(-1000) || "(none)"}`);
+    }
     writeFileSync(join(evidenceDir, "web-tests.log"), `${run.stdout}${run.stderr}`.slice(0, 256 * 1024));
     let report = null;
     try { report = JSON.parse(readFileSync(join(results, "report.json"), "utf8")); } catch { /* evaluated below */ }
@@ -144,14 +165,16 @@ export async function runWebStage({ outDir, suiteDir, nodeModules, evidenceDir, 
       method: METHOD,
       verdict: problems.length === 0 && !run.timedOut && cases.length === suite.expectedCaseCount && passed === cases.length ? "ACCEPTED" : "REJECTED",
       expected: suite.expectedCaseCount, executed: cases.filter((c) => c.failure !== "not executed").length, passed, failed: cases.length - passed,
-      problems, timedOut: run.timedOut, exitCode: run.exitCode, durationMs: Date.now() - started,
+      problems, diagnostics, fixtures: fixtures.map((f) => ({ mode: f.mode, port: f.port, state: f.state })), timedOut: run.timedOut, exitCode: run.exitCode, durationMs: Date.now() - started,
       appCommand: sandboxServeArgs({ name: "<app>", outDir: "<build-output>", command }).join(" "),
+      fixtureCommand: sandboxServeArgs({ name: "<app>-<mode>", outDir: "<build-output>", network: "container:expense-factory-app", fixture: true, command: ["sh", "-c", "<acceptance/web/fixtures/symlinks.sh>", "fixture", "<mode>", ...fixtureCommand("<port>")] }).join(" "),
       testCommand: sandboxTesterArgs({ name: "<tester>", app: "<app>", nodeModules: "<node_modules>", suiteDir: "<baseline acceptance>", resultsDir: "<results>" }).join(" "),
       screenshots, cases,
     };
     writeJson(join(evidenceDir, "web-acceptance.json"), record);
     return record;
   } finally {
+    for (const f of fixtures) spawnSync("docker", ["rm", "--force", f.name], { stdio: "ignore" });
     spawnSync("docker", ["rm", "--force", app], { stdio: "ignore" });
     cleanup(results);
   }

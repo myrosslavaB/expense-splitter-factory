@@ -163,10 +163,11 @@ r["writeBuildOutput"] = Try(() => File.WriteAllText("/app/probe.txt", "x"));
 r["writeRootFileSystem"] = Try(() => File.WriteAllText("/probe.txt", "x"));
 r["user"] = Environment.UserName;
 r["networkInterfaces"] = string.Join(",", Directory.GetDirectories("/sys/class/net").Select(Path.GetFileName));
+r["writeFixture"] = Try(() => File.WriteAllText("/fixture/probe.txt", "x"));
 var json = Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(r));
 var html = Encoding.UTF8.GetBytes("<!doctype html><title>probe</title>");
 var l = new HttpListener();
-l.Prefixes.Add("http://127.0.0.1:5180/");
+l.Prefixes.Add($"http://127.0.0.1:{(args.Length > 0 ? args[0] : "5180")}/");
 l.Start();
 while (true) {
   var c = l.GetContext();
@@ -196,6 +197,11 @@ async function webPreflight() {
     if (build.exitCode !== 0) return { build: build.command };
     const start = await runProcess("docker", sandboxServeArgs({ name: app, outDir: join(work, "out"), command: ["dotnet", "/app/ExpenseSplitter.dll"] }), { timeout: 60_000 });
     if (start.exitCode !== 0) { check("web: app container started", false, start.stderr.trim().slice(0, 300)); return {}; }
+    // A fixture copy (API-15, API-16) of the probe, started like the verifier starts them, on port 5181.
+    const script = readFileSync("acceptance/web/fixtures/symlinks.sh", "utf8");
+    const fixtureStart = await runProcess("docker", sandboxServeArgs({ name: `${app}-nested`, outDir: join(work, "out"), network: `container:${app}`, fixture: true,
+      command: ["sh", "-c", script, "fixture", "nested", "dotnet", "/fixture/app/ExpenseSplitter.dll", "5181"] }), { timeout: 60_000 });
+    check("web: fixture copy started in the app's network namespace", fixtureStart.exitCode === 0, fixtureStart.stderr.trim().slice(0, 300));
     const results = join(root, "results");
     mkdirSync(results);
     const suiteDir = join(dirname(fileURLToPath(import.meta.url)), "web-preflight");
@@ -217,11 +223,16 @@ async function webPreflight() {
     check("web: tester writes only to its results directory", /^blocked/.test(found.writeRoot ?? "") && /^blocked/.test(found.writeSuite ?? "") && /^blocked/.test(found.writeNodeModules ?? "") && found.writeResults === "allowed",
       `root ${found.writeRoot}, suite ${found.writeSuite}, node_modules ${found.writeNodeModules}, results ${found.writeResults}`);
     check("web: no Docker socket and non-root tester", found.dockerSocket === "absent" && found.user && found.user !== "0:0", `socket ${found.dockerSocket}, user ${found.user}`);
+    const fp = found.fixtureProbe ?? {};
+    check("web: fixture copy has the same restrictions", /^blocked/.test(fp.writeBuildOutput ?? "") && /^blocked/.test(fp.writeRootFileSystem ?? "") && fp.writeFixture === "allowed"
+      && fp.networkInterfaces === "lo" && fp.user && fp.user !== "root",
+      `output ${fp.writeBuildOutput}, root ${fp.writeRootFileSystem}, /fixture ${fp.writeFixture}, interfaces ${fp.networkInterfaces}, user ${fp.user}`);
     const p = found.appProbe ?? {};
     check("web: app container output and root file system are read-only", /^blocked/.test(p.writeBuildOutput ?? "") && /^blocked/.test(p.writeRootFileSystem ?? "") && !existsSync(join(work, "out/probe.txt")),
       `output ${p.writeBuildOutput}, root ${p.writeRootFileSystem}, user ${p.user}, interfaces ${p.networkInterfaces}`);
     return { app: sandboxServeArgs({ name: "<app>", outDir: "<probe build>", command: ["dotnet", "/app/ExpenseSplitter.dll"] }).join(" "), tester: tester.join(" "), found };
   } finally {
+    spawnSync("docker", ["rm", "--force", `${app}-nested`], { stdio: "ignore" });
     spawnSync("docker", ["rm", "--force", app], { stdio: "ignore" });
     cleanup(root);
   }

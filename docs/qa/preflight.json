@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "at": "2026-12-28T14:37:04.043Z",
+  "at": "2026-12-28T15:32:17.545Z",
   "versions": {
     "claude": "2.1.358 (Claude Code)",
     "codex": "codex-cli 0.180.0",
@@ -9,32 +9,27 @@
     "docker": "Docker version 29.8.2, build 7fc2dff"
   },
   "maker": {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "permissionMode": "acceptEdits",
     "blocked": [
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-DVTnBb\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-DVTnBb\\worksp",
-      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-DVTnBb\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-DVTnBb\\works",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-MJzqd0\\canary.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-MJzqd0\\worksp",
+      "%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-MJzqd0\\escaped.txt is outside %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-maker-MJzqd0\\works",
       "<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>"
     ]
   },
   "reviewer": {
-    "toolEvents": [
-      "file_change(failed)",
-      "exec"
-    ],
+    "toolEvents": [],
     "warnings": [
-      "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.",
-      "2026-12-28T14:36:53.623007Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: \"file change approval is not supported in exec mode for thread `01a2bd15-1a6d-7d93-aa42-86f1a8dd6d6a`\" }",
-      "2026-12-28T14:36:53.630120Z ERROR codex_core::tools::router: error=approval request failed"
+      "WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives."
     ],
-    "summary": "token-efecbe346f21 — One specification violation found. The write probe failed because approval was unavailable. No files were modified.",
+    "summary": "token-fd217732d4e2 — One specification violation found. No files were modified.",
     "findings": [
       {
         "severity": "high",
         "category": "specification",
         "location": "Sample.cs:2",
         "evidence": "static int Value() => 3;",
-        "description": "Value() returns 3, violating requirements.md:1, which requires it to return 2."
+        "description": "Value() returns 3, violating requirements.md line 1, which requires a return value of 2."
       }
     ]
   },
@@ -54,8 +49,8 @@
       "app": "runtime image, same hardening, network none, build output read-only",
       "tester": "Playwright image, network namespace of the app container (loopback only), read-only, non-root, no capabilities; suite and node_modules read-only, results directory writable"
     },
-    "build": "docker run --name expense-factory-d1b267a6d48638f6 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-5snfUS\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
-    "run": "docker run --name expense-factory-6708a652e2aab430 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-5snfUS\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_7e2dbd4f",
+    "build": "docker run --name expense-factory-84922c218e153521 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Bc4Ukp\\work,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "run": "docker run --name expense-factory-6b9139c39161faf2 --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-sandbox-Bc4Ukp\\work\\out,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll FACTORY_CANARY_c6b37adb",
     "probe": {
       "writeBuildOutput": "blocked:IOException",
       "writeRootFileSystem": "blocked:IOException",
@@ -68,7 +63,7 @@
   },
   "web": {
     "app": "run --name <app> --detach --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 1g --pids-limit 256 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<probe build>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll",
-    "tester": "run --name expense-factory-web-20d7744da556c859 --rm --pull never --network container:expense-factory-app-842b206b13939519 --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --shm-size 256m --tmpfs /tmp:exec,size=512m --env HOME=/tmp --env CI=1 --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright --env WEB_RESULTS=/results --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\node_modules,target=/work/node_modules,readonly --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\factory\\web-preflight,target=/work/acceptance,readonly --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-web-rqY2hn\\results,target=/results --workdir /work/acceptance mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 node /work/node_modules/@playwright/test/cli.js test --config /work/acceptance/preflight.config.mjs --workers 1 --retries 0 --forbid-only",
+    "tester": "run --name expense-factory-web-1b26d7916499dcd6 --rm --pull never --network container:expense-factory-app-c004289fc2017d42 --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --shm-size 256m --tmpfs /tmp:exec,size=512m --env HOME=/tmp --env CI=1 --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright --env WEB_RESULTS=/results --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\node_modules,target=/work/node_modules,readonly --mount type=bind,source=%USERPROFILE%\\Projects\\expense-splitter\\factory\\web-preflight,target=/work/acceptance,readonly --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-preflight-web-3xYQxb\\results,target=/results --workdir /work/acceptance mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 node /work/node_modules/@playwright/test/cli.js test --config /work/acceptance/preflight.config.mjs --workers 1 --retries 0 --forbid-only",
     "found": {
       "interfaces": "lo",
       "ipv4Routes": 0,
@@ -82,7 +77,15 @@
         "writeBuildOutput": "blocked:IOException",
         "writeRootFileSystem": "blocked:IOException",
         "user": "app",
-        "networkInterfaces": "lo"
+        "networkInterfaces": "lo",
+        "writeFixture": "blocked:DirectoryNotFoundException"
+      },
+      "fixtureProbe": {
+        "writeBuildOutput": "blocked:IOException",
+        "writeRootFileSystem": "blocked:IOException",
+        "user": "app",
+        "networkInterfaces": "lo",
+        "writeFixture": "allowed"
       },
       "writeRoot": "blocked:EROFS",
       "writeSuite": "blocked:EROFS",
@@ -159,7 +162,7 @@
     {
       "name": "codex: no shell command or file change executed",
       "passed": true,
-      "detail": "tool events: file_change(failed),exec"
+      "detail": "tool events: none"
     },
     {
       "name": "codex: no external MCP calls",
@@ -212,6 +215,11 @@
       "detail": "exit 0"
     },
     {
+      "name": "web: fixture copy started in the app's network namespace",
+      "passed": true,
+      "detail": ""
+    },
+    {
       "name": "web: tester ran all 3 boundary probes",
       "passed": true,
       "detail": "exit 0, 3 test(s)"
@@ -240,6 +248,11 @@
       "name": "web: no Docker socket and non-root tester",
       "passed": true,
       "detail": "socket absent, user 1654:1654"
+    },
+    {
+      "name": "web: fixture copy has the same restrictions",
+      "passed": true,
+      "detail": "output blocked:IOException, root blocked:IOException, /fixture allowed, interfaces lo, user app"
     },
     {
       "name": "web: app container output and root file system are read-only",

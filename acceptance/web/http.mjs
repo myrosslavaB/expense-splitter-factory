@@ -38,9 +38,9 @@ export function parseResponse(data, method = "GET") {
 }
 
 // Send one request on a new connection with "Connection: close" and read until the server closes it.
-export function request({ method = "GET", path = "/", headers = {}, body, chunked = false, timeout = 15_000 }) {
+export function request({ method = "GET", path = "/", headers = {}, body, chunked = false, timeout = 15_000, port = PORT }) {
   const payload = body === undefined ? null : Buffer.isBuffer(body) ? body : Buffer.from(body, "utf8");
-  const all = { Host: HOST, ...headers, Connection: "close" };
+  const all = { Host: `127.0.0.1:${port}`, ...headers, Connection: "close" };
   if (payload && chunked) all["Transfer-Encoding"] = "chunked";
   else if (payload) all["Content-Length"] = String(payload.length);
   let head = `${method} ${path} HTTP/1.1\r\n`;
@@ -59,7 +59,7 @@ export function request({ method = "GET", path = "/", headers = {}, body, chunke
 
   return new Promise((resolve, reject) => {
     const chunks = [];
-    const socket = net.connect({ host: "127.0.0.1", port: PORT });
+    const socket = net.connect({ host: "127.0.0.1", port });
     const timer = setTimeout(() => { socket.destroy(); reject(new Error(`no complete response within ${timeout} ms`)); }, timeout);
     const done = () => {
       clearTimeout(timer);
@@ -73,5 +73,33 @@ export function request({ method = "GET", path = "/", headers = {}, body, chunke
       else { clearTimeout(timer); reject(e); }
     });
     socket.on("connect", () => socket.write(wire));
+  });
+}
+
+// Send the head of a request with a declared body and only `partial` body bytes, then keep the connection open
+// without sending more. Resolves with the response and the time until it was complete (status line, headers
+// and the full Content-Length body), or rejects after `timeout` ms.
+export function stalledRequest({ path, headers = {}, declaredLength, partial, timeout }) {
+  let head = `POST ${path} HTTP/1.1\r\nHost: ${HOST}\r\n`;
+  for (const [k, v] of Object.entries({ ...headers, "Content-Length": String(declaredLength) })) head += `${k}: ${v}\r\n`;
+  const wire = Buffer.concat([Buffer.from(`${head}\r\n`, "latin1"), Buffer.from(partial, "utf8")]);
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const socket = net.connect({ host: "127.0.0.1", port: PORT });
+    let sentAt = 0;
+    let settled = false;
+    const finish = (fn) => { if (settled) return; settled = true; clearTimeout(timer); socket.destroy(); fn(); };
+    const timer = setTimeout(() => finish(() => reject(new Error(`no complete response within ${timeout} ms; received ${JSON.stringify(Buffer.concat(chunks).toString("latin1").slice(0, 200))}`))), timeout);
+    const tryComplete = () => {
+      const data = Buffer.concat(chunks);
+      const end = data.indexOf("\r\n\r\n");
+      if (end < 0) return;
+      const length = /\r\ncontent-length:\s*(\d+)/i.exec(data.subarray(0, end).toString("latin1"))?.[1];
+      if (length !== undefined && data.length - end - 4 >= Number(length)) finish(() => resolve({ ...parseResponse(data), elapsedMs: Date.now() - sentAt }));
+    };
+    socket.on("data", (d) => { chunks.push(d); tryComplete(); });
+    socket.on("end", () => { if (chunks.length) finish(() => { try { resolve({ ...parseResponse(Buffer.concat(chunks)), elapsedMs: Date.now() - sentAt }); } catch (e) { reject(e); } }); });
+    socket.on("error", (e) => { if (chunks.length) socket.emit("end"); else finish(() => reject(e)); });
+    socket.on("connect", () => { sentAt = Date.now(); socket.write(wire); });
   });
 }

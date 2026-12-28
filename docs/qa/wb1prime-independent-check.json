@@ -1,0 +1,259 @@
+{
+  "purpose": "Independent validation of the web suite API-1 to API-17 for baseline WB1' (slice W-S1, regression cases API-15 to API-17).",
+  "method": "acceptance-test",
+  "harness": "factory/web-verify.mjs runWebStage, including the symbolic-link fixture copies of the adapter on ports 5181 and 5182 (acceptance/web/fixtures/symlinks.sh).",
+  "reference": "docs/qa/reference-adapter.mjs, updated to the clarified section 9 (no-follow checks of wwwroot and every path component; immediate 413 with Connection: close). QA tool only.",
+  "feasibility": [
+    "HttpListener on Linux sends a complete 413 within 1-37 ms after a client declares Content-Length 1000000 and stops after 16 bytes, with keep-alive, KeepAlive = false, or Abort (scratchpad probe, not adapter code).",
+    "Symbolic links in the fixtures are created inside the container on a tmpfs, so they are real Linux links regardless of the host file system."
+  ],
+  "conclusion": "PASS: the reference adapter passes 17/17 and every planted defect is rejected by exactly the expected cases.",
+  "mutants": [
+    {
+      "name": "none",
+      "defect": "correct reference adapter",
+      "verdict": "ACCEPTED",
+      "passed": 17,
+      "failedCases": [],
+      "expectedFailedCases": [],
+      "asExpected": true
+    },
+    {
+      "name": "no-limit",
+      "defect": "no request size limit (also reads the whole stalled body)",
+      "verdict": "REJECTED",
+      "passed": 15,
+      "failedCases": [
+        "API-5",
+        "API-17"
+      ],
+      "expectedFailedCases": [
+        "API-5",
+        "API-17"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "chunked-limit",
+      "defect": "limit only on declared Content-Length",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-5"
+      ],
+      "expectedFailedCases": [
+        "API-5"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "strip-lf",
+      "defect": "strips the engine's final line feed",
+      "verdict": "REJECTED",
+      "passed": 11,
+      "failedCases": [
+        "API-1",
+        "API-2",
+        "API-5",
+        "API-11",
+        "API-13",
+        "API-16"
+      ],
+      "expectedFailedCases": [
+        "API-1",
+        "API-2",
+        "API-5",
+        "API-11",
+        "API-13",
+        "API-16"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "bind-all",
+      "defect": "listens on 0.0.0.0",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-10"
+      ],
+      "expectedFailedCases": [
+        "API-10"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "any-host",
+      "defect": "accepts any Host header",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-10"
+      ],
+      "expectedFailedCases": [
+        "API-10"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "origin",
+      "defect": "no Origin check",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-11"
+      ],
+      "expectedFailedCases": [
+        "API-11"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "csp",
+      "defect": "weak Content-Security-Policy",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-12"
+      ],
+      "expectedFailedCases": [
+        "API-12"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "allow",
+      "defect": "405 without Allow header",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-7"
+      ],
+      "expectedFailedCases": [
+        "API-7"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "traversal",
+      "defect": "serves files outside wwwroot",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-9"
+      ],
+      "expectedFailedCases": [
+        "API-9"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "exec",
+      "defect": "extra /api/run endpoint",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-8"
+      ],
+      "expectedFailedCases": [
+        "API-8"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "head-body",
+      "defect": "sends a body on HEAD",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-14"
+      ],
+      "expectedFailedCases": [
+        "API-14"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "media",
+      "defect": "accepts any Content-Type",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-6"
+      ],
+      "expectedFailedCases": [
+        "API-6"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "error-200",
+      "defect": "engine errors returned as 200",
+      "verdict": "REJECTED",
+      "passed": 15,
+      "failedCases": [
+        "API-3",
+        "API-4"
+      ],
+      "expectedFailedCases": [
+        "API-3",
+        "API-4"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "single-flight",
+      "defect": "refuses concurrent requests",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-13"
+      ],
+      "expectedFailedCases": [
+        "API-13"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "follow-links",
+      "defect": "follows symbolic links (no lstat checks)",
+      "verdict": "REJECTED",
+      "passed": 15,
+      "failedCases": [
+        "API-15",
+        "API-16"
+      ],
+      "expectedFailedCases": [
+        "API-15",
+        "API-16"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "root-link",
+      "defect": "checks links below wwwroot but not wwwroot itself (the attempt 3 finding)",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-16"
+      ],
+      "expectedFailedCases": [
+        "API-16"
+      ],
+      "asExpected": true
+    },
+    {
+      "name": "drain",
+      "defect": "reads the whole declared body before answering 413 (the attempt 3 finding)",
+      "verdict": "REJECTED",
+      "passed": 16,
+      "failedCases": [
+        "API-17"
+      ],
+      "expectedFailedCases": [
+        "API-17"
+      ],
+      "asExpected": true
+    }
+  ]
+}

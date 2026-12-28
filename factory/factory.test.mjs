@@ -16,9 +16,10 @@ import { collectScreenshots, evaluateReport, webSuiteProblem } from "./web-verif
 
 // Approved console suite size (v2.0.0, unchanged): 84. S1: 53, S2: 71, S3: 84.
 const EXPECTED_CASES = 84;
-// Approved web suite size for slice W-S1 add-web-adapter (API-1 to API-14). W-S2 adds UI-1 to UI-20 (34).
-const EXPECTED_WEB_CASES = 14;
-const EXPECTED_TOTAL = 98;
+// Approved web suite size for slice W-S1 add-web-adapter: API-1 to API-14 (WB1) and regression cases API-15 to
+// API-17 (WB1', after review findings in the first W-S1 run). W-S2 adds UI-1 to UI-20.
+const EXPECTED_WEB_CASES = 17;
+const EXPECTED_TOTAL = 101;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const suite = JSON.parse(readFileSync(join(root, "acceptance/cases.json"), "utf8"));
@@ -89,7 +90,7 @@ test("a suite with missing, extra, reordered or undeclared cases is refused", ()
   assert.match(suiteProblem({ method: "other", expectedCaseCount: 1, cases: ids(1) }), /method/);
 });
 
-test("web suite has exactly the approved API cases, 98 cases in total (F6)", () => {
+test("web suite has exactly the approved API cases, 101 cases in total (F6)", () => {
   assert.equal(webSuiteProblem(webSuite), null);
   assert.equal(webSuite.expectedCaseCount, EXPECTED_WEB_CASES);
   assert.deepEqual(webSuite.cases.map((c) => c.id), Array.from({ length: EXPECTED_WEB_CASES }, (_, i) => `API-${i + 1}`));
@@ -185,6 +186,29 @@ test("the web app and the browser tests run in hardened containers (F6)", () => 
   assert.equal(TIMEOUTS.web, 5 * 60_000);
   assert.equal(TIMEOUTS.webCase, 30_000);
   assert.equal(MAX_ATTEMPTS, 3);
+});
+
+test("symbolic-link fixture copies run with the same hardening in the app's network namespace (F6, WB1')", () => {
+  const f = sandboxServeArgs({ name: "expense-factory-app-x-root", outDir: "C:/tmp/out", network: "container:expense-factory-app-x", fixture: true, command: ["sh", "-c", "script", "fixture", "root", "dotnet", "/fixture/app/ExpenseSplitter.Web.dll", "--port", "5182"] });
+  const args = f.slice(0, f.indexOf(SANDBOX.runtimeImage));
+  for (const [flag, value] of [["--network", "container:expense-factory-app-x"], ["--pull", "never"], ["--cap-drop", "ALL"], ["--user", SANDBOX.user]]) assert.equal(args[args.indexOf(flag) + 1], value);
+  for (const flag of ["--read-only", "no-new-privileges", "--memory", "--pids-limit"]) assert.ok(args.includes(flag));
+  assert.equal(args.filter((a) => a === "--network").length, 1);
+  assert.deepEqual(args.filter((_, i) => args[i - 1] === "--mount"), ["type=bind,source=C:/tmp/out,target=/app,readonly"]);
+  assert.deepEqual(args.filter((_, i) => args[i - 1] === "--tmpfs"), ["/tmp:size=64m", "/fixture:exec,size=512m,mode=1777"]);
+  assert.ok(!args.some((a) => /--privileged|docker\.sock|--env-file|^-v$|^--publish|^-p$/.test(a)));
+  assert.throws(() => sandboxServeArgs({ name: "x", outDir: "o", network: "host" }), /unsupported app network/);
+  assert.throws(() => sandboxServeArgs({ name: "x", outDir: "o", network: "bridge" }), /unsupported app network/);
+  const plain = sandboxServeArgs({ name: "x", outDir: "o" });
+  assert.equal(plain[plain.indexOf("--network") + 1], "none");
+  assert.ok(!plain.some((a) => a.startsWith("/fixture")));
+  const script = readFileSync(join(root, "acceptance/web/fixtures/symlinks.sh"), "utf8");
+  assert.match(script, /^set -eu$/m);
+  assert.match(script, /^exec "\$@"$/m);
+  assert.ok(!/\bcurl\b|\bwget\b|docker|\/proc\/|\bsudo\b|chmod \+s/.test(script), "the fixture only builds files under /fixture");
+  for (const line of script.split("\n").filter((l) => /^\s*(ln|cp|rm|mkdir|printf)\b/.test(l))) assert.match(line, /\/fixture|"\$W|\$W\//, line);
+  const spec = readFileSync(join(root, "acceptance/web/api.spec.mjs"), "utf8");
+  for (const p of ["/fixture-file-link.html", "/fixture-relative-link.css", "/fixture-dir-link/secret.html", "/fixture-real/nested-dir-link/secret.html", "/fixture-real/control.html"]) assert.ok(spec.includes(p), p);
 });
 
 test("@playwright/test is pinned exactly to the image version (F10)", () => {

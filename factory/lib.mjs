@@ -297,10 +297,15 @@ export function sandboxExecArgs({ name, outDir, dll, args = [] }) {
 // F6: start the web adapter detached in the runtime container, with the same hardening and no network.
 // Only the build output is mounted, read-only. The default command runs ExpenseSplitter.Web.dll without arguments.
 // The container is kept after it exits (no --rm) so its state and output can be reported; the stage removes it.
-export function sandboxServeArgs({ name, outDir, command = ["dotnet", "/app/ExpenseSplitter.Web.dll"] }) {
+// Fixture copies of the adapter (API-15, API-16) join the first app's network namespace (`network: container:<app>`)
+// and get a private tmpfs at /fixture, where the baseline fixture script builds their file layout.
+export function sandboxServeArgs({ name, outDir, command = ["dotnet", "/app/ExpenseSplitter.Web.dll"], network = "none", fixture = false }) {
+  if (network !== "none" && !/^container:expense-factory-[a-z0-9-]+$/.test(network)) throw new Error(`unsupported app network ${network}`);
+  const hardening = HARDENING.filter((a) => a !== "--rm");
+  hardening[hardening.indexOf("--network") + 1] = network;
   return [
-    "run", "--name", name, "--detach", ...HARDENING.filter((a) => a !== "--rm"), "--memory", "1g", "--pids-limit", "256",
-    "--tmpfs", "/tmp:size=64m", ...envArgs({ HOME: "/tmp", DOTNET_EnableDiagnostics: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1" }),
+    "run", "--name", name, "--detach", ...hardening, "--memory", "1g", "--pids-limit", "256",
+    "--tmpfs", "/tmp:size=64m", ...(fixture ? ["--tmpfs", "/fixture:exec,size=512m,mode=1777"] : []), ...envArgs({ HOME: "/tmp", DOTNET_EnableDiagnostics: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1" }),
     ...bind(outDir, "/app", true), "--workdir", "/tmp",
     SANDBOX.runtimeImage, ...command,
   ];

@@ -24,6 +24,9 @@ Requests go to `http://127.0.0.1:5180` with `Host: 127.0.0.1:5180` unless stated
 | API-12 | NFR-9 | `GET /` and a successful `POST` | Both carry the CSP of design §5.2 exactly, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, and no `Access-Control-Allow-Origin`. `GET /` has `Content-Type: text/html; charset=utf-8`. |
 | API-13 | FR-30, NFR-8 | 10 concurrent `POST` requests with AC-76 input | All 200 with bodies identical to each other and to AC-75 output |
 | API-14 | FR-22 | `GET /`, then `HEAD /` | 200 with an HTML document whose `<title>` is `Expense Splitter`; `HEAD` returns 200, the same `Content-Type`, and no body |
+| API-15 | NFR-9 | Adapter copy on port 5181 with a symbolic-link fixture: `GET /` and the real file `/fixture-real/control.html`; then a file link, a relative file link, files through a directory link and through a nested directory link | 200 for the real files; 404 for every request through a link, never the outside marker content. **Added in WB1′** (regression for review findings of the first W-S1 run). |
+| API-16 | NFR-9 | Adapter copy on port 5182 whose `wwwroot` is itself a symbolic link: `GET /`, `/index.html`, `/secret.html`, `/style.css`; then `POST /api/calculate` with AC-1 input | 404 for every static request, never the marker content; the calculation returns 200 with the AC-1 output. **Added in WB1′.** |
+| API-17 | NFR-9 | `POST /api/calculate` declaring `Content-Length: 1000000`, sending 16 body bytes, then keeping the connection open | Complete 413 `REQUEST_TOO_LARGE` within 1 second. **Added in WB1′.** |
 
 ## UI cases (browser end to end, slice W-S2)
 
@@ -82,7 +85,7 @@ Chromium, viewport 1280×800 unless stated. Amounts are shown as in design §6.2
 | FR-30 | API-1 to API-4, API-13, UI-20 |
 | FR-31 | UI-10, UI-14 |
 | NFR-8 | API-1, API-13, UI-20 |
-| NFR-9 | API-5 to API-12, UI-19 |
+| NFR-9 | API-5 to API-12, API-15 to API-17, UI-19 |
 | NFR-10 | UI-17 |
 | NFR-11 | UI-18 |
 | NFR-12 | API-2; AC-1 to AC-84 on every candidate |

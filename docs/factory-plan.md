@@ -74,7 +74,7 @@ The verifier exports the acceptance cases and its own code from the baseline com
 
 Unit tests use a small dependency-free harness in `tests/ExpenseSplitter.Tests/TestHarness.cs`.
 
-From baseline WB1 (OpenSpec change `add-web-interface`, factory changes F4 to F10) the maker writes the web adapter `src/ExpenseSplitter.Web/` and unit tests; the engine is read-only and always exported from the baseline. The web stage starts the adapter in the runtime image with the usual hardening and no network, then runs the Playwright suite in the pinned Playwright image inside the adapter's network namespace (loopback only), with the baseline suite and `node_modules` read-only and an empty results directory as the only writable mount. A candidate is accepted only when all 98 cases (84 console, 14 web in slice W-S1) run and pass.
+From baseline WB1 (OpenSpec change `add-web-interface`, factory changes F4 to F10) the maker writes the web adapter `src/ExpenseSplitter.Web/` and unit tests; the engine is read-only and always exported from the baseline. The web stage starts the adapter in the runtime image with the usual hardening and no network, then runs the Playwright suite in the pinned Playwright image inside the adapter's network namespace (loopback only), with the baseline suite and `node_modules` read-only and an empty results directory as the only writable mount. A candidate is accepted only when all cases run and pass: 98 (84 console, 14 web) on WB1, 101 (84 console, 17 web) from WB1′. From WB1′ two more copies of the adapter run with a symbolic-link fixture (API-15, API-16).
 
 ## 4. Implementation plan
 

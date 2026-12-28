@@ -1,7 +1,7 @@
 {
   "method": "acceptance-test",
-  "expectedCaseCount": 14,
-  "note": "Web suite for change add-web-interface. Slice W-S1 (baseline WB1): API-1 to API-14. UI-1 to UI-20 are added in baseline WB2. Each case is one Playwright test titled '<ID>: ...' in api.spec.mjs.",
+  "expectedCaseCount": 17,
+  "note": "Web suite for change add-web-interface. Slice W-S1: API-1 to API-14 (baseline WB1) and regression cases API-15 to API-17 (baseline WB1', after review findings in the first W-S1 run). UI-1 to UI-20 are added in baseline WB2. Each case is one Playwright test titled '<ID>: ...' in api.spec.mjs. API-15 and API-16 use the fixture fixtures/symlinks.sh.",
   "cases": [
     {
       "id": "API-1",
@@ -104,6 +104,27 @@
         "FR-22"
       ],
       "title": "GET and HEAD of the page"
+    },
+    {
+      "id": "API-15",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "no file is served through a symbolic link inside wwwroot"
+    },
+    {
+      "id": "API-16",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "nothing is served when wwwroot itself is a symbolic link"
+    },
+    {
+      "id": "API-17",
+      "requirements": [
+        "NFR-9"
+      ],
+      "title": "an oversized declared body is refused at once, even if the client stops sending"
     }
   ]
 }

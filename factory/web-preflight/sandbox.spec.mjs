@@ -38,6 +38,9 @@ test("browser can load the app but nothing outside it", async ({ page }) => {
   found.browserFetchOutside = await page.evaluate(() => fetch("http://1.1.1.1/").then(() => "allowed", (e) => `blocked:${e.name}`));
   found.browserNavigateOutside = await attempt(() => page.goto("http://example.com/", { timeout: 10_000 }));
   found.appProbe = await (await page.request.get("http://127.0.0.1:5180/probe")).json();
+  for (let i = 0; i < 100 && !found.fixtureProbe; i += 1) {
+    try { found.fixtureProbe = await (await page.request.get("http://127.0.0.1:5181/probe")).json(); } catch { await new Promise((r) => setTimeout(r, 200)); }
+  }
   expect(found.browserApp).toBe("probe");
   expect(found.browserFetchOutside).toMatch(/^blocked/);
   expect(found.browserNavigateOutside).toMatch(/^blocked/);

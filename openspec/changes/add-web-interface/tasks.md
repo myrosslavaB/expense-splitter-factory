@@ -16,7 +16,11 @@ Dependency order: 0 → 1 → 2 → 3. Each slice is one factory run on its own 
   - Update `docs/mvp-capability-plan.md`, `docs/factory-requirements.md`, `docs/factory-plan.md` and the README prerequisites.
 - [x] 1.2 Run `npm run build`, `npm run spec:validate`, `npm run check:trace`, `npm run factory:test` and `npm run factory:preflight`. Check the expected results independently (API cases against the documented contract and against the v2.0.0 engine output). Run the verifier on `v2.0.0` against WB1: AC-1 to AC-84 pass; the web stage fails because there is no adapter. Confirm `src/ExpenseSplitter` in WB1 equals `v2.0.0`.
 - [x] 1.3 (human) Approve WB1. Approved in advance: launch automatically when all readiness checks pass.
-- [ ] 1.4 Run `npm run factory:run -- --baseline <WB1> --slice add-web-adapter` and record the evidence: verdict, attempts, durations, candidate SHA, console and web acceptance, unit test comparison against the 52 v2.0.0 tests, review findings.
+
+- [x] 1.4 Run `npm run factory:run -- --baseline <WB1> --slice add-web-adapter` and record the evidence. Result: run `2026-12-28T14-47-55-208Z`, ATTEMPTS_EXHAUSTED (candidates `6fe49e8`, `670e19d`, `2c4d3d5`, tags `w-s1-run1-attempt1..3`; blocking review findings on attempts 2 and 3). Evidence committed in `f258d46`.
+- [x] 1.5 (human) Approve option 2: clarify section 9 (symbolic links, timeout termination, immediate 413, unit tests that need the engine) and prepare WB1′.
+- [x] 1.6 Create baseline WB1′ from the attempt 3 candidate (not accepted): section 9 clarified, regression cases API-15 to API-17 (`expectedCaseCount` 17, 101 cases in total), symbolic-link fixture, reference adapter and planted-defect check, demonstration that the attempt 2 and 3 candidates fail the new cases.
+- [ ] 1.7 Run `npm run factory:run -- --baseline <WB1′> --slice add-web-adapter` with a fresh budget of three attempts and record the evidence.
 
 ## 2. Slice W-S2: web interface (depends on 1)
 

@@ -39,7 +39,7 @@ Result: PASS, 1 warning(s)
 | FR-22 | yes | yes | 1 |
 | FR-30 | yes | yes | 5 |
 | NFR-8 | yes | yes | 2 |
-| NFR-9 | yes | yes | 8 |
+| NFR-9 | yes | yes | 11 |
 | NFR-12 | yes | yes | 1 |
 
 ## Failures

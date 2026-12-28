@@ -180,7 +180,7 @@ export async function verify({ repo, baseline, candidate, evidenceRoot, webStage
       summary: {
         expected, total: suite.cases.length + webSuite.cases.length, executed, passed, failed: all.length - passed,
         console: { expected: suite.expectedCaseCount, executed: cases.length, passed: cases.filter((c) => c.passed).length },
-        web: { expected: webSuite.expectedCaseCount, executed: web?.executed ?? 0, passed: webCases.filter((c) => c.passed).length, verdict: web?.verdict ?? "NOT_RUN", problems: web?.problems ?? [] },
+        web: { expected: webSuite.expectedCaseCount, executed: web?.executed ?? 0, passed: webCases.filter((c) => c.passed).length, verdict: web?.verdict ?? "NOT_RUN", problems: web?.problems ?? [], diagnostics: web?.diagnostics ?? [] },
       },
       cases: all,
     };

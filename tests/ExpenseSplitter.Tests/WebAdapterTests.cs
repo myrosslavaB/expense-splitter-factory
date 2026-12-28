@@ -1,0 +1,526 @@
+using System.Text;
+using System.Text.Json;
+using ExpenseSplitter.Web;
+
+namespace ExpenseSplitter.Tests;
+
+public static class AdapterOptionsTests
+{
+    [UnitTest]
+    public static void UsesDefaultPortWithoutArguments()
+    {
+        Check.True(AdapterOptions.TryParse([], out var options, out _));
+        Check.Equal(5180, options.Port);
+    }
+
+    [UnitTest]
+    public static void AcceptsPortArgument()
+    {
+        Check.True(AdapterOptions.TryParse(["--port", "8080"], out var options, out _));
+        Check.Equal(8080, options.Port);
+        Check.True(AdapterOptions.TryParse(["--port", "1024"], out options, out _));
+        Check.Equal(1024, options.Port);
+        Check.True(AdapterOptions.TryParse(["--port", "65535"], out options, out _));
+        Check.Equal(65535, options.Port);
+    }
+
+    [UnitTest]
+    public static void RejectsOtherArguments()
+    {
+        string[][] invalid =
+        [
+            ["--port"], ["--port", "1023"], ["--port", "65536"], ["--port", "-1"], ["--port", "+5000"],
+            ["--port", "5e3"], ["--port", " 5000"], ["--port", "abc"], ["--port", ""], ["--port", "5000", "x"],
+            ["--Port", "5000"], ["--urls", "http://0.0.0.0:5000"], ["5000"], ["--port", "0005000"],
+        ];
+        foreach (var args in invalid)
+        {
+            Check.True(!AdapterOptions.TryParse(args, out _, out var error), $"Expected rejection: {string.Join(' ', args)}");
+            Check.True(error.Length > 0, "Expected an error message.");
+        }
+    }
+}
+
+public static class RequestRouterTests
+{
+    private const int Port = 5180;
+    private const string Host = "127.0.0.1:5180";
+
+    [UnitTest]
+    public static void ChecksHostFirst()
+    {
+        WithWebRoot(root =>
+        {
+            foreach (var host in new string?[] { null, "", "evil.example:5180", "127.0.0.1", "127.0.0.1:5181", "0.0.0.0:5180" })
+            {
+                Check.Equal(RouteKind.ForbiddenHost, Route("GET", "/", host, root: root).Kind);
+                Check.Equal(RouteKind.ForbiddenHost, Route("PUT", "/api/calculate", host, root: root).Kind);
+            }
+            Check.Equal(RouteKind.StaticFile, Route("GET", "/", "localhost:5180", root: root).Kind);
+            Check.Equal(RouteKind.StaticFile, Route("GET", "/", "LOCALHOST:5180", root: root).Kind);
+        });
+    }
+
+    [UnitTest]
+    public static void AllowsOnlyPostOnCalculate()
+    {
+        WithWebRoot(root =>
+        {
+            foreach (var method in new[] { "GET", "HEAD", "PUT", "DELETE", "PATCH", "OPTIONS", "post" })
+            {
+                // The method check comes before the origin and media type checks.
+                Check.Equal(RouteKind.ApiMethodNotAllowed,
+                    Route(method, "/api/calculate", origin: "http://evil.example", contentType: "text/plain", root: root).Kind);
+            }
+            Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate", root: root).Kind);
+            Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate?x=1", root: root).Kind);
+        });
+    }
+
+    [UnitTest]
+    public static void ChecksOriginBeforeMediaType()
+    {
+        WithWebRoot(root =>
+        {
+            foreach (var origin in new[] { "http://evil.example", "null", "", "https://127.0.0.1:5180", "http://127.0.0.1:5181", "http://127.0.0.1" })
+            {
+                Check.Equal(RouteKind.ForbiddenOrigin,
+                    Route("POST", "/api/calculate", origin: origin, contentType: "text/plain", root: root).Kind);
+            }
+            Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate", origin: "http://127.0.0.1:5180", root: root).Kind);
+            Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate", origin: "http://localhost:5180", root: root).Kind);
+            Check.Equal(RouteKind.Calculate, Route("POST", "/api/calculate", origin: null, root: root).Kind);
+        });
+    }
+
+    [UnitTest]
+    public static void RequiresJsonMediaType()
+    {
+        foreach (var type in new[] { "application/json", "application/json; charset=utf-8", "Application/JSON;charset=UTF-8", " application/json " })
+            Check.True(RequestRouter.IsJsonMediaType(type), type);
+        foreach (var type in new[] { null, "", "text/plain", "application/jsonx", "application/json-patch+json", "text/json", "application/x-www-form-urlencoded" })
+            Check.True(!RequestRouter.IsJsonMediaType(type), type ?? "null");
+
+        WithWebRoot(root =>
+            Check.Equal(RouteKind.UnsupportedMediaType, Route("POST", "/api/calculate", contentType: "text/plain", root: root).Kind));
+    }
+
+    [UnitTest]
+    public static void ServesFilesFromWebRoot()
+    {
+        WithWebRoot(root =>
+        {
+            var index = Route("GET", "/", root: root);
+            Check.Equal(RouteKind.StaticFile, index.Kind);
+            Check.Equal(Path.Combine(root, "index.html"), index.FilePath);
+            Check.Equal("text/html; charset=utf-8", index.ContentType);
+
+            Check.Equal("text/html; charset=utf-8", Route("HEAD", "/", root: root).ContentType);
+            Check.Equal("text/html; charset=utf-8", Route("GET", "/index.html", root: root).ContentType);
+            Check.Equal("text/css; charset=utf-8", Route("GET", "/app.css", root: root).ContentType);
+            Check.Equal("text/javascript; charset=utf-8", Route("GET", "/app.js?v=1", root: root).ContentType);
+            Check.Equal("image/svg+xml", Route("GET", "/img/logo.svg", root: root).ContentType);
+        });
+    }
+
+    [UnitTest]
+    public static void AllowsOnlyGetAndHeadOnFiles()
+    {
+        WithWebRoot(root =>
+        {
+            foreach (var method in new[] { "POST", "PUT", "DELETE", "PATCH", "OPTIONS" })
+            {
+                Check.Equal(RouteKind.StaticMethodNotAllowed, Route(method, "/", root: root).Kind);
+                Check.Equal(RouteKind.StaticMethodNotAllowed, Route(method, "/app.js", root: root).Kind);
+                Check.Equal(RouteKind.NotFound, Route(method, "/missing.js", root: root).Kind);
+            }
+        });
+    }
+
+    [UnitTest]
+    public static void RejectsEverythingElse()
+    {
+        WithWebRoot(root =>
+        {
+            string[] paths =
+            [
+                "/api/run", "/api/exec", "/api/shell", "/api/factory", "/evidence/SANITIZATION.json",
+                "/factory/run.mjs", "/acceptance/cases.json", "/../ExpenseSplitter.dll",
+                "/%2e%2e/ExpenseSplitter.Web.dll", "/..%2fExpenseSplitter.deps.json", "/ExpenseSplitter.dll",
+                "/ExpenseSplitter.Web.runtimeconfig.json", "/wwwroot/index.html", "/.env", "/wwwroot/", "/api/",
+                "/css/", "/js/", "/img/", "/img", "/data.json", "/notes.txt", "/.hidden/page.html", "/.secret.js",
+                "/img/../index.html", "/img/./logo.svg", "/img//logo.svg", "/img\\logo.svg", "/img%2flogo.svg",
+                "/index%2ehtml", "/api/calculate/", "/API/calculate", "index.html", "", "*",
+                "http://127.0.0.1:5180/index.html", "/missing.html", "/index.HTML", "/app.js.map",
+            ];
+            foreach (var path in paths)
+            {
+                var decision = Route("GET", path, root: root);
+                Check.True(decision.Kind == RouteKind.NotFound, $"Expected 404 for '{path}', got {decision.Kind}.");
+                Check.True(Route("POST", path, root: root).Kind == RouteKind.NotFound, $"Expected POST 404 for '{path}'.");
+            }
+        });
+    }
+
+    [UnitTest]
+    public static void RefusesLinksInAnyPathComponent()
+    {
+        WithWebRoot(root =>
+        {
+            var parent = Path.GetDirectoryName(root)!;
+            var outside = Path.Combine(parent, "outside");
+            Directory.CreateDirectory(outside);
+            File.WriteAllText(Path.Combine(outside, "secret.html"), "secret");
+            File.WriteAllText(Path.Combine(outside, "secret.js"), "secret");
+
+            var linked = TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "linkdir"), outside));
+            linked &= TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "img", "deep"), outside));
+            linked &= TryCreateLink(() =>
+                File.CreateSymbolicLink(Path.Combine(root, "link.js"), Path.Combine(outside, "secret.js")));
+            if (!linked)
+                return; // Symbolic links can't be created here (for example without the Windows privilege).
+
+            foreach (var path in new[] { "/linkdir/secret.html", "/linkdir/secret.js", "/img/deep/secret.html", "/link.js" })
+            {
+                var decision = Route("GET", path, root: root);
+                Check.True(decision.Kind == RouteKind.NotFound, $"Expected 404 for '{path}', got {decision.Kind}.");
+            }
+
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "linkdir", "secret.html"), root),
+                "Expected a linked directory to be refused.");
+            Check.True(RequestRouter.IsContainedFile(Path.Combine(root, "img", "logo.svg"), root),
+                "Expected a real file to be accepted.");
+            Check.Equal(RouteKind.StaticFile, Route("GET", "/img/logo.svg", root: root).Kind);
+        });
+    }
+
+    [UnitTest]
+    public static void ChecksContainmentBeforeReading()
+    {
+        WithWebRoot(root =>
+        {
+            Check.True(RequestRouter.IsContainedFile(Path.Combine(root, "index.html"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "missing.html"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "img"), root));
+            Check.True(!RequestRouter.IsContainedFile(root, root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "..", "ExpenseSplitter.dll"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(Path.GetDirectoryName(root)!, "ExpenseSplitter.dll"), root));
+        });
+    }
+
+    private static bool TryCreateLink(Action create)
+    {
+        try
+        {
+            create();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    [UnitTest]
+    public static void ExtractsRawPathWithoutQuery()
+    {
+        Check.Equal("/api/calculate", RequestRouter.ExtractPath("/api/calculate?a=b"));
+        Check.Equal("/", RequestRouter.ExtractPath("/"));
+        Check.Equal("/%2e%2e/x.js", RequestRouter.ExtractPath("/%2e%2e/x.js"));
+        Check.Equal(null, RequestRouter.ExtractPath("x"));
+        Check.Equal(null, RequestRouter.ExtractPath(null));
+    }
+
+    private static RouteDecision Route(
+        string method, string rawUrl, string? host = Host, string? origin = null,
+        string? contentType = "application/json", string root = "") =>
+        RequestRouter.Route(method, rawUrl, host, origin, contentType, Port, root);
+
+    private static void WithWebRoot(Action<string> test)
+    {
+        var parent = Path.Combine(Path.GetTempPath(), "expense-splitter-tests-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(parent, "wwwroot");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "img"));
+            Directory.CreateDirectory(Path.Combine(root, ".hidden"));
+            Directory.CreateDirectory(Path.Combine(root, "wwwroot"));
+            File.WriteAllText(Path.Combine(root, "index.html"), "<!doctype html><title>Expense Splitter</title>");
+            File.WriteAllText(Path.Combine(root, "app.css"), "body{}");
+            File.WriteAllText(Path.Combine(root, "app.js"), "\"use strict\";");
+            File.WriteAllText(Path.Combine(root, "app.js.map"), "{}");
+            File.WriteAllText(Path.Combine(root, "data.json"), "{}");
+            File.WriteAllText(Path.Combine(root, "notes.txt"), "x");
+            File.WriteAllText(Path.Combine(root, ".env"), "SECRET=1");
+            File.WriteAllText(Path.Combine(root, ".secret.js"), "x");
+            File.WriteAllText(Path.Combine(root, ".hidden", "page.html"), "x");
+            File.WriteAllText(Path.Combine(root, "img", "logo.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>");
+            File.WriteAllText(Path.Combine(parent, "ExpenseSplitter.dll"), "x");
+            File.WriteAllText(Path.Combine(parent, "ExpenseSplitter.Web.runtimeconfig.json"), "{}");
+            test(root);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(parent, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+}
+
+public static class BodyReaderTests
+{
+    [UnitTest]
+    public static void AcceptsBodyUpToLimit()
+    {
+        var input = new byte[BodyReader.MaxBodyBytes];
+        Array.Fill(input, (byte)' ');
+        var body = Read(input, input.Length);
+        Check.True(body is not null, "Expected the body.");
+        Check.Equal(BodyReader.MaxBodyBytes, body!.Length);
+
+        // Without a declared length (chunked).
+        Check.Equal(BodyReader.MaxBodyBytes, Read(input, -1)!.Length);
+        Check.Equal(0, Read([], 0)!.Length);
+    }
+
+    [UnitTest]
+    public static void RejectsBodyAboveLimit()
+    {
+        var input = new byte[BodyReader.MaxBodyBytes + 1];
+        Check.True(Read(input, input.Length) is null, "Expected rejection by declared length.");
+        Check.True(Read(input, -1) is null, "Expected rejection while reading.");
+        Check.True(Read(new byte[70_000], -1) is null, "Expected rejection of a large chunked body.");
+        // A declared length that understates the body does not bypass the limit.
+        Check.True(Read(input, 10) is null, "Expected rejection of an understated length.");
+    }
+
+    [UnitTest]
+    public static void DoesNotReadWhenDeclaredLengthIsTooLarge()
+    {
+        using var stream = new MemoryStream(new byte[100]);
+        var body = BodyReader.ReadLimitedAsync(stream, BodyReader.MaxBodyBytes + 1L, BodyReader.MaxBodyBytes,
+            CancellationToken.None).GetAwaiter().GetResult();
+        Check.True(body is null, "Expected rejection.");
+        Check.Equal(0L, stream.Position);
+    }
+
+    [UnitTest]
+    public static void KeepsBodyBytesUnchanged()
+    {
+        byte[] input = [0xEF, 0xBB, 0xBF, (byte)'{', 0xFF, (byte)'}', (byte)'\n'];
+        var body = Read(input, -1)!;
+        Check.Equal(Convert.ToHexString(input), Convert.ToHexString(body));
+    }
+
+    private static byte[]? Read(byte[] input, long declaredLength)
+    {
+        using var stream = new MemoryStream(input);
+        return BodyReader.ReadLimitedAsync(stream, declaredLength, BodyReader.MaxBodyBytes, CancellationToken.None)
+            .GetAwaiter().GetResult();
+    }
+}
+
+public static class WebResponseTests
+{
+    [UnitTest]
+    public static void ErrorDocumentUsesEngineFormat()
+    {
+        var bytes = ErrorDocument.Create(ErrorDocument.NotFound, "Not \"here\".");
+        var text = Encoding.UTF8.GetString(bytes);
+        Check.True(text.EndsWith('\n'), "Expected a final line feed.");
+
+        using var document = JsonDocument.Parse(text);
+        var error = document.RootElement.GetProperty("error");
+        Check.Equal("NOT_FOUND", error.GetProperty("code").GetString());
+        Check.Equal("Not \"here\".", error.GetProperty("message").GetString());
+        Check.Equal(1, document.RootElement.EnumerateObject().Count());
+        Check.Equal(2, error.EnumerateObject().Count());
+    }
+
+    [UnitTest]
+    public static void SendsStrictSecurityHeaders()
+    {
+        var headers = WebServer.SecurityHeaders.ToDictionary(h => h.Key, h => h.Value);
+        Check.Equal(4, headers.Count);
+        Check.Equal(
+            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            headers["Content-Security-Policy"]);
+        Check.Equal("nosniff", headers["X-Content-Type-Options"]);
+        Check.Equal("no-referrer", headers["Referrer-Policy"]);
+        Check.Equal("no-store", headers["Cache-Control"]);
+        Check.True(!headers.Keys.Any(k => k.StartsWith("Access-Control-", StringComparison.OrdinalIgnoreCase)));
+    }
+
+    [UnitTest]
+    public static void ListensOnLoopbackOnly() =>
+        Check.Equal("http://127.0.0.1:5180/", new WebServer(5180, "wwwroot", new EngineRunner("dotnet", "e.dll", TimeSpan.FromSeconds(5))).Prefix);
+}
+
+public static class EngineRunnerTests
+{
+    [UnitTest]
+    public static void StartsFixedHostWithEngineAsOnlyArgument()
+    {
+        var engine = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.dll");
+        var startInfo = new EngineRunner("/usr/bin/dotnet", engine, TimeSpan.FromSeconds(5)).CreateStartInfo();
+        Check.Equal("/usr/bin/dotnet", startInfo.FileName);
+        Check.Equal(1, startInfo.ArgumentList.Count);
+        Check.Equal(engine, startInfo.ArgumentList[0]);
+        Check.Equal("", startInfo.Arguments);
+        Check.True(!startInfo.UseShellExecute, "Expected no shell.");
+        Check.True(startInfo.RedirectStandardInput && startInfo.RedirectStandardOutput && startInfo.RedirectStandardError);
+        Check.Equal(0, startInfo.StandardInputEncoding!.GetPreamble().Length);
+    }
+
+    [UnitTest]
+    public static void ReportsFailureWhenHostCannotStart()
+    {
+        var missing = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N"), "dotnet");
+        var result = new EngineRunner(missing, "ExpenseSplitter.dll", TimeSpan.FromSeconds(5))
+            .RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Failure, result.Outcome);
+    }
+
+    [UnitTest]
+    public static void RunsEngineProcessAndReturnsItsBytes()
+    {
+        var engine = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.dll");
+        var runtimeConfig = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.runtimeconfig.json");
+        if (!File.Exists(engine) || !File.Exists(runtimeConfig))
+            return; // The engine is only checked end to end where its runtime configuration was copied.
+
+        // Test change: DotnetHost.Resolve no longer reads DOTNET_HOST_PATH (fixed host, requirements 9.2)
+        // and returns null when the host is unavailable, so the call and the guard below were adjusted.
+        var host = DotnetHost.Resolve(
+            Environment.ProcessPath,
+            System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+        if (host is null)
+            return;
+        var runner = new EngineRunner(host, engine, TimeSpan.FromSeconds(30));
+
+        var success = runner.RunAsync(
+            """{"participants":[1,2],"expenses":[{"payerId":1,"amount":1000}],"settle":true}"""u8.ToArray())
+            .GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Success, success.Outcome);
+        Check.Equal(
+            """{"total":1000,"participants":[{"id":1,"paid":1000,"share":500,"balance":500},{"id":2,"paid":0,"share":500,"balance":-500}],"settlements":[{"from":2,"to":1,"amount":500}]}""" + "\n",
+            Encoding.UTF8.GetString(success.Body));
+
+        var invalid = runner.RunAsync("{"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.InvalidInput, invalid.Outcome);
+        using var document = JsonDocument.Parse(invalid.Body);
+        Check.Equal("INVALID_JSON", document.RootElement.GetProperty("error").GetProperty("code").GetString());
+    }
+}
+
+public static class DotnetHostTests
+{
+    [UnitTest]
+    public static void UsesHostThatRunsTheAdapter()
+    {
+        // Test change: Resolve no longer takes the DOTNET_HOST_PATH value (fixed host, requirements 9.2).
+        Check.Equal("/usr/share/dotnet/dotnet", DotnetHost.Resolve("/usr/share/dotnet/dotnet", null));
+        Check.Equal(@"C:\Program Files\dotnet\dotnet.exe",
+            DotnetHost.Resolve(@"C:\Program Files\dotnet\dotnet.exe", null));
+    }
+
+    [UnitTest]
+    public static void FailsClosedWhenHostIsUnavailable()
+    {
+        var missingRoot = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N"));
+        var missingRuntime = Path.Combine(missingRoot, "shared", "Microsoft.NETCore.App", "10.0.0");
+        var apphost = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.Web");
+
+        // Never the apphost itself, and never a bare file name resolved through PATH.
+        Check.Equal(null, DotnetHost.Resolve(apphost, missingRuntime));
+        Check.Equal(null, DotnetHost.Resolve(apphost + ".exe", null));
+        Check.Equal(null, DotnetHost.Resolve(null, null));
+        Check.Equal(null, DotnetHost.Resolve(null, ""));
+    }
+
+    [UnitTest]
+    public static void IgnoresEnvironmentSelectedHost()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "fake-host-" + Guid.NewGuid().ToString("N"));
+        var fake = Path.Combine(directory, DotnetHost.HostFileName);
+        var previous = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(fake, "x");
+            Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", fake);
+            var apphost = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.Web");
+            Check.True(DotnetHost.Resolve(apphost, null) is null, "Expected DOTNET_HOST_PATH to be ignored.");
+            var runtime = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+            Check.True(DotnetHost.Resolve(apphost, runtime) != fake, "Expected DOTNET_HOST_PATH to be ignored.");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", previous);
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    [UnitTest]
+    public static void FindsHostOfTheSharedRuntime()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "dotnet-root-" + Guid.NewGuid().ToString("N"));
+        var runtime = Path.Combine(root, "shared", "Microsoft.NETCore.App", "10.0.1");
+        var host = Path.Combine(root, DotnetHost.HostFileName);
+        try
+        {
+            Directory.CreateDirectory(runtime);
+            Check.Equal(host, DotnetHost.FromRuntimeDirectory(runtime + Path.DirectorySeparatorChar));
+            // The host must exist.
+            Check.Equal(null, DotnetHost.Resolve(Path.Combine(root, "ExpenseSplitter.Web"), runtime));
+            File.WriteAllText(host, "x");
+            Check.Equal(host, DotnetHost.Resolve(Path.Combine(root, "ExpenseSplitter.Web"), runtime));
+
+            // Other layouts are refused.
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory(Path.Combine(root, "shared", "Other.App", "10.0.1")));
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory(Path.Combine(root, "x", "Microsoft.NETCore.App", "10.0.1")));
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory("relative/shared/Microsoft.NETCore.App/10.0.1"));
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    [UnitTest]
+    public static void EngineRunnerWithoutHostStartsNothing()
+    {
+        var runner = new EngineRunner(null, "ExpenseSplitter.dll", TimeSpan.FromSeconds(5));
+        Check.Equal(null, runner.HostPath);
+        var result = runner.RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Failure, result.Outcome);
+        Check.Equal(0, result.Body.Length);
+    }
+
+    [UnitTest]
+    public static void RecognizesDotnetHost()
+    {
+        Check.True(DotnetHost.IsDotnetHost("/usr/bin/dotnet"));
+        Check.True(DotnetHost.IsDotnetHost(@"C:\dotnet\DOTNET.EXE"));
+        Check.True(!DotnetHost.IsDotnetHost("/app/ExpenseSplitter.Web"));
+        Check.True(!DotnetHost.IsDotnetHost(null));
+        Check.True(!DotnetHost.IsDotnetHost(""));
+    }
+}

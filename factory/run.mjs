@@ -70,7 +70,8 @@ function summarize(report, evidenceRoot) {
   if (report.webBuild && report.webBuild.exitCode !== 0) return `The web project ${WEB_PROJECT} failed to build.\n${log("web-build.log")}`;
   const problems = report.summary?.web?.problems ?? [];
   const failed = report.cases.filter((c) => !c.passed).slice(0, 15).map((c) => `${c.id}: ${c.failure}`);
-  return [...problems.map((p) => `Web suite: ${p}`), ...failed].join("\n");
+  const diagnostics = report.summary?.web?.diagnostics ?? [];
+  return [...problems.map((p) => `Web suite: ${p}`), ...failed, ...diagnostics.map((d) => `Web stage: ${d}`)].join("\n");
 }
 
 export async function runFactory({

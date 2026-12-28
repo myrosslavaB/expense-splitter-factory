@@ -614,7 +614,10 @@
         "acceptance/web/suite.json#API-9",
         "acceptance/web/suite.json#API-10",
         "acceptance/web/suite.json#API-11",
-        "acceptance/web/suite.json#API-12"
+        "acceptance/web/suite.json#API-12",
+        "acceptance/web/suite.json#API-15",
+        "acceptance/web/suite.json#API-16",
+        "acceptance/web/suite.json#API-17"
       ],
       "recordings": []
     },
