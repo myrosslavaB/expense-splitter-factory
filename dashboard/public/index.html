@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Splitter — Factory Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Expense Splitter — Software Factory</h1>
+      <div class="meta" id="meta">Loading evidence…</div>
+    </div>
+    <div class="actions">
+      <label><input type="checkbox" id="auto"> Auto-refresh every 15 s</label>
+      <button type="button" id="refresh">Refresh evidence</button>
+    </div>
+  </header>
+  <nav class="sections" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#capabilities">Capability delivery</a>
+    <a href="#runs">Runs and pipeline</a>
+    <a href="#tests">Acceptance and unit tests</a>
+    <a href="#findings">Review findings</a>
+    <a href="#experiments">Known-defect experiments</a>
+    <a href="#baselines">Baselines</a>
+    <a href="#verification">Preflight and sandbox</a>
+  </nav>
+  <main id="app" aria-live="polite"></main>
+  <div id="tooltip" role="tooltip"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+// Tests for the read-only factory dashboard:  node --test dashboard/
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { DEFAULT_REPO, buildEvidence, makeScrubber } from "./export.mjs";
+import { createDashboardServer } from "./serve.mjs";
+
+const keysDeep = (v, out = new Set()) => {
+  if (Array.isArray(v)) v.forEach((x) => keysDeep(x, out));
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { out.add(k); keysDeep(x, out); }
+  return out;
+};
+
+test("exports the repository's real run evidence without changing numbers", async () => {
+  const d = await buildEvidence({ repo: DEFAULT_REPO });
+  const records = readdirSync(join(DEFAULT_REPO, "evidence/runs")).filter((f) => f.endsWith(".json"));
+  assert.equal(d.runs.filter((r) => r.state === "finished").length, records.length);
+  for (const r of d.runs.filter((x) => x.state === "finished")) {
+    const rec = JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence/runs", `${r.runId}.json`), "utf8"));
+    assert.equal(r.outcome, rec.outcome);
+    assert.equal(r.durationMs, rec.durationMs ?? null);
+    assert.equal(r.attempts.length, rec.attempts.length);
+    for (const a of r.attempts.filter((x) => x.evidence?.verification)) {
+      const v = JSON.parse(readFileSync(join(DEFAULT_REPO, "evidence", a.candidate, "verification.json"), "utf8"));
+      assert.deepEqual(a.evidence.verification.summary, v.summary);
+      assert.equal(a.evidence.verification.cases.filter((c) => c.passed).length, v.cases.filter((c) => c.passed).length);
+    }
+  }
+  const keys = keysDeep(d);
+  for (const k of ["stdout", "stderr", "log", "prompt"]) assert.ok(!keys.has(k), `exported data must not contain ${k}`);
+});
+
+test("review stage duration is reported as not recorded, never estimated", async () => {
+  const d = await buildEvidence({ repo: DEFAULT_REPO });
+  for (const r of d.runs) for (const a of r.attempts) {
+    const review = a.pipeline.find((s) => s.id === "review");
+    if (review && !a.evidence?.review?.durationMs) assert.equal(review.durationMs, null);
+  }
+});
+
+test("scrubber removes the home directory, user name and email addresses", () => {
+  const scrub = makeScrubber({ home: "C:\\Users\\jane.doe", user: "jane.doe" });
+  const out = scrub({ a: "C:\\Users\\jane.doe\\x", b: "C:\\\\Users\\\\jane.doe\\\\y", c: "/c/Users/jane.doe/z", d: "by jane.doe", e: "mail jane@example.com", n: 5 });
+  assert.deepEqual(out, { a: "%USERPROFILE%\\x", b: "%USERPROFILE%\\\\y", c: "%USERPROFILE%/z", d: "by <user>", e: "mail <email>", n: 5 });
+});
+
+let fixture;
+before(() => {
+  fixture = mkdtempSync(join(tmpdir(), "dashboard-fixture-"));
+  const g = (...args) => spawnSync("git", args, { cwd: fixture, encoding: "utf8" });
+  g("init", "-q", "-b", "main");
+  mkdirSync(join(fixture, "evidence/runs/2030-01-01T00-00-00-000Z"), { recursive: true });
+  writeFileSync(join(fixture, "evidence/runs/2030-01-01T00-00-00-000Z/attempt-1.log"), "{}");
+  const sha = "a".repeat(40);
+  writeFileSync(join(fixture, "evidence/runs/2029-01-01T00-00-00-000Z.json"), JSON.stringify({
+    runId: "2029-01-01T00-00-00-000Z", baseline: "b".repeat(40), maxAttempts: 3, outcome: "ACCEPTED", candidate: sha,
+    attempts: [{ attempt: 1, agent: { exitCode: 0, timedOut: false, durationMs: 10 }, candidate: sha, result: "ACCEPTED", unitTests: { passed: true, total: 1, failed: 0 }, review: { status: "APPROVED", blocking: 0 } }],
+  }));
+});
+after(() => rmSync(fixture, { recursive: true, force: true }));
+
+test("missing and in-progress evidence is reported explicitly", async () => {
+  const d = await buildEvidence({ repo: fixture });
+  const finished = d.runs.find((r) => r.state === "finished");
+  const stages = Object.fromEntries(finished.attempts[0].pipeline.map((s) => [s.id, s]));
+  assert.equal(stages.maker.status, "pass");
+  assert.equal(stages.build.status, "missing");
+  assert.equal(stages.acceptance.status, "missing");
+  assert.match(stages.unit.detail, /evidence file missing/);
+  assert.match(stages.review.detail, /evidence file missing/);
+  assert.ok(finished.attempts[0].evidence.missing.length >= 3);
+  const running = d.runs.find((r) => r.state === "in-progress-or-interrupted");
+  assert.equal(running.attemptLogs, 1);
+  assert.equal(running.outcome, null);
+  assert.deepEqual(d.capabilities.missing, ["docs/mvp-capability-plan.md"]);
+  assert.equal(d.verification.preflight, null);
+  assert.deepEqual(d.experiments, []);
+});
+
+test("server is read-only and serves only its public files", async () => {
+  const server = createDashboardServer({ build: async () => ({ ok: true }) });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const home = await fetch(`${base}/`);
+    assert.equal(home.status, 200);
+    assert.match(home.headers.get("content-security-policy"), /default-src 'self'/);
+    assert.deepEqual(await (await fetch(`${base}/api/evidence`)).json(), { ok: true });
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) assert.equal((await fetch(`${base}/api/evidence`, { method })).status, 405);
+    for (const p of ["/..%2f..%2fpackage.json", "/../factory/run.mjs", "/%2e%2e/evidence/SANITIZATION.json", "/export.mjs", "/api/run"]) {
+      assert.equal((await fetch(`${base}${p}`)).status, 404, p);
+    }
+  } finally { server.close(); }
+});
