@@ -1,0 +1,35 @@
+{
+  "reviewer": "codex",
+  "baseline": "94668d77ae21ba5f9fd0a27f7b3d340662048202",
+  "candidate": "4e5ea4ebcc62075ccca5f2a851b4d435b19f402d",
+  "command": "C:\\nvm4w\\nodejs\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe exec --cd %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-tGbB9j\\candidate --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --no-subagents --no-read-memories --web-search disabled --disable plugins --disable apps --disable remote_plugin --disable computer_use --disable browser_use --disable browser_use_external --disable in_app_browser --disable image_generation --disable hooks --disable memories --disable tool_suggest --disable shell_tool --disable unified_exec --disable view_image --output-schema %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-tGbB9j\\schema.json --output-last-message %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-tGbB9j\\review.json --json -",
+  "exitCode": 0,
+  "timedOut": false,
+  "workspaceUnchanged": true,
+  "summary": "Static review identified three defects in the web adapter affecting file containment, oversized request handling, and static file routing. No files were modified or tests executed.",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:202-205",
+      "evidence": "The adapter calls RequestRouter.IsContainedFile(filePath, webRoot) and subsequently opens the path independently with File.ReadAllBytesAsync(filePath).",
+      "description": "The containment check and file opening are separate operations. A file or parent directory replaced with a symbolic link between these operations causes the read to follow the link, potentially serving content outside wwwroot. Rechecking immediately before opening reduces the race window but does not enforce the no-link guarantee in section 9.3."
+    },
+    {
+      "severity": "medium",
+      "category": "specification",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:162-172",
+      "evidence": "After writing the 413 response, the adapter calls BodyReader.DrainAsync(request.InputStream, MaxDrainBytes, LingerTimeout), with MaxDrainBytes set to 1,048,576 and LingerTimeout set to 400 milliseconds.",
+      "description": "Section 9.3 step 5 requires oversized declared bodies to be rejected without reading any body bytes and oversized chunked bodies to stop being read at the first excess byte. The explicit drain continues reading both kinds of rejected requests and delays connection closure, even though the engine is correctly skipped."
+    },
+    {
+      "severity": "medium",
+      "category": "specification",
+      "location": "src/ExpenseSplitter.Web/RequestRouter.cs:108-125,214-224",
+      "evidence": "IsSafeSegment permits only ASCII letters, digits, hyphens, underscores and periods. ResolveStaticFile also rejects paths longer than 1,024 characters.",
+      "description": "The router rejects otherwise permitted static files whose names contain valid URL path characters such as `+` or `@`. For example, an existing regular wwwroot/app+theme.css receives 404 instead of the 200 required by section 9.3 step 7. The additional path-length restriction similarly rejects valid nested files."
+    }
+  ],
+  "blocking": 1,
+  "status": "CHANGES_REQUESTED"
+}

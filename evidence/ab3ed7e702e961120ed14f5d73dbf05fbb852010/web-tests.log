@@ -1,0 +1,21 @@
+
+Running 17 tests using 1 worker
+
+[1/17] [chromium] › api.spec.mjs:67:1 › API-1: POST AC-83 input returns the engine output unchanged
+[2/17] [chromium] › api.spec.mjs:71:1 › API-2: POST AC-1 input returns the v1 output without settlements
+[3/17] [chromium] › api.spec.mjs:77:1 › API-3: an engine error document is returned with 422
+[4/17] [chromium] › api.spec.mjs:83:1 › API-4: malformed JSON is reported by the engine as INVALID_JSON
+[5/17] [chromium] › api.spec.mjs:87:1 › API-5: request bodies are limited to 64 KiB
+[6/17] [chromium] › api.spec.mjs:99:1 › API-6: only application/json is accepted
+[7/17] [chromium] › api.spec.mjs:103:1 › API-7: other methods on /api/calculate get 405 with Allow: POST
+[8/17] [chromium] › api.spec.mjs:112:1 › API-8: no execution, factory or evidence endpoints exist
+[9/17] [chromium] › api.spec.mjs:120:1 › API-9: no traversal, build output, hidden files or directory listings
+[10/17] [chromium] › api.spec.mjs:133:1 › API-10: listens on 127.0.0.1 only and refuses foreign Host headers
+[11/17] [chromium] › api.spec.mjs:149:1 › API-11: cross-origin POST is refused
+[12/17] [chromium] › api.spec.mjs:155:1 › API-12: security headers on pages and API responses
+[13/17] [chromium] › api.spec.mjs:170:1 › API-13: concurrent requests get identical engine results
+[14/17] [chromium] › api.spec.mjs:175:1 › API-14: GET and HEAD of the page
+[15/17] [chromium] › api.spec.mjs:187:1 › API-15: no file is served through a symbolic link inside wwwroot
+[16/17] [chromium] › api.spec.mjs:200:1 › API-16: nothing is served when wwwroot itself is a symbolic link
+[17/17] [chromium] › api.spec.mjs:209:1 › API-17: an oversized declared body is refused at once, even if the client stops sending
+  17 passed (2.1s)

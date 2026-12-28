@@ -1,0 +1,49 @@
+{
+  "reviewer": "codex",
+  "baseline": "94668d77ae21ba5f9fd0a27f7b3d340662048202",
+  "candidate": "87d0bb3f7a5e6d8425829be569b2158263af7b2a",
+  "command": "C:\\nvm4w\\nodejs\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe exec --cd %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-U77F9w\\candidate --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --no-subagents --no-read-memories --web-search disabled --disable plugins --disable apps --disable remote_plugin --disable computer_use --disable browser_use --disable browser_use_external --disable in_app_browser --disable image_generation --disable hooks --disable memories --disable tool_suggest --disable shell_tool --disable unified_exec --disable view_image --output-schema %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-U77F9w\\schema.json --output-last-message %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-U77F9w\\review.json --json -",
+  "exitCode": 0,
+  "timedOut": false,
+  "workspaceUnchanged": true,
+  "summary": "Five concrete findings from static review of the supplied candidate. The engine implementation was not included, so its correctness and unchanged status could not be independently verified. No files were modified.",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "specification",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:162-172",
+      "evidence": "After writing the 413 response, the adapter calls `await BodyReader.DrainAsync(request.InputStream, MaxDrainBytes, LingerTimeout)`. The configured limits are 1,048,576 bytes and 400 milliseconds.",
+      "description": "Section 9.3 step 5 explicitly prohibits reading a declared oversized body and requires chunked reading to stop at the first excess byte. The adapter deliberately continues reading in both cases, even though it has already rejected the request."
+    },
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "src/ExpenseSplitter.Web/StaticFileReader.cs:165-181",
+      "evidence": "The Windows implementation opens `Path.Combine(root, relative)` with `OpenReparsePoint` and checks the resulting handle's final path afterward. This flag protects only the final component of that open operation.",
+      "description": "Windows follows intermediate directory reparse points during the file open. A directory replaced with a junction after routing can therefore cause the adapter to open an outside file before the final-path comparison rejects it. This violates the requirement to check every component without following links and to prevent request-derived paths from accessing files outside wwwroot."
+    },
+    {
+      "severity": "medium",
+      "category": "specification",
+      "location": "src/ExpenseSplitter.Web/RequestRouter.cs:108-125,205-215",
+      "evidence": "The router rejects paths longer than 1,024 characters and permits only ASCII letters, digits, hyphens, underscores and periods in each segment.",
+      "description": "Section 9.3 step 7 requires serving existing permitted files under wwwroot. The additional filename restrictions reject legitimate files such as `wwwroot/app+theme.css` even when they are ordinary files with no hidden or linked components. GET and HEAD incorrectly return 404 for these files."
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:34-63",
+      "evidence": "Requests are dispatched with `_ = Task.Run(() => HandleAsync(context))`. Cancellation stops the listener, and `RunAsync` returns without awaiting active handlers or cancelling their engine processes.",
+      "description": "Stopping the adapter while a calculation is running allows Main to return before the engine timeout and termination logic completes. An active child process can outlive the adapter, leaving the five-second termination guarantee unenforced during shutdown."
+    },
+    {
+      "severity": "medium",
+      "category": "edge-case",
+      "location": "tests/ExpenseSplitter.Tests/WebAdapterTests.cs:326-355",
+      "evidence": "The background reader loops only while `!stop.IsCancellationRequested`, and the sole final assertion is `Check.Equal(0, reader.Result)`. No assertion requires the reader to have started or completed a read.",
+      "description": "The concurrent directory-replacement test can pass without exercising concurrent reads if the worker is scheduled after cancellation. It also passes if every read returns null. This conflicts with section 9.6, which requires tests to fail when they cannot perform the behavior they claim to verify."
+    }
+  ],
+  "blocking": 2,
+  "status": "CHANGES_REQUESTED"
+}

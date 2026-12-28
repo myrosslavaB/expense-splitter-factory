@@ -1,0 +1,188 @@
+{
+  "method": "acceptance-test",
+  "verdict": "ACCEPTED",
+  "expected": 17,
+  "executed": 17,
+  "passed": 17,
+  "failed": 0,
+  "problems": [],
+  "diagnostics": [],
+  "fixtures": [
+    {
+      "mode": "nested",
+      "port": 5181,
+      "state": "running exit code 0"
+    },
+    {
+      "mode": "root",
+      "port": 5182,
+      "state": "running exit code 0"
+    }
+  ],
+  "timedOut": false,
+  "exitCode": 0,
+  "durationMs": 4323,
+  "appCommand": "run --name <app> --detach --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 1g --pids-limit 256 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<build-output>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.Web.dll",
+  "fixtureCommand": "run --name <app>-<mode> --detach --pull never --network container:expense-factory-app --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 1g --pids-limit 256 --tmpfs /tmp:size=64m --tmpfs /fixture:exec,size=512m,mode=1777 --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<build-output>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d sh -c <acceptance/web/fixtures/symlinks.sh> fixture <mode> dotnet /fixture/app/ExpenseSplitter.Web.dll --port <port>",
+  "testCommand": "run --name <tester> --rm --pull never --network container:<app> --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --shm-size 256m --tmpfs /tmp:exec,size=512m --env HOME=/tmp --env CI=1 --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright --env WEB_RESULTS=/results --mount type=bind,source=<node_modules>,target=/work/node_modules,readonly --mount type=bind,source=<baseline acceptance>,target=/work/acceptance,readonly --mount type=bind,source=<results>,target=/results --workdir /work/acceptance/web mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 node /work/node_modules/@playwright/test/cli.js test --config /work/acceptance/web/playwright.config.mjs --workers 1 --retries 0 --forbid-only",
+  "screenshots": [],
+  "cases": [
+    {
+      "id": "API-1",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 77
+    },
+    {
+      "id": "API-2",
+      "requirements": [
+        "FR-30",
+        "NFR-12"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 47
+    },
+    {
+      "id": "API-3",
+      "requirements": [
+        "FR-30",
+        "FR-29"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 45
+    },
+    {
+      "id": "API-4",
+      "requirements": [
+        "FR-30"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 39
+    },
+    {
+      "id": "API-5",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 57
+    },
+    {
+      "id": "API-6",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 2
+    },
+    {
+      "id": "API-7",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 18
+    },
+    {
+      "id": "API-8",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 23
+    },
+    {
+      "id": "API-9",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 20
+    },
+    {
+      "id": "API-10",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 5
+    },
+    {
+      "id": "API-11",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 93
+    },
+    {
+      "id": "API-12",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 51
+    },
+    {
+      "id": "API-13",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 283
+    },
+    {
+      "id": "API-14",
+      "requirements": [
+        "FR-22"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 10
+    },
+    {
+      "id": "API-15",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 24
+    },
+    {
+      "id": "API-16",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 67
+    },
+    {
+      "id": "API-17",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 2
+    }
+  ]
+}

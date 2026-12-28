@@ -1,0 +1,42 @@
+{
+  "reviewer": "codex",
+  "baseline": "94668d77ae21ba5f9fd0a27f7b3d340662048202",
+  "candidate": "ab3ed7e702e961120ed14f5d73dbf05fbb852010",
+  "command": "C:\\nvm4w\\nodejs\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe exec --cd %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7pY5Tp\\candidate --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --no-subagents --no-read-memories --web-search disabled --disable plugins --disable apps --disable remote_plugin --disable computer_use --disable browser_use --disable browser_use_external --disable in_app_browser --disable image_generation --disable hooks --disable memories --disable tool_suggest --disable shell_tool --disable unified_exec --disable view_image --output-schema %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7pY5Tp\\schema.json --output-last-message %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7pY5Tp\\review.json --json -",
+  "exitCode": 0,
+  "timedOut": false,
+  "workspaceUnchanged": true,
+  "summary": "Four concrete defects found in the supplied web adapter, page and tests. The console engine implementation was not included, so its correctness and unchanged status could not be independently verified.",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:33-62; src/ExpenseSplitter.Web/EngineRunner.cs:77-94",
+      "evidence": "Request handlers are launched with `_ = Task.Run(() => HandleAsync(context))`. Cancellation stops the listener and allows RunAsync to return without awaiting those handlers. Engine termination is performed only by the individual runner's timeout or exception handlers.",
+      "description": "Stopping the adapter while a calculation is running can leave the engine process alive after the adapter exits. The background task responsible for enforcing the five-second timeout disappears with the adapter, violating NFR-9's engine lifetime guarantee."
+    },
+    {
+      "severity": "medium",
+      "category": "specification",
+      "location": "src/ExpenseSplitter.Web/RequestRouter.cs:108-124,205-215",
+      "evidence": "The router imposes `MaxPathLength = 1024` and permits only ASCII letters, digits, hyphens, underscores and periods in path segments. For example, an existing regular file named `report~1.html` is rejected.",
+      "description": "Section 9.3 step 7 requires serving eligible files under wwwroot. The additional filename restrictions reject legitimate, non-hidden, link-free files with allowed extensions and return 404 instead of 200."
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "src/ExpenseSplitter.Web/wwwroot/app.js:21-23,37-50,64-65",
+      "evidence": "`run()` disables only the Calculate button. The textarea and Load example button remain active, and the completed request unconditionally assigns `result.textContent = text`. `loadExample()` changes the input without clearing the result or status.",
+      "description": "Editing the input or loading the example during a calculation can display a successful response belonging to a different expense document. Loading the example after a calculation also leaves the previous result visible."
+    },
+    {
+      "severity": "medium",
+      "category": "edge-case",
+      "location": "tests/ExpenseSplitter.Tests/WebAdapterTests.cs:354-384",
+      "evidence": "The concurrent reader is scheduled with `Task.Run`, loops only while `!stop.IsCancellationRequested`, and returns an unexpected-content count initialized to zero. The test cancels the reader after the replacement loop and asserts only `Check.Equal(0, reader.Result)`.",
+      "description": "The directory replacement test can pass without performing a single read if the reader task starts after cancellation. It can also pass if every read returns null. This permits a false positive under section 9.6 because the test does not establish that it exercised concurrent file reading."
+    }
+  ],
+  "blocking": 1,
+  "status": "CHANGES_REQUESTED"
+}
