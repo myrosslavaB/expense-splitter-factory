@@ -160,6 +160,7 @@ test("the web app and the browser tests run in hardened containers (F6)", () => 
   const appArgs = app.slice(0, app.indexOf(SANDBOX.runtimeImage));
   for (const [flag, value] of [["--network", "none"], ["--pull", "never"], ["--cap-drop", "ALL"], ["--user", SANDBOX.user]]) assert.equal(appArgs[appArgs.indexOf(flag) + 1], value);
   for (const flag of ["--read-only", "no-new-privileges", "--memory", "--pids-limit", "--detach"]) assert.ok(appArgs.includes(flag));
+  assert.ok(!appArgs.includes("--rm"), "the stage keeps the app container until it has read its state, then removes it");
   assert.deepEqual(appArgs.filter((_, i) => appArgs[i - 1] === "--mount"), ["type=bind,source=C:/tmp/out,target=/app,readonly"]);
   assert.deepEqual(app.slice(app.indexOf(SANDBOX.runtimeImage) + 1), ["dotnet", "/app/ExpenseSplitter.Web.dll"]);
 

@@ -126,12 +126,17 @@ export async function runWebStage({ outDir, suiteDir, nodeModules, evidenceDir, 
     const run = await runProcess("docker", sandboxTesterArgs({ name: tester, app, nodeModules, suiteDir, resultsDir: results }), { timeout });
     if (run.timedOut) spawnSync("docker", ["rm", "--force", tester], { stdio: "ignore" });
     const logs = spawnSync("docker", ["logs", app], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+    const state = spawnSync("docker", ["inspect", "--format", "{{.State.Status}} exit code {{.State.ExitCode}}", app], { encoding: "utf8" }).stdout?.trim() || "unknown";
+    const appOutput = `${logs.stdout ?? ""}${logs.stderr ?? ""}`;
     mkdirSync(evidenceDir, { recursive: true });
-    writeFileSync(join(evidenceDir, "web-app.log"), `${logs.stdout ?? ""}${logs.stderr ?? ""}`.slice(0, 64 * 1024));
+    writeFileSync(join(evidenceDir, "web-app.log"), appOutput.slice(0, 64 * 1024));
     writeFileSync(join(evidenceDir, "web-tests.log"), `${run.stdout}${run.stderr}`.slice(0, 256 * 1024));
     let report = null;
     try { report = JSON.parse(readFileSync(join(results, "report.json"), "utf8")); } catch { /* evaluated below */ }
     const { cases, problems } = evaluateReport(report, suite);
+    if (!report || !state.startsWith("running")) {
+      problems.push(`web adapter container: ${state}; adapter output: ${appOutput.trim().slice(-1500) || "(none)"}; test runner: ${`${run.stdout}${run.stderr}`.trim().slice(-800)}`);
+    }
     if (run.timedOut) for (const c of cases) if (c.passed) { c.passed = false; c.failure = "web stage timed out"; }
     const screenshots = collectScreenshots(results, join(evidenceDir, "web-screenshots"));
     const passed = cases.filter((c) => c.passed).length;
