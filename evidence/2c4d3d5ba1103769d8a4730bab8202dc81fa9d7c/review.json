@@ -1,0 +1,42 @@
+{
+  "reviewer": "codex",
+  "baseline": "d8688e6c6fc4e3b5d6e5953472e68690d04e822c",
+  "candidate": "2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c",
+  "command": "C:\\nvm4w\\nodejs\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe exec --cd %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7903y0\\candidate --sandbox read-only --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --no-subagents --no-read-memories --web-search disabled --disable plugins --disable apps --disable remote_plugin --disable computer_use --disable browser_use --disable browser_use_external --disable in_app_browser --disable image_generation --disable hooks --disable memories --disable tool_suggest --disable shell_tool --disable unified_exec --disable view_image --output-schema %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7903y0\\schema.json --output-last-message %USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-review-7903y0\\review.json --json -",
+  "exitCode": 0,
+  "timedOut": false,
+  "workspaceUnchanged": true,
+  "summary": "Four concrete findings in the web adapter, covering static-file containment, engine timeout enforcement, oversized request handling, and a weakened integration test. Review was based on the supplied source files. No files were modified or tests executed.",
+  "findings": [
+    {
+      "severity": "high",
+      "category": "security",
+      "location": "src/ExpenseSplitter.Web/RequestRouter.cs:166-186",
+      "evidence": "ResolveContained checks Directory.Exists(root), then checks LinkTarget and ReparsePoint only for components below root. NormalizeRoot uses Path.GetFullPath without resolving symbolic links.",
+      "description": "A wwwroot directory that is itself a symbolic link or junction to another directory passes containment validation. Allowed file types from that external directory can consequently be served, violating NFR-9. The second containment check uses the same implementation and does not prevent this."
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "src/ExpenseSplitter.Web/EngineRunner.cs:75-79,134-145",
+      "evidence": "The timeout handler calls Kill(process) and immediately returns EngineOutcome.Timeout. Kill catches and discards every exception from process.Kill(entireProcessTree: true), and termination is never verified.",
+      "description": "If process termination fails while the engine is still running, the adapter returns 504 and reports that the calculation was stopped even though the engine can continue running. This leaves the five-second execution limit unenforced in that failure case."
+    },
+    {
+      "severity": "medium",
+      "category": "edge-case",
+      "location": "src/ExpenseSplitter.Web/WebServer.cs:161-168; src/ExpenseSplitter.Web/BodyReader.cs:32-45",
+      "evidence": "After identifying an oversized request, CalculateAsync awaits DrainAsync before sending 413. DrainAsync relies on ReadAsync honoring a cancellation token to enforce its two-second timeout.",
+      "description": "HttpListener request streams can ignore cancellation once an asynchronous read is pending. A client that declares an oversized body and stops transmitting can therefore leave the adapter waiting for more bytes before it sends the required 413 response, despite already knowing the request exceeds the limit."
+    },
+    {
+      "severity": "medium",
+      "category": "correctness",
+      "location": "tests/ExpenseSplitter.Tests/WebAdapterTests.cs:390-404",
+      "evidence": "RunsEngineProcessAndReturnsItsBytes returns successfully when the engine DLL or runtime configuration is missing, and also returns when DotnetHost.Resolve returns null. TestHarness.cs:39-40 reports any normally returning test as PASS.",
+      "description": "The integration test silently passes when engine deployment or host resolution is broken. Those are precisely the conditions that prevent the adapter from performing calculations, so the test can report success without exercising either engine invocation or response forwarding."
+    }
+  ],
+  "blocking": 1,
+  "status": "CHANGES_REQUESTED"
+}

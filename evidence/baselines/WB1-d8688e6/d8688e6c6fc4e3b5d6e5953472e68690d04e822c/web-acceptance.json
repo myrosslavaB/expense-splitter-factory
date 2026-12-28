@@ -1,0 +1,150 @@
+{
+  "method": "acceptance-test",
+  "verdict": "REJECTED",
+  "expected": 14,
+  "executed": 0,
+  "passed": 0,
+  "failed": 14,
+  "problems": [
+    "no Playwright report",
+    "web adapter container: exited exit code 1; adapter output: (none); test runner: docker: Error response from daemon: cannot join network namespace of a non running container: container expense-factory-app-2e8fa38ce3196c9b is exited\n\nRun 'docker run --help' for more information"
+  ],
+  "timedOut": false,
+  "exitCode": 125,
+  "durationMs": 727,
+  "appCommand": "run --name <app> --detach --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 1g --pids-limit 256 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<build-output>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.Web.dll",
+  "testCommand": "run --name <tester> --rm --pull never --network container:<app> --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --shm-size 256m --tmpfs /tmp:exec,size=512m --env HOME=/tmp --env CI=1 --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright --env WEB_RESULTS=/results --mount type=bind,source=<node_modules>,target=/work/node_modules,readonly --mount type=bind,source=<baseline acceptance>,target=/work/acceptance,readonly --mount type=bind,source=<results>,target=/results --workdir /work/acceptance/web mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 node /work/node_modules/@playwright/test/cli.js test --config /work/acceptance/web/playwright.config.mjs --workers 1 --retries 0 --forbid-only",
+  "screenshots": [],
+  "cases": [
+    {
+      "id": "API-1",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-2",
+      "requirements": [
+        "FR-30",
+        "NFR-12"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-3",
+      "requirements": [
+        "FR-30",
+        "FR-29"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-4",
+      "requirements": [
+        "FR-30"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-5",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-6",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-7",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-8",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-9",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-10",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-11",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-12",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-13",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    },
+    {
+      "id": "API-14",
+      "requirements": [
+        "FR-22"
+      ],
+      "passed": false,
+      "failure": "not executed",
+      "durationMs": null
+    }
+  ]
+}

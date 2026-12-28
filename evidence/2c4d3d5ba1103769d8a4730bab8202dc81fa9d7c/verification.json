@@ -1,0 +1,1360 @@
+{
+  "method": "acceptance-test",
+  "verdict": "ACCEPTED",
+  "baseline": "d8688e6c6fc4e3b5d6e5953472e68690d04e822c",
+  "candidate": "2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c",
+  "sources": [
+    "src/ExpenseSplitter.Web/AdapterOptions.cs",
+    "src/ExpenseSplitter.Web/BodyReader.cs",
+    "src/ExpenseSplitter.Web/DotnetHost.cs",
+    "src/ExpenseSplitter.Web/EngineRunner.cs",
+    "src/ExpenseSplitter.Web/ErrorDocument.cs",
+    "src/ExpenseSplitter.Web/Program.cs",
+    "src/ExpenseSplitter.Web/RequestRouter.cs",
+    "src/ExpenseSplitter.Web/WebServer.cs",
+    "src/ExpenseSplitter.Web/wwwroot/app.css",
+    "src/ExpenseSplitter.Web/wwwroot/app.js",
+    "src/ExpenseSplitter.Web/wwwroot/favicon.svg",
+    "src/ExpenseSplitter.Web/wwwroot/index.html"
+  ],
+  "engineModified": false,
+  "tools": {
+    "node": "v24.21.0",
+    "docker": "Docker version 29.8.2, build 7fc2dff",
+    "git": "git version 2.47.1.windows.2"
+  },
+  "sandbox": {
+    "engine": "docker",
+    "sdkImage": "mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+    "runtimeImage": "mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d",
+    "user": "1654:1654",
+    "network": "none",
+    "rootFileSystem": "read-only",
+    "capabilities": "all dropped",
+    "hostEnvironment": "not passed",
+    "mounts": "build: temporary export of baseline project files, the baseline engine and candidate sources (read-write); run: build output (read-only)",
+    "web": {
+      "playwrightImage": "mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199",
+      "playwrightVersion": "1.66.1",
+      "app": "runtime image, same hardening, network none, build output read-only",
+      "tester": "Playwright image, network namespace of the app container (loopback only), read-only, non-root, no capabilities; suite and node_modules read-only, results directory writable"
+    }
+  },
+  "build": {
+    "command": "docker run --name expense-factory-dbb18fd8cb509d16 --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-verify-hVtSyi,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter/ExpenseSplitter.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 3590
+  },
+  "webBuild": {
+    "command": "docker run --name expense-factory-905275310135284a --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 2g --pids-limit 512 --tmpfs /tmp:exec,size=1g --env HOME=/tmp --env DOTNET_CLI_HOME=/tmp --env NUGET_PACKAGES=/tmp/nuget --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 --env DOTNET_GENERATE_ASPNET_CERTIFICATE=false --env MSBUILDDISABLENODEREUSE=1 --env UseSharedCompilation=false --mount type=bind,source=%USERPROFILE%\\AppData\\Local\\Temp\\expense-factory-verify-web-Lcro9X,target=/work --workdir /work mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 dotnet build src/ExpenseSplitter.Web/ExpenseSplitter.Web.csproj -c Release -o /work/out --nologo -v q -p:UseSharedCompilation=false",
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 4763
+  },
+  "caseCommand": "run --name <per-case> --interactive --rm --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1654:1654 --cpus 2 --memory 512m --pids-limit 128 --tmpfs /tmp:size=64m --env HOME=/tmp --env DOTNET_EnableDiagnostics=0 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --mount type=bind,source=<build-output>,target=/app,readonly --workdir /tmp mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d dotnet /app/ExpenseSplitter.dll",
+  "summary": {
+    "expected": 98,
+    "total": 98,
+    "executed": 98,
+    "passed": 98,
+    "failed": 0,
+    "console": {
+      "expected": 84,
+      "executed": 84,
+      "passed": 84
+    },
+    "web": {
+      "expected": 14,
+      "executed": 14,
+      "passed": 14,
+      "verdict": "ACCEPTED",
+      "problems": []
+    }
+  },
+  "cases": [
+    {
+      "id": "AC-1",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 326,
+      "stdout": "{\"total\":1000,\"participants\":[{\"id\":1,\"paid\":1000,\"share\":500,\"balance\":500},{\"id\":2,\"paid\":0,\"share\":500,\"balance\":-500}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-2",
+      "requirements": [
+        "FR-2",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 339,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-3",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 355,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":34,\"balance\":-34},{\"id\":2,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":3,\"paid\":100,\"share\":33,\"balance\":67}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-4",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 329,
+      "stdout": "{\"total\":11,\"participants\":[{\"id\":10,\"paid\":0,\"share\":4,\"balance\":-4},{\"id\":20,\"paid\":0,\"share\":4,\"balance\":-4},{\"id\":30,\"paid\":11,\"share\":3,\"balance\":8}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-5",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 341,
+      "stdout": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":0,\"share\":1,\"balance\":-1},{\"id\":2,\"paid\":2,\"share\":1,\"balance\":1},{\"id\":3,\"paid\":0,\"share\":0,\"balance\":0}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-6",
+      "requirements": [
+        "FR-3",
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 336,
+      "stdout": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":1,\"share\":1,\"balance\":0},{\"id\":2,\"paid\":1,\"share\":1,\"balance\":0}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-7",
+      "requirements": [
+        "FR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 372,
+      "stdout": "{\"total\":4,\"participants\":[{\"id\":9,\"paid\":0,\"share\":2,\"balance\":-2},{\"id\":10,\"paid\":0,\"share\":1,\"balance\":-1},{\"id\":100,\"paid\":4,\"share\":1,\"balance\":3}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-8",
+      "requirements": [
+        "FR-3",
+        "FR-5",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 362,
+      "stdout": "{\"total\":250,\"participants\":[{\"id\":7,\"paid\":250,\"share\":250,\"balance\":0}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-9",
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 358,
+      "stdout": "{\"total\":0,\"participants\":[{\"id\":1,\"paid\":0,\"share\":0,\"balance\":0},{\"id\":2,\"paid\":0,\"share\":0,\"balance\":0}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-10",
+      "requirements": [
+        "FR-11",
+        "FR-10"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 322,
+      "stdout": "{\"total\":1781,\"participants\":[{\"id\":4,\"paid\":1001,\"share\":297,\"balance\":704},{\"id\":8,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":15,\"paid\":777,\"share\":297,\"balance\":480},{\"id\":16,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":23,\"paid\":0,\"share\":297,\"balance\":-297},{\"id\":42,\"paid\":3,\"share\":296,\"balance\":-293}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-11",
+      "requirements": [
+        "NFR-4",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 341,
+      "stdout": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387904,\"balance\":4611686018427387903},{\"id\":2,\"paid\":0,\"share\":4611686018427387903,\"balance\":-4611686018427387903}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-12",
+      "requirements": [
+        "NFR-1",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 346,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-13",
+      "requirements": [
+        "NFR-2",
+        "FR-10",
+        "FR-11"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 326,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-14",
+      "requirements": [
+        "FR-6",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 336,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"DUPLICATE_PARTICIPANT\",\"message\":\"Participant ID 1 appears more than once.\"}}\n"
+    },
+    {
+      "id": "AC-15",
+      "requirements": [
+        "FR-7",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 318,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_PAYER\",\"message\":\"Payer ID 3 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-16",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 296,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"NON_POSITIVE_EXPENSE\",\"message\":\"Expense amount 0 is not greater than zero.\"}}\n"
+    },
+    {
+      "id": "AC-17",
+      "requirements": [
+        "FR-8",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 328,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"NON_POSITIVE_EXPENSE\",\"message\":\"Expense amount -50 is not greater than zero.\"}}\n"
+    },
+    {
+      "id": "AC-18",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 303,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"The input is not a single valid JSON document.\"}}\n"
+    },
+    {
+      "id": "AC-19",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 373,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"The input is not a single valid JSON document.\"}}\n"
+    },
+    {
+      "id": "AC-20",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 360,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"The input is not a single valid JSON document.\"}}\n"
+    },
+    {
+      "id": "AC-21",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 328,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"The document must be an object.\"}}\n"
+    },
+    {
+      "id": "AC-22",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 314,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"The document is missing the property expenses.\"}}\n"
+    },
+    {
+      "id": "AC-23",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 343,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"The document contains an unknown property.\"}}\n"
+    },
+    {
+      "id": "AC-24",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 352,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].amount must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-25",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 334,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].amount must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-26",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 312,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].amount must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-27",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 330,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"participants[0] must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-28",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 314,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"The document contains the property participants more than once.\"}}\n"
+    },
+    {
+      "id": "AC-29",
+      "requirements": [
+        "FR-9",
+        "NFR-4",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 363,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"OUT_OF_RANGE\",\"message\":\"expenses[0].amount is outside the signed 64-bit range.\"}}\n"
+    },
+    {
+      "id": "AC-30",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 330,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"NO_PARTICIPANTS\",\"message\":\"At least one participant is required.\"}}\n"
+    },
+    {
+      "id": "AC-31",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 312,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_PARTICIPANT_ID\",\"message\":\"Participant ID 0 is less than 1.\"}}\n"
+    },
+    {
+      "id": "AC-32",
+      "requirements": [
+        "NFR-4",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 347,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"TOTAL_OVERFLOW\",\"message\":\"The total of all expenses exceeds the signed 64-bit maximum.\"}}\n"
+    },
+    {
+      "id": "AC-33",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 325,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"The program takes no command-line arguments.\"}}\n"
+    },
+    {
+      "id": "AC-34",
+      "requirements": [
+        "FR-6",
+        "FR-7",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 328,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"DUPLICATE_PARTICIPANT\",\"message\":\"Participant ID 1 appears more than once.\"}}\n"
+    },
+    {
+      "id": "AC-35",
+      "requirements": [
+        "FR-7",
+        "FR-8",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 300,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_PAYER\",\"message\":\"Payer ID 9 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-36",
+      "requirements": [
+        "FR-1",
+        "FR-3",
+        "FR-10",
+        "FR-11",
+        "FR-14",
+        "FR-15"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 344,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":300,\"balance\":600},{\"id\":2,\"paid\":300,\"share\":450,\"balance\":-150},{\"id\":3,\"paid\":0,\"share\":450,\"balance\":-450}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-37",
+      "requirements": [
+        "FR-1",
+        "FR-10",
+        "FR-11",
+        "FR-14",
+        "FR-16"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 340,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":34,\"balance\":-34},{\"id\":2,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":3,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":4,\"paid\":100,\"share\":0,\"balance\":100}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-38",
+      "requirements": [
+        "FR-11",
+        "FR-16"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 345,
+      "stdout": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":1,\"share\":2,\"balance\":-1},{\"id\":2,\"paid\":1,\"share\":0,\"balance\":1}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-39",
+      "requirements": [
+        "FR-14",
+        "FR-16",
+        "NFR-7"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 348,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":34,\"balance\":-34},{\"id\":2,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":3,\"paid\":100,\"share\":33,\"balance\":67}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-40",
+      "requirements": [
+        "NFR-2",
+        "NFR-5"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 351,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":300,\"balance\":600},{\"id\":2,\"paid\":300,\"share\":450,\"balance\":-150},{\"id\":3,\"paid\":0,\"share\":450,\"balance\":-450}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-41",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 317,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"EMPTY_SPLIT\",\"message\":\"A split must list at least one participant.\"}}\n"
+    },
+    {
+      "id": "AC-42",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 334,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_SPLIT_PARTICIPANT\",\"message\":\"Split participant ID 3 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-43",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 318,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"DUPLICATE_SPLIT_PARTICIPANT\",\"message\":\"Participant ID 2 appears more than once in a split.\"}}\n"
+    },
+    {
+      "id": "AC-44",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 339,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split.type must be \\u0022equal\\u0022 or \\u0022weighted\\u0022.\"}}\n"
+    },
+    {
+      "id": "AC-45",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 309,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split must not have the property weights with this type.\"}}\n"
+    },
+    {
+      "id": "AC-46",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 315,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split must be an object.\"}}\n"
+    },
+    {
+      "id": "AC-47",
+      "requirements": [
+        "FR-9",
+        "NFR-7",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 332,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split contains an unknown property.\"}}\n"
+    },
+    {
+      "id": "AC-48",
+      "requirements": [
+        "FR-9",
+        "NFR-4",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 320,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"OUT_OF_RANGE\",\"message\":\"expenses[0].split.participants[1] is outside the signed 64-bit range.\"}}\n"
+    },
+    {
+      "id": "AC-49",
+      "requirements": [
+        "FR-6",
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 341,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"DUPLICATE_PARTICIPANT\",\"message\":\"Participant ID 1 appears more than once.\"}}\n"
+    },
+    {
+      "id": "AC-50",
+      "requirements": [
+        "FR-7",
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 340,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_PAYER\",\"message\":\"Payer ID 9 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-51",
+      "requirements": [
+        "FR-7",
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 338,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_SPLIT_PARTICIPANT\",\"message\":\"Split participant ID 2 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-52",
+      "requirements": [
+        "NFR-4",
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 333,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"TOTAL_OVERFLOW\",\"message\":\"The total of all expenses exceeds the signed 64-bit maximum.\"}}\n"
+    },
+    {
+      "id": "AC-53",
+      "requirements": [
+        "FR-9",
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 372,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[1].amount must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-54",
+      "requirements": [
+        "FR-1",
+        "FR-10",
+        "FR-11",
+        "FR-13"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 348,
+      "stdout": "{\"total\":1000,\"participants\":[{\"id\":1,\"paid\":1000,\"share\":200,\"balance\":800},{\"id\":2,\"paid\":0,\"share\":400,\"balance\":-400},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-55",
+      "requirements": [
+        "FR-11",
+        "FR-13",
+        "FR-16"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 343,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":100,\"share\":14,\"balance\":86},{\"id\":2,\"paid\":0,\"share\":29,\"balance\":-29},{\"id\":3,\"paid\":0,\"share\":57,\"balance\":-57}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-56",
+      "requirements": [
+        "FR-11",
+        "FR-16",
+        "NFR-5"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 327,
+      "stdout": "{\"total\":10,\"participants\":[{\"id\":5,\"paid\":0,\"share\":5,\"balance\":-5},{\"id\":6,\"paid\":0,\"share\":3,\"balance\":-3},{\"id\":7,\"paid\":10,\"share\":2,\"balance\":8}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-57",
+      "requirements": [
+        "FR-13",
+        "FR-16",
+        "NFR-7"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 355,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":34,\"balance\":-34},{\"id\":2,\"paid\":0,\"share\":33,\"balance\":-33},{\"id\":3,\"paid\":100,\"share\":33,\"balance\":67}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-58",
+      "requirements": [
+        "FR-1",
+        "FR-3",
+        "FR-10",
+        "FR-11",
+        "FR-13",
+        "FR-14",
+        "FR-15"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 332,
+      "stdout": "{\"total\":1304,\"participants\":[{\"id\":1,\"paid\":1003,\"share\":327,\"balance\":676},{\"id\":2,\"paid\":200,\"share\":276,\"balance\":-76},{\"id\":3,\"paid\":101,\"share\":351,\"balance\":-250},{\"id\":4,\"paid\":0,\"share\":350,\"balance\":-350}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-59",
+      "requirements": [
+        "NFR-2",
+        "NFR-5"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 381,
+      "stdout": "{\"total\":1304,\"participants\":[{\"id\":1,\"paid\":1003,\"share\":327,\"balance\":676},{\"id\":2,\"paid\":200,\"share\":276,\"balance\":-76},{\"id\":3,\"paid\":101,\"share\":351,\"balance\":-250},{\"id\":4,\"paid\":0,\"share\":350,\"balance\":-350}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-60",
+      "requirements": [
+        "FR-11",
+        "NFR-4",
+        "NFR-6"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 363,
+      "stdout": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387903,\"balance\":4611686018427387904},{\"id\":2,\"paid\":0,\"share\":4611686018427387904,\"balance\":-4611686018427387904}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-61",
+      "requirements": [
+        "FR-11",
+        "FR-16",
+        "NFR-6"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 319,
+      "stdout": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":3458764513820540928,\"balance\":5764607523034234879},{\"id\":2,\"paid\":0,\"share\":5764607523034234879,\"balance\":-5764607523034234879}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-62",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 314,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"EMPTY_SPLIT\",\"message\":\"A split must list at least one participant.\"}}\n"
+    },
+    {
+      "id": "AC-63",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 338,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"DUPLICATE_SPLIT_PARTICIPANT\",\"message\":\"Participant ID 1 appears more than once in a split.\"}}\n"
+    },
+    {
+      "id": "AC-64",
+      "requirements": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 326,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_SPLIT_PARTICIPANT\",\"message\":\"Split participant ID 3 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-65",
+      "requirements": [
+        "FR-18",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 336,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_WEIGHT\",\"message\":\"Weight 0 of participant ID 1 is less than 1.\"}}\n"
+    },
+    {
+      "id": "AC-66",
+      "requirements": [
+        "FR-18",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 356,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_WEIGHT\",\"message\":\"Weight -1 of participant ID 1 is less than 1.\"}}\n"
+    },
+    {
+      "id": "AC-67",
+      "requirements": [
+        "FR-18",
+        "NFR-6",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 355,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"WEIGHT_OVERFLOW\",\"message\":\"The weights of a split add up to more than the signed 64-bit maximum.\"}}\n"
+    },
+    {
+      "id": "AC-68",
+      "requirements": [
+        "FR-18",
+        "NFR-4",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 366,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"OUT_OF_RANGE\",\"message\":\"expenses[0].split.weights[0].weight is outside the signed 64-bit range.\"}}\n"
+    },
+    {
+      "id": "AC-69",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 368,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split is missing the property weights.\"}}\n"
+    },
+    {
+      "id": "AC-70",
+      "requirements": [
+        "FR-9",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 340,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"expenses[0].split.weights[0].weight must be an integer.\"}}\n"
+    },
+    {
+      "id": "AC-71",
+      "requirements": [
+        "FR-17",
+        "FR-18",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 312,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_WEIGHT\",\"message\":\"Weight 0 of participant ID 1 is less than 1.\"}}\n"
+    },
+    {
+      "id": "AC-72",
+      "requirements": [
+        "FR-10",
+        "FR-12",
+        "FR-19"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 367,
+      "stdout": "{\"total\":1200,\"participants\":[{\"id\":1,\"paid\":900,\"share\":400,\"balance\":500},{\"id\":2,\"paid\":300,\"share\":400,\"balance\":-100},{\"id\":3,\"paid\":0,\"share\":400,\"balance\":-400}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":100},{\"from\":3,\"to\":1,\"amount\":400}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-73",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 354,
+      "stdout": "{\"total\":400,\"participants\":[{\"id\":1,\"paid\":300,\"share\":100,\"balance\":200},{\"id\":2,\"paid\":100,\"share\":100,\"balance\":0},{\"id\":3,\"paid\":0,\"share\":100,\"balance\":-100},{\"id\":4,\"paid\":0,\"share\":100,\"balance\":-100}],\"settlements\":[{\"from\":3,\"to\":1,\"amount\":100},{\"from\":4,\"to\":1,\"amount\":100}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-74",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 376,
+      "stdout": "{\"total\":300,\"participants\":[{\"id\":1,\"paid\":150,\"share\":100,\"balance\":50},{\"id\":2,\"paid\":150,\"share\":100,\"balance\":50},{\"id\":3,\"paid\":0,\"share\":100,\"balance\":-100}],\"settlements\":[{\"from\":3,\"to\":1,\"amount\":50},{\"from\":3,\"to\":2,\"amount\":50}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-75",
+      "requirements": [
+        "FR-10",
+        "FR-12",
+        "FR-14",
+        "FR-19",
+        "FR-20"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 334,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":30,\"balance\":-30},{\"id\":2,\"paid\":0,\"share\":70,\"balance\":-70},{\"id\":3,\"paid\":60,\"share\":0,\"balance\":60},{\"id\":4,\"paid\":40,\"share\":0,\"balance\":40}],\"settlements\":[{\"from\":1,\"to\":3,\"amount\":30},{\"from\":2,\"to\":3,\"amount\":30},{\"from\":2,\"to\":4,\"amount\":40}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-76",
+      "requirements": [
+        "NFR-1",
+        "NFR-2",
+        "NFR-5"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 327,
+      "stdout": "{\"total\":100,\"participants\":[{\"id\":1,\"paid\":0,\"share\":30,\"balance\":-30},{\"id\":2,\"paid\":0,\"share\":70,\"balance\":-70},{\"id\":3,\"paid\":60,\"share\":0,\"balance\":60},{\"id\":4,\"paid\":40,\"share\":0,\"balance\":40}],\"settlements\":[{\"from\":1,\"to\":3,\"amount\":30},{\"from\":2,\"to\":3,\"amount\":30},{\"from\":2,\"to\":4,\"amount\":40}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-77",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 332,
+      "stdout": "{\"total\":2,\"participants\":[{\"id\":1,\"paid\":1,\"share\":1,\"balance\":0},{\"id\":2,\"paid\":1,\"share\":1,\"balance\":0}],\"settlements\":[]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-78",
+      "requirements": [
+        "FR-10",
+        "FR-19"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 334,
+      "stdout": "{\"total\":250,\"participants\":[{\"id\":7,\"paid\":250,\"share\":250,\"balance\":0}],\"settlements\":[]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-79",
+      "requirements": [
+        "NFR-4",
+        "FR-20"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 320,
+      "stdout": "{\"total\":9223372036854775807,\"participants\":[{\"id\":1,\"paid\":9223372036854775807,\"share\":4611686018427387904,\"balance\":4611686018427387903},{\"id\":2,\"paid\":0,\"share\":4611686018427387903,\"balance\":-4611686018427387903}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":4611686018427387903}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-80",
+      "requirements": [
+        "FR-21",
+        "NFR-7"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 353,
+      "stdout": "{\"total\":1000,\"participants\":[{\"id\":1,\"paid\":1000,\"share\":500,\"balance\":500},{\"id\":2,\"paid\":0,\"share\":500,\"balance\":-500}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-81",
+      "requirements": [
+        "FR-9",
+        "FR-21",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 344,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"INVALID_SCHEMA\",\"message\":\"settle must be true or false.\"}}\n"
+    },
+    {
+      "id": "AC-82",
+      "requirements": [
+        "FR-21",
+        "NFR-3",
+        "FR-7"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 311,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_PAYER\",\"message\":\"Payer ID 2 is not a participant.\"}}\n"
+    },
+    {
+      "id": "AC-83",
+      "requirements": [
+        "FR-12",
+        "FR-20",
+        "FR-13"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 0,
+      "durationMs": 341,
+      "stdout": "{\"total\":1304,\"participants\":[{\"id\":1,\"paid\":1003,\"share\":327,\"balance\":676},{\"id\":2,\"paid\":200,\"share\":276,\"balance\":-76},{\"id\":3,\"paid\":101,\"share\":351,\"balance\":-250},{\"id\":4,\"paid\":0,\"share\":350,\"balance\":-350}],\"settlements\":[{\"from\":2,\"to\":1,\"amount\":76},{\"from\":3,\"to\":1,\"amount\":250},{\"from\":4,\"to\":1,\"amount\":350}]}\n",
+      "stderr": ""
+    },
+    {
+      "id": "AC-84",
+      "requirements": [
+        "FR-17",
+        "FR-18",
+        "NFR-3"
+      ],
+      "passed": true,
+      "failure": null,
+      "exitCode": 2,
+      "durationMs": 321,
+      "stdout": "",
+      "stderr": "{\"error\":{\"code\":\"UNKNOWN_SPLIT_PARTICIPANT\",\"message\":\"Split participant ID 3 is not a participant.\"}}\n"
+    },
+    {
+      "id": "API-1",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 81
+    },
+    {
+      "id": "API-2",
+      "requirements": [
+        "FR-30",
+        "NFR-12"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 53
+    },
+    {
+      "id": "API-3",
+      "requirements": [
+        "FR-30",
+        "FR-29"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 46
+    },
+    {
+      "id": "API-4",
+      "requirements": [
+        "FR-30"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 43
+    },
+    {
+      "id": "API-5",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 59
+    },
+    {
+      "id": "API-6",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 3
+    },
+    {
+      "id": "API-7",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 15
+    },
+    {
+      "id": "API-8",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 23
+    },
+    {
+      "id": "API-9",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 20
+    },
+    {
+      "id": "API-10",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 5
+    },
+    {
+      "id": "API-11",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 105
+    },
+    {
+      "id": "API-12",
+      "requirements": [
+        "NFR-9"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 58
+    },
+    {
+      "id": "API-13",
+      "requirements": [
+        "FR-30",
+        "NFR-8"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 233
+    },
+    {
+      "id": "API-14",
+      "requirements": [
+        "FR-22"
+      ],
+      "passed": true,
+      "failure": null,
+      "durationMs": 88
+    }
+  ]
+}

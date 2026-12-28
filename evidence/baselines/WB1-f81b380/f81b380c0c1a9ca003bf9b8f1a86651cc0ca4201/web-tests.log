@@ -1,0 +1,3 @@
+docker: Error response from daemon: joining network namespace of container: No such container: expense-factory-app-52f1f97933942a77
+
+Run 'docker run --help' for more information

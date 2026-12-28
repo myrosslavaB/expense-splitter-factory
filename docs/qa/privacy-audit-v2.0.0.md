@@ -36,3 +36,7 @@ Decide on P-1 and P-2 before pushing any branch or tag. Options:
 1. Publish only a fresh history, for example a squashed export of the `v2.0.0` tree with a neutral author identity, and keep this repository private as the audit record.
 2. Rewrite history (for example with `git filter-repo`) to replace the path in the three `preflight.json` blobs and the author identity. This changes every commit SHA, including the approved baselines and the SHAs named in the evidence, so the evidence would need to be re-linked.
 3. Publish as is, accepting the user name in old preflight files and the work email in commit metadata.
+
+## Addendum, 2026-12-28 (after the W-S1 factory run)
+
+**P-3.** `evidence/runs/2026-12-28T13-30-56-520Z/attempt-1.log` (the S3 run log, committed in `b68b460`) contains the Windows user name in Claude Code's encoded project-folder form (`C--Users-<name>-AppData-...`), which the sanitizer did not match. The sanitizer now replaces this form with `C--Users-<user>`, and the current copy of the file is sanitized. The earlier blob stays in history, like P-1; the options above apply to it as well. No other tracked file contains the user name.

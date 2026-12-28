@@ -1,0 +1,146 @@
+{
+  "runId": "2026-12-28T14-47-55-208Z",
+  "startedAt": "2026-12-28T14:47:55.208Z",
+  "method": "acceptance-test",
+  "slice": "add-web-adapter",
+  "maker": "claude-code",
+  "checker": "codex",
+  "sandbox": {
+    "engine": "docker",
+    "sdkImage": "mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+    "runtimeImage": "mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d",
+    "user": "1654:1654",
+    "network": "none",
+    "rootFileSystem": "read-only",
+    "capabilities": "all dropped",
+    "hostEnvironment": "not passed",
+    "mounts": "build: temporary export of baseline project files, the baseline engine and candidate sources (read-write); run: build output (read-only)",
+    "web": {
+      "playwrightImage": "mcr.microsoft.com/playwright@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199",
+      "playwrightVersion": "1.66.1",
+      "app": "runtime image, same hardening, network none, build output read-only",
+      "tester": "Playwright image, network namespace of the app container (loopback only), read-only, non-root, no capabilities; suite and node_modules read-only, results directory writable"
+    }
+  },
+  "baseline": "d8688e6c6fc4e3b5d6e5953472e68690d04e822c",
+  "maxAttempts": 3,
+  "outcome": "ATTEMPTS_EXHAUSTED",
+  "attempts": [
+    {
+      "attempt": 1,
+      "agent": {
+        "command": "%USERPROFILE%\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.358\\30b9c0b19dc4\\claude.exe --print --restricted --safe-mode --strict-mcp-config --disable-slash-commands --no-chrome --no-session-persistence --tools Read,Write,Edit,Glob,Grep --permission-mode acceptEdits --permission-prompts none --output-format stream-json --verbose",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 360704
+      },
+      "candidate": "6fe49e8ea2271572dde510e9074adfe755474810",
+      "result": "UNIT_TESTS_FAILED",
+      "summary": {
+        "expected": 98,
+        "total": 98,
+        "executed": 98,
+        "passed": 98,
+        "failed": 0,
+        "console": {
+          "expected": 84,
+          "executed": 84,
+          "passed": 84
+        },
+        "web": {
+          "expected": 14,
+          "executed": 14,
+          "passed": 14,
+          "verdict": "ACCEPTED",
+          "problems": []
+        }
+      },
+      "unitTests": {
+        "passed": false,
+        "total": 75,
+        "failed": 1
+      }
+    },
+    {
+      "attempt": 2,
+      "agent": {
+        "command": "%USERPROFILE%\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.358\\30b9c0b19dc4\\claude.exe --print --restricted --safe-mode --strict-mcp-config --disable-slash-commands --no-chrome --no-session-persistence --tools Read,Write,Edit,Glob,Grep --permission-mode acceptEdits --permission-prompts none --output-format stream-json --verbose",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 15107
+      },
+      "candidate": "670e19d7cd3a3a70cd2bcf469c6cef75516d1bcc",
+      "result": "REVIEW_CHANGES_REQUESTED",
+      "summary": {
+        "expected": 98,
+        "total": 98,
+        "executed": 98,
+        "passed": 98,
+        "failed": 0,
+        "console": {
+          "expected": 84,
+          "executed": 84,
+          "passed": 84
+        },
+        "web": {
+          "expected": 14,
+          "executed": 14,
+          "passed": 14,
+          "verdict": "ACCEPTED",
+          "problems": []
+        }
+      },
+      "unitTests": {
+        "passed": true,
+        "total": 75,
+        "failed": 0
+      },
+      "review": {
+        "status": "CHANGES_REQUESTED",
+        "blocking": 2
+      }
+    },
+    {
+      "attempt": 3,
+      "agent": {
+        "command": "%USERPROFILE%\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\claude-code\\2.1.358\\30b9c0b19dc4\\claude.exe --print --restricted --safe-mode --strict-mcp-config --disable-slash-commands --no-chrome --no-session-persistence --tools Read,Write,Edit,Glob,Grep --permission-mode acceptEdits --permission-prompts none --output-format stream-json --verbose",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 135434
+      },
+      "candidate": "2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c",
+      "result": "REVIEW_CHANGES_REQUESTED",
+      "summary": {
+        "expected": 98,
+        "total": 98,
+        "executed": 98,
+        "passed": 98,
+        "failed": 0,
+        "console": {
+          "expected": 84,
+          "executed": 84,
+          "passed": 84
+        },
+        "web": {
+          "expected": 14,
+          "executed": 14,
+          "passed": 14,
+          "verdict": "ACCEPTED",
+          "problems": []
+        }
+      },
+      "unitTests": {
+        "passed": true,
+        "total": 81,
+        "failed": 0
+      },
+      "review": {
+        "status": "CHANGES_REQUESTED",
+        "blocking": 1
+      }
+    }
+  ],
+  "branch": "factory/2026-12-28T14-47-55-208Z",
+  "finishedAt": "2026-12-28T15:00:05.273Z",
+  "durationMs": 730065
+}

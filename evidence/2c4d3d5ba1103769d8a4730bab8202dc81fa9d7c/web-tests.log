@@ -1,0 +1,18 @@
+
+Running 14 tests using 1 worker
+
+[1/14] [chromium] › api.spec.mjs:50:1 › API-1: POST AC-83 input returns the engine output unchanged
+[2/14] [chromium] › api.spec.mjs:54:1 › API-2: POST AC-1 input returns the v1 output without settlements
+[3/14] [chromium] › api.spec.mjs:60:1 › API-3: an engine error document is returned with 422
+[4/14] [chromium] › api.spec.mjs:66:1 › API-4: malformed JSON is reported by the engine as INVALID_JSON
+[5/14] [chromium] › api.spec.mjs:70:1 › API-5: request bodies are limited to 64 KiB
+[6/14] [chromium] › api.spec.mjs:82:1 › API-6: only application/json is accepted
+[7/14] [chromium] › api.spec.mjs:86:1 › API-7: other methods on /api/calculate get 405 with Allow: POST
+[8/14] [chromium] › api.spec.mjs:95:1 › API-8: no execution, factory or evidence endpoints exist
+[9/14] [chromium] › api.spec.mjs:103:1 › API-9: no traversal, build output, hidden files or directory listings
+[10/14] [chromium] › api.spec.mjs:116:1 › API-10: listens on 127.0.0.1 only and refuses foreign Host headers
+[11/14] [chromium] › api.spec.mjs:132:1 › API-11: cross-origin POST is refused
+[12/14] [chromium] › api.spec.mjs:138:1 › API-12: security headers on pages and API responses
+[13/14] [chromium] › api.spec.mjs:153:1 › API-13: concurrent requests get identical engine results
+[14/14] [chromium] › api.spec.mjs:158:1 › API-14: GET and HEAD of the page
+  14 passed (1.6s)

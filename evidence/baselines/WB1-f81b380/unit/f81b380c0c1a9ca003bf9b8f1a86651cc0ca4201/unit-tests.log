@@ -1,0 +1,60 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.59
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+PASS AppTests.AcceptsEscapedPropertyName
+PASS AppTests.AcceptsSplitInAnyPropertyOrder
+PASS AppTests.AcceptsWeightedSplitInAnyPropertyOrder
+PASS AppTests.RejectsArgumentsBeforeInput
+PASS AppTests.RejectsIntegersOutsideRange
+PASS AppTests.RejectsInvalidExpenses
+PASS AppTests.RejectsInvalidJson
+PASS AppTests.RejectsInvalidParticipants
+PASS AppTests.RejectsInvalidSettle
+PASS AppTests.RejectsInvalidSplitParticipants
+PASS AppTests.RejectsInvalidUtf8InsideString
+PASS AppTests.RejectsInvalidWeights
+PASS AppTests.RejectsNonIntegers
+PASS AppTests.RejectsWrongSplitStructure
+PASS AppTests.RejectsWrongStructure
+PASS AppTests.RejectsWrongWeightedSplitStructure
+PASS AppTests.ReportsFirstErrorInValidationOrder
+PASS AppTests.ReportsFirstSplitErrorInValidationOrder
+PASS AppTests.ReportsFirstWeightErrorInValidationOrder
+PASS AppTests.TreatsDeepNestingAsSchemaError
+PASS AppTests.TreatsLoneSurrogateNameAsSchemaError
+PASS AppTests.ValidatesInputWhenSettlementIsRequested
+PASS AppTests.WritesResultDocument
+PASS AppTests.WritesSettlementsOnlyWhenRequested
+PASS SettlerTests.CarriesOutstandingAmountsAcrossTransfers
+PASS SettlerTests.MovesToNextPairWhenBothReachZero
+PASS SettlerTests.OmitsSettlementsUnlessRequested
+PASS SettlerTests.ReturnsNoTransfersWhenAllBalancesAreZero
+PASS SettlerTests.SettlesMaximumAmounts
+PASS SettlerTests.SettlesOneDebtorWithSeveralCreditors
+PASS SettlerTests.SettlesSeveralDebtorsWithOneCreditor
+PASS SettlerTests.SkipsZeroBalances
+PASS SplitterTests.AcceptsNoExpenses
+PASS SplitterTests.AcceptsSingleParticipant
+PASS SplitterTests.AllocatesMaximumAmountExactly
+PASS SplitterTests.BreaksRemainderTiesByLowestId
+PASS SplitterTests.CombinesPoolWithEqualAndWeightedSplits
+PASS SplitterTests.CombinesPoolWithSplitExpense
+PASS SplitterTests.GivesRemainderToLowestIds
+PASS SplitterTests.GivesSplitRemainderToLowestListedIds
+PASS SplitterTests.GivesWeightedUnitsToLargestRemainders
+PASS SplitterTests.HandlesMaximumTotal
+PASS SplitterTests.HandlesMaximumTotalWithSplit
+PASS SplitterTests.HandlesTotalSmallerThanGroup
+PASS SplitterTests.OrdersIdsNumerically
+PASS SplitterTests.PoolsUnsplitExpensesAroundSplitExpense
+PASS SplitterTests.RoundsEachSplitExpenseOnItsOwn
+PASS SplitterTests.SplitsCombinedTotalOnce
+PASS SplitterTests.SplitsEvenly
+PASS SplitterTests.SplitsInProportionToWeights
+PASS SplitterTests.SumsSeveralExpensesPerPayer
+PASS SplitterTests.TreatsEqualWeightsAsEqualSplit
+UNIT_TESTS total=52 failed=0

@@ -1,0 +1,3 @@
+docker: Error response from daemon: cannot join network namespace of a non running container: container expense-factory-app-fe6e7fb4ecd95cd2 is exited
+
+Run 'docker run --help' for more information
