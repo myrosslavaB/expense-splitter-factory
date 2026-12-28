@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { MAKER_TOOLS, claudeArgs, codexReviewArgs } from "./agents.mjs";
-import { APP_DIR, APP_PROJECT, METHOD, TEST_DIR, TEST_HARNESS, TEST_PROJECT, cleanup, collectSources, git, integrityViolations, listTree, runProcess, tempDir } from "./lib.mjs";
+import { APP_DIR, APP_PROJECT, METHOD, SANDBOX, TEST_DIR, TEST_HARNESS, TEST_PROJECT, cleanup, sandboxBuildArgs, sandboxExecArgs, collectSources, git, integrityViolations, listTree, runProcess, tempDir } from "./lib.mjs";
 import { reviewCandidate } from "./review.mjs";
 import { runFactory } from "./run.mjs";
 import { checkCase, parseExact, runCases } from "./verify.mjs";
@@ -84,6 +84,28 @@ test("Codex reviewer runs read-only in a fresh context", () => {
   assert.equal(args[args.indexOf("--sandbox") + 1], "read-only");
   for (const flag of ["--ignore-user-config", "--ignore-rules", "--no-subagents", "--ephemeral", "shell_tool"]) assert.ok(args.includes(flag));
   assert.ok(!args.some((a) => a.includes("dangerously") || a === "resume"));
+});
+
+test("candidate code is built and run only in a hardened Docker sandbox", () => {
+  const build = sandboxBuildArgs({ name: "n", hostDir: "C:/tmp/work", project: APP_PROJECT });
+  const run = sandboxExecArgs({ name: "n", outDir: "C:/tmp/work/out", dll: "ExpenseSplitter.dll", args: ["--x"] });
+  for (const all of [build, run]) {
+    const args = all.slice(0, all.findIndex((a) => a.startsWith("mcr.microsoft.com/")));
+    assert.equal(args[0], "run");
+    assert.equal(args[args.indexOf("--network") + 1], "none");
+    assert.equal(args[args.indexOf("--pull") + 1], "never");
+    assert.equal(args[args.indexOf("--cap-drop") + 1], "ALL");
+    assert.equal(args[args.indexOf("--user") + 1], SANDBOX.user);
+    for (const flag of ["--rm", "--read-only", "no-new-privileges", "--memory", "--pids-limit"]) assert.ok(args.includes(flag));
+    assert.ok(!args.some((a) => /--privileged|docker\.sock|--env-file|^--volume$|^-v$|^host$/.test(a)));
+    const mounts = args.filter((_, i) => args[i - 1] === "--mount");
+    assert.equal(mounts.length, 1);
+    assert.ok(!args.some((a, i) => args[i - 1] === "--env" && !/^[A-Za-z_]+=/.test(a)));
+  }
+  assert.ok(build.includes(SANDBOX.sdkImage) && SANDBOX.sdkImage.includes("@sha256:"));
+  assert.ok(run.includes(SANDBOX.runtimeImage) && SANDBOX.runtimeImage.includes("@sha256:"));
+  assert.match(run[run.indexOf("--mount") + 1], /target=\/app,readonly$/);
+  assert.deepEqual(run.slice(-3), ["dotnet", "/app/ExpenseSplitter.dll", "--x"]);
 });
 
 test("only maker C# sources are imported", () => {

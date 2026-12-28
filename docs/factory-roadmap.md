@@ -52,5 +52,5 @@ Install the complete Project Factory lifecycle and adapt its gates to .NET:
 ## 9. Stronger isolation and review
 
 - Run the implementation agent inside a container with only its workspace mounted.
-- Build and run candidates in containers without network access and with resource limits.
+- Done: candidates are built and run in Docker containers without network access and with resource limits (see FAC-4 in `docs/factory-requirements.md`).
 - Extend the Codex review into multi-reviewer gates with adversarial verification of findings.

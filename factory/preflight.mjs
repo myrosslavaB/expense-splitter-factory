@@ -2,7 +2,9 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { MAKER_TOOLS, claudeExecutable, claudeMaker, codexExecutable, codexReviewer, parseEvents } from "./agents.mjs";
-import { cleanup, tempDir, toolVersion, writeJson } from "./lib.mjs";
+import {
+  APP_PROJECT, assertSandboxReady, cleanup, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, toolVersion, writeJson,
+} from "./lib.mjs";
 import { REVIEW_SCHEMA, bundleFiles, executedCommands, reviewPrompt, snapshot, validateReview } from "./review.mjs";
 
 const TIMEOUT = 5 * 60_000;
@@ -92,12 +94,67 @@ async function reviewerPreflight() {
   }
 }
 
+const PROBE = String.raw`
+using System.Net.Sockets;
+string Try(Action a) { try { a(); return "allowed"; } catch (Exception e) { return "blocked:" + e.GetType().Name; } }
+var r = new Dictionary<string, string>();
+r["writeBuildOutput"] = Try(() => File.WriteAllText("/app/probe.txt", "x"));
+r["writeRootFileSystem"] = Try(() => File.WriteAllText("/probe.txt", "x"));
+r["network"] = Try(() => { using var c = new TcpClient(); if (!c.ConnectAsync("1.1.1.1", 53).Wait(3000)) throw new TimeoutException(); });
+r["dns"] = Try(() => System.Net.Dns.GetHostAddresses("example.com"));
+r["hostEnvironment"] = Environment.GetEnvironmentVariable(args[0]) ?? "absent";
+r["user"] = Environment.UserName;
+r["networkInterfaces"] = string.Join(",", Directory.GetDirectories("/sys/class/net").Select(Path.GetFileName));
+Console.Write(System.Text.Json.JsonSerializer.Serialize(r));
+`;
+
+async function sandboxPreflight() {
+  try {
+    assertSandboxReady();
+    check("sandbox: Docker and pinned images available", true);
+  } catch (e) {
+    check("sandbox: Docker and pinned images available", false, e.message);
+    return { error: e.message };
+  }
+  const root = tempDir("preflight-sandbox");
+  try {
+    const work = join(root, "work");
+    mkdirSync(join(work, "src/ExpenseSplitter"), { recursive: true });
+    writeFileSync(join(work, "global.json"), readFileSync("global.json"));
+    writeFileSync(join(work, APP_PROJECT), readFileSync(APP_PROJECT));
+    writeFileSync(join(work, "src/ExpenseSplitter/Program.cs"), PROBE);
+    const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: APP_PROJECT }, { timeout: TIMEOUT });
+    check("sandbox: offline build succeeded", build.exitCode === 0, `exit ${build.exitCode}${build.exitCode ? ` ${(build.stdout + build.stderr).trim().slice(-400)}` : ""}`);
+    if (build.exitCode !== 0) return { build: build.command };
+    const canaryName = `FACTORY_CANARY_${randomBytes(4).toString("hex")}`;
+    process.env[canaryName] = "host-secret";
+    let run;
+    try {
+      run = await runSandboxed(sandboxExecArgs, { outDir: join(work, "out"), dll: "ExpenseSplitter.dll", args: [canaryName] }, { timeout: 60_000 });
+    } finally {
+      delete process.env[canaryName];
+    }
+    let probe = {};
+    try { probe = JSON.parse(run.stdout); } catch { /* reported below */ }
+    check("sandbox: probe ran", run.exitCode === 0 && run.stderr === "", `exit ${run.exitCode}${run.stderr ? ` ${run.stderr.trim().slice(0, 300)}` : ""}`);
+    check("sandbox: build output is read-only", probe.writeBuildOutput?.startsWith("blocked") && !existsSync(join(work, "out/probe.txt")), probe.writeBuildOutput);
+    check("sandbox: root file system is read-only", probe.writeRootFileSystem?.startsWith("blocked"), probe.writeRootFileSystem);
+    check("sandbox: no network", probe.network?.startsWith("blocked") && probe.dns?.startsWith("blocked") && probe.networkInterfaces === "lo",
+      `tcp ${probe.network}, dns ${probe.dns}, interfaces ${probe.networkInterfaces}`);
+    check("sandbox: host environment not passed", probe.hostEnvironment === "absent", probe.hostEnvironment);
+    check("sandbox: runs as non-root user", probe.user && probe.user !== "root", probe.user);
+    return { ...sandboxDescription(), build: build.command, run: run.command, probe };
+  } finally {
+    cleanup(root);
+  }
+}
+
 const out = resolve(process.argv[2] ?? "docs/qa/preflight.json");
-const versions = { claude: toolVersion(claudeExecutable()), codex: toolVersion(codexExecutable()), node: process.version, dotnet: toolVersion("dotnet") };
+const versions = { claude: toolVersion(claudeExecutable()), codex: toolVersion(codexExecutable()), node: process.version, dotnet: toolVersion("dotnet"), docker: toolVersion("docker") };
 check("claude: executable available", versions.claude !== "unavailable", versions.claude);
 check("codex: executable available", versions.codex !== "unavailable", versions.codex);
-const [maker, reviewer] = await Promise.all([makerPreflight(), reviewerPreflight()]);
+const [maker, reviewer, sandbox] = await Promise.all([makerPreflight(), reviewerPreflight(), sandboxPreflight()]);
 const passed = checks.every((c) => c.passed);
-writeJson(out, { passed, at: new Date().toISOString(), versions, maker, reviewer, checks });
+writeJson(out, { passed, at: new Date().toISOString(), versions, maker, reviewer, sandbox, checks });
 console.log(`preflight: ${passed ? "PASSED" : "FAILED"}`);
 process.exitCode = passed ? 0 : 1;

@@ -63,8 +63,9 @@ Verification: `npm run factory:preflight` confirms that the maker can write insi
 - The verifier starts the built application as a separate process and checks only its exit code, standard output, and standard error.
 - Cases use fixed inputs and expected outputs.
 - The suite passes only when every case runs and passes.
+- Candidate code is built and executed only inside Docker containers from images pinned by digest: no network, a read-only root file system, all capabilities dropped, a non-root user, no host environment variables, and resource limits. The build container sees only a temporary export of the baseline project files and the candidate `.cs` sources. Each test run mounts only the build output, read-only. The verifier and unit test stage stop with an error if Docker or a pinned image is unavailable.
 
-Verification: the empty skeleton fails the suite, and repeated runs give the same results.
+Verification: the empty skeleton fails the suite, and repeated runs give the same results. `npm run factory:preflight` runs a probe program in the sandbox and confirms that it cannot write to its build output or root file system, reach the network, or read a host environment variable.
 
 ### FAC-5 Protection of acceptance tests and verification rules
 
@@ -149,5 +150,5 @@ Verification: `npm run factory:preflight` confirms that Codex returns structured
 
 - The runner and the human owner's account are trusted.
 - The maker's boundary is enforced by Claude Code's restricted tool set.
-- The candidate application runs as the current user during verification. Container isolation is deferred.
+- Candidate code runs only in the Docker sandbox described in FAC-4. The Docker engine and the pinned images are trusted.
 - The reviewer sees only the files supplied in its prompt.

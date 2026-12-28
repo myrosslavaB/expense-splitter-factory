@@ -3,10 +3,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  APP_DIR, APP_PROJECT, METHOD, TIMEOUTS, cleanup, exportTree, parseArgs, resolveSha, runProcess, tempDir, toolVersion, writeJson,
+  APP_DIR, APP_PROJECT, METHOD, TIMEOUTS, assertSandboxReady, cleanup, exportTree, parseArgs, resolveSha, runSandboxed,
+  sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, toolVersion, writeJson,
 } from "./lib.mjs";
-
-const BUILD_ENV = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1", MSBUILDDISABLENODEREUSE: "1", UseSharedCompilation: "false" };
 
 // Parse JSON while keeping integers exact.
 export function parseExact(text) {
@@ -68,6 +67,7 @@ export async function runCases(cases, invoke) {
       passed: !failure,
       failure,
       exitCode: first.exitCode,
+      durationMs: first.durationMs,
       stdout: first.stdout.slice(0, 2000),
       stderr: first.stderr.slice(0, 2000),
     });
@@ -80,19 +80,17 @@ export async function verify({ repo, baseline, candidate, evidenceRoot }) {
   const suite = JSON.parse(readFileSync(join(here, "acceptance/cases.json"), "utf8"));
   if (suite.method !== METHOD || !suite.cases?.length) throw new Error("acceptance suite is missing or empty");
 
+  assertSandboxReady();
   const work = tempDir("verify");
   try {
     exportTree(repo, baseline, ["global.json", APP_PROJECT], work);
     const sources = exportTree(repo, candidate, [APP_DIR], work, (p) => p.endsWith(".cs"));
     const outDir = join(work, "out");
-    const build = await runProcess("dotnet", ["build", APP_PROJECT, "-c", "Release", "-o", outDir, "--nologo", "-v", "q"], {
-      cwd: work, timeout: TIMEOUTS.build, env: BUILD_ENV,
-    });
+    const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: APP_PROJECT }, { timeout: TIMEOUTS.build });
     let cases = [];
     if (build.exitCode === 0 && !build.timedOut) {
-      const dll = join(outDir, "ExpenseSplitter.dll");
       cases = await runCases(suite.cases, (input, args) =>
-        runProcess("dotnet", [dll, ...args], { cwd: work, input, timeout: TIMEOUTS.case, env: BUILD_ENV }));
+        runSandboxed(sandboxExecArgs, { outDir, dll: "ExpenseSplitter.dll", args }, { input, timeout: TIMEOUTS.case }));
     }
     const passed = cases.filter((c) => c.passed).length;
     const accepted = cases.length === suite.cases.length && passed === cases.length;
@@ -102,8 +100,10 @@ export async function verify({ repo, baseline, candidate, evidenceRoot }) {
       baseline,
       candidate,
       sources,
-      tools: { node: process.version, dotnet: toolVersion("dotnet"), git: toolVersion("git") },
-      build: { command: `dotnet build ${APP_PROJECT} -c Release`, exitCode: build.exitCode, timedOut: build.timedOut },
+      tools: { node: process.version, docker: toolVersion("docker"), git: toolVersion("git") },
+      sandbox: sandboxDescription(),
+      build: { command: build.command, exitCode: build.exitCode, timedOut: build.timedOut, durationMs: build.durationMs },
+      caseCommand: sandboxExecArgs({ name: "<per-case>", outDir: "<build-output>", dll: "ExpenseSplitter.dll" }).join(" "),
       summary: { total: suite.cases.length, executed: cases.length, passed, failed: cases.length - passed },
       cases,
     };

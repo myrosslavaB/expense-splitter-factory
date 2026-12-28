@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
@@ -208,6 +209,81 @@ export function parseArgs(argv) {
 export function writeJson(path, data) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+// Candidate code is built and executed only inside Docker containers.
+// Images are pinned by digest; containers get no network, no host environment,
+// a read-only root file system, and only a temporary export of the candidate.
+export const SANDBOX = {
+  sdkImage: "mcr.microsoft.com/dotnet/sdk@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60",
+  runtimeImage: "mcr.microsoft.com/dotnet/runtime@sha256:5248d1fe87c7a74753b99db96a1509850cd22329285e614a2b58a21956ab785d",
+  user: "1654:1654",
+};
+
+const HARDENING = [
+  "--rm", "--pull", "never", "--network", "none", "--read-only", "--cap-drop", "ALL",
+  "--security-opt", "no-new-privileges", "--user", SANDBOX.user, "--cpus", "2",
+];
+
+const BUILD_VARS = {
+  HOME: "/tmp", DOTNET_CLI_HOME: "/tmp", NUGET_PACKAGES: "/tmp/nuget", DOTNET_CLI_TELEMETRY_OPTOUT: "1",
+  DOTNET_NOLOGO: "1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1", DOTNET_GENERATE_ASPNET_CERTIFICATE: "false",
+  MSBUILDDISABLENODEREUSE: "1", UseSharedCompilation: "false",
+};
+
+const envArgs = (vars) => Object.entries(vars).flatMap(([k, v]) => ["--env", `${k}=${v}`]);
+const bind = (source, target, readonly) => ["--mount", `type=bind,source=${source},target=${target}${readonly ? ",readonly" : ""}`];
+
+// Build a project inside the SDK container. Only `hostDir` (a temporary export) is mounted, read-write.
+export function sandboxBuildArgs({ name, hostDir, project }) {
+  return [
+    "run", "--name", name, ...HARDENING, "--memory", "2g", "--pids-limit", "512",
+    "--tmpfs", "/tmp:exec,size=1g", ...envArgs(BUILD_VARS), ...bind(hostDir, "/work", false), "--workdir", "/work",
+    SANDBOX.sdkImage,
+    "dotnet", "build", project, "-c", "Release", "-o", "/work/out", "--nologo", "-v", "q", "-p:UseSharedCompilation=false",
+  ];
+}
+
+// Run a built assembly inside the runtime container. The build output is mounted read-only.
+export function sandboxExecArgs({ name, outDir, dll, args = [] }) {
+  return [
+    "run", "--name", name, "--interactive", ...HARDENING, "--memory", "512m", "--pids-limit", "128",
+    "--tmpfs", "/tmp:size=64m", ...envArgs({ HOME: "/tmp", DOTNET_EnableDiagnostics: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1" }),
+    ...bind(outDir, "/app", true), "--workdir", "/tmp",
+    SANDBOX.runtimeImage, "dotnet", `/app/${dll}`, ...args,
+  ];
+}
+
+// Run a docker command; remove the container if it outlives the timeout.
+export async function runSandboxed(makeArgs, params, { input = "", timeout }) {
+  const name = `expense-factory-${randomBytes(8).toString("hex")}`;
+  const result = await runProcess("docker", makeArgs({ ...params, name }), { input, timeout });
+  if (result.timedOut) spawnSync("docker", ["rm", "--force", name], { stdio: "ignore" });
+  return result;
+}
+
+// Fail closed when Docker or a pinned image is unavailable.
+export function assertSandboxReady() {
+  for (const image of [SANDBOX.sdkImage, SANDBOX.runtimeImage]) {
+    const r = spawnSync("docker", ["image", "inspect", "--format", "{{.Id}}", image], { encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`sandbox image unavailable: ${image}. Run docker pull ${image}. ${(r.stderr ?? "").trim()}`);
+  }
+  const info = spawnSync("docker", ["info", "--format", "{{.OSType}}"], { encoding: "utf8" });
+  if (info.status !== 0 || info.stdout.trim() !== "linux") throw new Error("Docker with a Linux engine is required for the sandbox");
+}
+
+export function sandboxDescription() {
+  return {
+    engine: "docker",
+    sdkImage: SANDBOX.sdkImage,
+    runtimeImage: SANDBOX.runtimeImage,
+    user: SANDBOX.user,
+    network: "none",
+    rootFileSystem: "read-only",
+    capabilities: "all dropped",
+    hostEnvironment: "not passed",
+    mounts: "build: temporary export of baseline project files and candidate .cs sources (read-write); run: build output (read-only)",
+  };
 }
 
 export function toolVersion(command) {

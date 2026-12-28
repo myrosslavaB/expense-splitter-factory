@@ -63,8 +63,8 @@ expense-splitter/
    2. Run Claude Code in that workspace with a 15-minute timeout.
    3. Check that protected files still match the baseline.
    4. Import only `.cs` files and commit them on the candidate branch.
-   5. Verify the candidate commit with `acceptance-test`.
-   6. Run the candidate's unit tests.
+   5. Verify the candidate commit with `acceptance-test`. The build and every case run in the Docker sandbox.
+   6. Run the candidate's unit tests in the Docker sandbox.
    7. Run a read-only Codex review of the candidate.
    8. Write evidence under `evidence/<candidate-sha>/`.
    9. Stop on success. Otherwise pass the failure summary to the next attempt.
@@ -91,5 +91,6 @@ The defective candidate is derived from the accepted candidate so that the only 
 - Claude Code works in a temporary directory outside the repository, with file tools confined to that directory and no shell access.
 - Only C# source files return from that directory.
 - Verification uses the acceptance tests and verifier stored in the baseline Git commit.
+- Candidate code is built and run only in Docker containers from images pinned by digest. The containers have no network, a read-only root file system, no capabilities, a non-root user, and no host environment. Builds see only a temporary export. Test runs see only the build output, read-only.
 - Codex reviews a supplied copy of the candidate with no shell execution.
 - Any change to protected files in the repository stops the run.

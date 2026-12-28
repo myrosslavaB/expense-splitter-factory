@@ -4,14 +4,13 @@ import { pathToFileURL } from "node:url";
 import { claudeMaker } from "./agents.mjs";
 import {
   APP_DIR, APP_PROJECT, MAX_ATTEMPTS, METHOD, SOURCE_DIRS, TEST_DIR, TEST_HARNESS, TEST_PROJECT, TIMEOUTS,
-  cleanup, collectSources, commitCandidate, exportTree, git, integrityViolations, isMakerSource, parseArgs,
-  resolveSha, runProcess, tempDir, writeJson,
+  assertSandboxReady, cleanup, collectSources, commitCandidate, exportTree, git, integrityViolations, isMakerSource, parseArgs,
+  resolveSha, runSandboxed, sandboxBuildArgs, sandboxDescription, sandboxExecArgs, tempDir, writeJson,
 } from "./lib.mjs";
 import { BLOCKING, reviewCandidate } from "./review.mjs";
 import { verifyFromBaseline } from "./verify.mjs";
 
 const FIXED_FILES = ["global.json", APP_PROJECT, TEST_PROJECT, TEST_HARNESS];
-const BUILD_ENV = { ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1", MSBUILDDISABLENODEREUSE: "1", UseSharedCompilation: "false" };
 
 export function makerPrompt(attempt, feedback) {
   return [
@@ -26,17 +25,16 @@ export function makerPrompt(attempt, feedback) {
 }
 
 export async function runUnitTests({ repo, baseline, candidate, evidenceRoot }) {
+  assertSandboxReady();
   const work = tempDir("unit");
   try {
     exportTree(repo, baseline, FIXED_FILES, work);
     exportTree(repo, candidate, SOURCE_DIRS, work, isMakerSource);
     const out = join(work, "out");
-    const build = await runProcess("dotnet", ["build", TEST_PROJECT, "-c", "Release", "-o", out, "--nologo", "-v", "q"], {
-      cwd: work, timeout: TIMEOUTS.build, env: BUILD_ENV,
-    });
+    const build = await runSandboxed(sandboxBuildArgs, { hostDir: work, project: TEST_PROJECT }, { timeout: TIMEOUTS.build });
     let result = build;
     if (build.exitCode === 0 && !build.timedOut) {
-      result = await runProcess("dotnet", [join(out, "ExpenseSplitter.Tests.dll")], { cwd: work, timeout: TIMEOUTS.unit, env: BUILD_ENV });
+      result = await runSandboxed(sandboxExecArgs, { outDir: out, dll: "ExpenseSplitter.Tests.dll" }, { timeout: TIMEOUTS.unit });
     }
     const m = result.stdout.match(/UNIT_TESTS total=(\d+) failed=(\d+)/);
     const total = m ? Number(m[1]) : 0;
@@ -46,7 +44,12 @@ export async function runUnitTests({ repo, baseline, candidate, evidenceRoot }) 
     mkdirSync(dir, { recursive: true });
     const log = `${build.stdout}${build.stderr}${result === build ? "" : result.stdout + result.stderr}`;
     writeFileSync(join(dir, "unit-tests.log"), log);
-    const report = { baseline, candidate, passed, total, failed, exitCode: result.exitCode, timedOut: result.timedOut };
+    const report = {
+      baseline, candidate, passed, total, failed, exitCode: result.exitCode, timedOut: result.timedOut,
+      sandbox: sandboxDescription(),
+      build: { command: build.command, exitCode: build.exitCode, timedOut: build.timedOut, durationMs: build.durationMs },
+      run: result === build ? null : { command: result.command, exitCode: result.exitCode, timedOut: result.timedOut, durationMs: result.durationMs },
+    };
     writeJson(join(dir, "unit-tests.json"), report);
     return { ...report, log };
   } finally {
@@ -66,11 +69,14 @@ export async function runFactory({
   repo, baseline, agent = claudeMaker, verifier = verifyFromBaseline, unitTests = runUnitTests, review = reviewCandidate,
   evidenceRoot = join(repo, "evidence"), agentTimeout = TIMEOUTS.agent, log = console.log,
 }) {
-  const runId = new Date().toISOString().replace(/[:.]/g, "-");
-  const record = { runId, method: METHOD, maker: "claude-code", checker: "codex", baseline, maxAttempts: MAX_ATTEMPTS, outcome: null, attempts: [] };
+  const started = new Date();
+  const runId = started.toISOString().replace(/[:.]/g, "-");
+  const record = { runId, startedAt: started.toISOString(), method: METHOD, maker: "claude-code", checker: "codex", sandbox: sandboxDescription(), baseline, maxAttempts: MAX_ATTEMPTS, outcome: null, attempts: [] };
   const finish = (outcome, detail) => {
     record.outcome = outcome;
     if (detail) record.detail = detail;
+    record.finishedAt = new Date().toISOString();
+    record.durationMs = Date.now() - started.getTime();
     writeJson(join(evidenceRoot, "runs", `${runId}.json`), record);
     log(`factory: ${outcome}${detail ? ` (${detail})` : ""}`);
     return record;
@@ -132,7 +138,12 @@ export async function runFactory({
       parent = candidate;
       entry.candidate = candidate;
 
-      const report = await verifier({ repo, baseline, candidate, evidenceRoot });
+      let report;
+      try {
+        report = await verifier({ repo, baseline, candidate, evidenceRoot });
+      } catch (e) {
+        return finish("VERIFIER_FAILED", e.message);
+      }
       entry.result = report.verdict;
       entry.summary = report.summary;
       if (report.verdict !== "ACCEPTED") {
@@ -140,7 +151,12 @@ export async function runFactory({
         continue;
       }
 
-      const unit = await unitTests({ repo, baseline, candidate, evidenceRoot });
+      let unit;
+      try {
+        unit = await unitTests({ repo, baseline, candidate, evidenceRoot });
+      } catch (e) {
+        return finish("VERIFIER_FAILED", e.message);
+      }
       entry.unitTests = { passed: unit.passed, total: unit.total, failed: unit.failed };
       if (!unit.passed) {
         entry.result = "UNIT_TESTS_FAILED";
