@@ -150,62 +150,131 @@ internal static class StaticFileReader
     private static extern int UnixOpenAt(
         SafeFileHandle directory, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int flags);
 
-    // Windows: the web root and the file are opened without following a link at their last component. Then the
-    // actual location of the opened file, as reported for its handle, must be the requested one below the
-    // actual location of the opened web root. A link at any directory in between gives another location.
+    // Windows: as on Unix, each component is opened relative to the handle of its already opened parent
+    // directory. A link is opened as itself, never followed, and is refused before anything below it is opened.
+    // CreateFile can't open relative to a handle, so NtCreateFile is used below the web root.
 
-    private const uint GenericRead = 0x80000000;
     private const uint FileReadAttributes = 0x80;
+    private const uint FileTraverse = 0x20;
+    private const uint Synchronize = 0x00100000;
+    private const uint FileGenericRead = 0x00120089;
     private const uint ShareAll = 0x7;
     private const uint OpenExisting = 3;
     private const uint BackupSemantics = 0x02000000;
+
+    // The value is the same for CreateFile (flag) and NtCreateFile (create option).
     private const uint OpenReparsePoint = 0x00200000;
-    private const int MaxWindowsPath = 32_768;
+
+    private const uint NtOpenExisting = 1;
+    private const uint NtDirectoryFile = 0x1;
+    private const uint NtSynchronousIo = 0x20;
+    private const uint NtNonDirectoryFile = 0x40;
+    private const uint CaseInsensitive = 0x40;
 
     private static SafeFileHandle? OpenOnWindows(string root, string[] segments)
     {
-        using var rootHandle = CreateFile(
-            root, FileReadAttributes, ShareAll, 0, OpenExisting, BackupSemantics | OpenReparsePoint, 0);
-        if (rootHandle.IsInvalid || File.GetAttributes(rootHandle).HasFlag(FileAttributes.ReparsePoint))
+        // A colon would select an alternate data stream.
+        if (segments.Any(segment => segment.Contains(':')))
             return null;
 
-        var relative = string.Join('\\', segments);
-        var file = CreateFile(
-            Path.Combine(root, relative), GenericRead, ShareAll, 0, OpenExisting, OpenReparsePoint, 0);
+        var current = CreateFile(root, FileReadAttributes | FileTraverse, ShareAll, 0, OpenExisting,
+            BackupSemantics | OpenReparsePoint, 0);
         try
         {
-            if (!file.IsInvalid)
+            for (var i = 0; i < segments.Length && IsRealDirectory(current); i++)
             {
-                var expected = GetFinalPath(rootHandle).TrimEnd('\\') + '\\' + relative;
-                if (GetFinalPath(file).Equals(expected, StringComparison.OrdinalIgnoreCase))
-                    return file;
+                var isFile = i == segments.Length - 1;
+                var next = OpenRelative(current, segments[i], isFile);
+                current.Dispose();
+                current = next;
+
+                // The caller checks the attributes of the file itself.
+                if (isFile && !current.IsInvalid)
+                    return current;
             }
         }
         catch
         {
-            file.Dispose();
+            current.Dispose();
             throw;
         }
 
-        file.Dispose();
+        current.Dispose();
         return null;
     }
 
-    private static string GetFinalPath(SafeFileHandle handle)
+    private static bool IsRealDirectory(SafeFileHandle handle) =>
+        !handle.IsInvalid
+        && (File.GetAttributes(handle) & (FileAttributes.ReparsePoint | FileAttributes.Directory))
+            == FileAttributes.Directory;
+
+    /// <summary>
+    /// Opens one entry of an opened directory without following a link. The handle is invalid on failure.
+    /// </summary>
+    private static SafeFileHandle OpenRelative(SafeFileHandle directory, string name, bool isFile)
     {
-        var buffer = new char[MaxWindowsPath];
-        var length = GetFinalPathNameByHandle(handle, buffer, (uint)buffer.Length, 0);
-        if (length == 0 || length >= buffer.Length)
-            throw new IOException("The location of an opened file could not be determined.");
-        return new string(buffer, 0, (int)length);
+        var nameBuffer = Marshal.StringToHGlobalUni(name);
+        nint nameStruct = 0;
+        try
+        {
+            var byteLength = checked((ushort)(name.Length * sizeof(char)));
+            nameStruct = Marshal.AllocHGlobal(Marshal.SizeOf<UnicodeString>());
+            Marshal.StructureToPtr(
+                new UnicodeString { Length = byteLength, MaximumLength = byteLength, Buffer = nameBuffer },
+                nameStruct, fDeleteOld: false);
+
+            // The caller disposes the directory handle only after this method has returned.
+            var attributes = new ObjectAttributes
+            {
+                Length = Marshal.SizeOf<ObjectAttributes>(),
+                RootDirectory = directory.DangerousGetHandle(),
+                ObjectName = nameStruct,
+                Attributes = CaseInsensitive,
+            };
+            var status = NtCreateFile(
+                out var handle,
+                isFile ? FileGenericRead : FileReadAttributes | FileTraverse | Synchronize,
+                ref attributes, out _, 0, 0, ShareAll, NtOpenExisting,
+                (isFile ? NtNonDirectoryFile : NtDirectoryFile) | NtSynchronousIo | OpenReparsePoint, 0, 0);
+            if (status >= 0)
+                return new SafeFileHandle(handle, ownsHandle: true);
+            return new SafeFileHandle(-1, ownsHandle: false);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(nameStruct);
+            Marshal.FreeHGlobal(nameBuffer);
+        }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct UnicodeString
+    {
+        public ushort Length;
+        public ushort MaximumLength;
+        public nint Buffer;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ObjectAttributes
+    {
+        public int Length;
+        public nint RootDirectory;
+        public nint ObjectName;
+        public uint Attributes;
+        public nint SecurityDescriptor;
+        public nint SecurityQualityOfService;
+    }
+
+    private readonly record struct IoStatusBlock(nint Status, nint Information);
 
     [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern SafeFileHandle CreateFile(
         string path, uint access, uint share, nint securityAttributes, uint disposition, uint flags, nint template);
 
-    [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", CharSet = CharSet.Unicode,
-        ExactSpelling = true)]
-    private static extern uint GetFinalPathNameByHandle(
-        SafeFileHandle handle, [Out] char[] path, uint length, uint flags);
+    [DllImport("ntdll.dll", ExactSpelling = true)]
+    private static extern int NtCreateFile(
+        out nint handle, uint access, ref ObjectAttributes attributes, out IoStatusBlock ioStatus,
+        nint allocationSize, uint fileAttributes, uint share, uint disposition, uint options,
+        nint extendedAttributes, uint extendedAttributesLength);
 }

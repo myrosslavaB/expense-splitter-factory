@@ -297,6 +297,35 @@ public static class RequestRouterTests
     }
 
     [UnitTest]
+    public static void ChecksEveryDirectoryOfANestedPathWhileOpening()
+    {
+        WithWebRoot(root =>
+        {
+            var outer = Path.Combine(root, "a");
+            var file = Path.Combine(outer, "b", "c", "page.html");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, "nested");
+            var content = StaticFileReader.Read(file, root);
+            Check.True(content is not null, "Expected the nested file.");
+            Check.Equal("nested", Encoding.UTF8.GetString(content!));
+
+            // The outermost directory becomes a link; everything below it is real.
+            var outside = Path.Combine(CreateOutside(root), "a");
+            Directory.Move(outer, outside);
+            CreateLink(() => Directory.CreateSymbolicLink(outer, outside));
+            Check.True(File.Exists(file), "Expected the file to be reachable through the link.");
+            Check.True(StaticFileReader.Read(file, root) is null, "Expected the outermost link to be refused.");
+
+            // A link in the middle of the path.
+            Directory.Delete(outer);
+            Directory.CreateDirectory(outer);
+            CreateLink(() => Directory.CreateSymbolicLink(Path.Combine(outer, "b"), Path.Combine(outside, "b")));
+            Check.True(File.Exists(file), "Expected the file to be reachable through the link.");
+            Check.True(StaticFileReader.Read(file, root) is null, "Expected the middle link to be refused.");
+        });
+    }
+
+    [UnitTest]
     public static void RefusesWebRootReplacedByALinkAfterRouting()
     {
         WithWebRoot(root =>
@@ -481,6 +510,16 @@ public static class BodyReaderTests
             CancellationToken.None).GetAwaiter().GetResult();
         Check.True(body is null, "Expected rejection.");
         Check.Equal(0L, stream.Position);
+    }
+
+    [UnitTest]
+    public static void StopsReadingAtTheFirstByteOverTheLimit()
+    {
+        using var stream = new MemoryStream(new byte[BodyReader.MaxBodyBytes * 2]);
+        var body = BodyReader.ReadLimitedAsync(stream, -1, BodyReader.MaxBodyBytes, CancellationToken.None)
+            .GetAwaiter().GetResult();
+        Check.True(body is null, "Expected rejection.");
+        Check.Equal(BodyReader.MaxBodyBytes + 1L, stream.Position);
     }
 
     [UnitTest]
