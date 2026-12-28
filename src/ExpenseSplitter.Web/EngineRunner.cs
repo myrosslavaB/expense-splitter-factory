@@ -24,14 +24,17 @@ internal sealed record EngineResult(EngineOutcome Outcome, byte[] Body);
 /// Runs the unchanged console engine as a child process: the fixed .NET host with the engine DLL
 /// as its only argument, no shell, the request body on standard input, and a timeout.
 /// </summary>
-internal sealed class EngineRunner(string hostPath, string enginePath, TimeSpan timeout)
+internal sealed class EngineRunner(string? hostPath, string enginePath, TimeSpan timeout)
 {
-    public string HostPath { get; } = hostPath;
+    /// <summary>The fixed .NET host, or null when it is unavailable (then no process is ever started).</summary>
+    public string? HostPath { get; } = string.IsNullOrEmpty(hostPath) ? null : hostPath;
     public string EnginePath { get; } = enginePath;
     public TimeSpan Timeout { get; } = timeout;
 
     public ProcessStartInfo CreateStartInfo()
     {
+        if (HostPath is null)
+            throw new InvalidOperationException("The .NET host is unavailable.");
         var startInfo = new ProcessStartInfo(HostPath)
         {
             UseShellExecute = false,
@@ -48,6 +51,10 @@ internal sealed class EngineRunner(string hostPath, string enginePath, TimeSpan 
 
     public async Task<EngineResult> RunAsync(byte[] input)
     {
+        // Fail closed: without the fixed host nothing is started.
+        if (HostPath is null)
+            return new EngineResult(EngineOutcome.Failure, []);
+
         Process process;
         try
         {

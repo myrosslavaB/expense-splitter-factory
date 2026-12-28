@@ -189,12 +189,15 @@ internal sealed class WebServer(int port, string webRoot, EngineRunner engine)
         }
     }
 
-    private static async Task ServeFileAsync(
+    private async Task ServeFileAsync(
         HttpListenerResponse response, string filePath, string contentType, bool sendBody)
     {
         byte[] content;
         try
         {
+            // Re-check every path component right before reading, so a link created after routing is refused.
+            if (!RequestRouter.IsContainedFile(filePath, webRoot))
+                throw new IOException("The file is not inside the web root.");
             content = await File.ReadAllBytesAsync(filePath);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

@@ -19,10 +19,14 @@ internal static class WebProgram
         var baseDirectory = AppContext.BaseDirectory;
         var webRoot = Path.Combine(baseDirectory, "wwwroot");
         var enginePath = Path.Combine(baseDirectory, "ExpenseSplitter.dll");
-        var hostPath = DotnetHost.Resolve(
-            Environment.ProcessPath,
-            Environment.GetEnvironmentVariable("DOTNET_HOST_PATH"),
-            RuntimeEnvironment.GetRuntimeDirectory());
+        var hostPath = DotnetHost.Resolve(Environment.ProcessPath, RuntimeEnvironment.GetRuntimeDirectory());
+        if (hostPath is null)
+        {
+            // Fail closed: without the .NET host that runs the adapter, no engine process is ever started
+            // and every calculation is answered with 502 ENGINE_FAILURE.
+            Console.Error.WriteLine(
+                "Warning: the .NET host that runs the adapter could not be found; calculations are disabled.");
+        }
 
         var engine = new EngineRunner(hostPath, enginePath, EngineTimeout);
         var server = new WebServer(options.Port, webRoot, engine);

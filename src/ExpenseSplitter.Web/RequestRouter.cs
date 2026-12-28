@@ -129,30 +129,81 @@ internal static class RequestRouter
         if (!ContentTypes.ContainsKey(extension))
             return null;
 
-        var root = Path.GetFullPath(webRoot);
-        if (!root.EndsWith(Path.DirectorySeparatorChar))
-            root += Path.DirectorySeparatorChar;
+        return ResolveContained(webRoot, segments);
+    }
 
-        var parts = new string[segments.Length + 1];
-        parts[0] = root;
-        segments.CopyTo(parts, 1);
-        var full = Path.GetFullPath(Path.Combine(parts));
-        if (!full.StartsWith(root, StringComparison.Ordinal))
-            return null;
-
+    /// <summary>
+    /// Re-checks, immediately before a file is read, that <paramref name="filePath"/> still lies inside
+    /// <paramref name="webRoot"/> through real directories only.
+    /// </summary>
+    public static bool IsContainedFile(string filePath, string webRoot)
+    {
         try
         {
-            var info = new FileInfo(full);
-            if (!info.Exists || info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            var root = NormalizeRoot(webRoot);
+            var full = Path.GetFullPath(filePath);
+            if (!full.StartsWith(root, StringComparison.Ordinal) || full.Length == root.Length)
+                return false;
+            var segments = full[root.Length..].Split(Path.DirectorySeparatorChar);
+            return ResolveContained(webRoot, segments) == full;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
+                                      or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Walks from the web root through every path component. Each intermediate component must be an
+    /// existing real directory and the last one an existing real file; a symbolic link, junction or other
+    /// reparse point anywhere below the web root is refused, so no component can lead outside it.
+    /// </summary>
+    private static string? ResolveContained(string webRoot, string[] segments)
+    {
+        try
+        {
+            var root = NormalizeRoot(webRoot);
+            if (!Directory.Exists(root))
                 return null;
+
+            var current = root.TrimEnd(Path.DirectorySeparatorChar);
+            for (var i = 0; i < segments.Length; i++)
+            {
+                var segment = segments[i];
+                if (segment.Length == 0 || segment == "." || segment == ".."
+                    || segment.IndexOfAny([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar]) >= 0)
+                    return null;
+
+                current = Path.Combine(current, segment);
+                var full = Path.GetFullPath(current);
+                if (!full.StartsWith(root, StringComparison.Ordinal) || full != current)
+                    return null;
+
+                FileSystemInfo info = i == segments.Length - 1 ? new FileInfo(current) : new DirectoryInfo(current);
+                if (!info.Exists || info.LinkTarget is not null
+                    || info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    return null;
+                var isDirectory = info.Attributes.HasFlag(FileAttributes.Directory);
+                if (isDirectory != (i < segments.Length - 1))
+                    return null;
+            }
+
+            return current;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
                                       or NotSupportedException)
         {
             return null;
         }
+    }
 
-        return full;
+    private static string NormalizeRoot(string webRoot)
+    {
+        var root = Path.GetFullPath(webRoot);
+        if (!root.EndsWith(Path.DirectorySeparatorChar))
+            root += Path.DirectorySeparatorChar;
+        return root;
     }
 
     private static bool IsSafeSegment(string segment)

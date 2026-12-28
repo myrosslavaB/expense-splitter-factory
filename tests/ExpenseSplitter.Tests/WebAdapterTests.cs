@@ -163,6 +163,65 @@ public static class RequestRouterTests
     }
 
     [UnitTest]
+    public static void RefusesLinksInAnyPathComponent()
+    {
+        WithWebRoot(root =>
+        {
+            var parent = Path.GetDirectoryName(root)!;
+            var outside = Path.Combine(parent, "outside");
+            Directory.CreateDirectory(outside);
+            File.WriteAllText(Path.Combine(outside, "secret.html"), "secret");
+            File.WriteAllText(Path.Combine(outside, "secret.js"), "secret");
+
+            var linked = TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "linkdir"), outside));
+            linked &= TryCreateLink(() => Directory.CreateSymbolicLink(Path.Combine(root, "img", "deep"), outside));
+            linked &= TryCreateLink(() =>
+                File.CreateSymbolicLink(Path.Combine(root, "link.js"), Path.Combine(outside, "secret.js")));
+            if (!linked)
+                return; // Symbolic links can't be created here (for example without the Windows privilege).
+
+            foreach (var path in new[] { "/linkdir/secret.html", "/linkdir/secret.js", "/img/deep/secret.html", "/link.js" })
+            {
+                var decision = Route("GET", path, root: root);
+                Check.True(decision.Kind == RouteKind.NotFound, $"Expected 404 for '{path}', got {decision.Kind}.");
+            }
+
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "linkdir", "secret.html"), root),
+                "Expected a linked directory to be refused.");
+            Check.True(RequestRouter.IsContainedFile(Path.Combine(root, "img", "logo.svg"), root),
+                "Expected a real file to be accepted.");
+            Check.Equal(RouteKind.StaticFile, Route("GET", "/img/logo.svg", root: root).Kind);
+        });
+    }
+
+    [UnitTest]
+    public static void ChecksContainmentBeforeReading()
+    {
+        WithWebRoot(root =>
+        {
+            Check.True(RequestRouter.IsContainedFile(Path.Combine(root, "index.html"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "missing.html"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "img"), root));
+            Check.True(!RequestRouter.IsContainedFile(root, root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(root, "..", "ExpenseSplitter.dll"), root));
+            Check.True(!RequestRouter.IsContainedFile(Path.Combine(Path.GetDirectoryName(root)!, "ExpenseSplitter.dll"), root));
+        });
+    }
+
+    private static bool TryCreateLink(Action create)
+    {
+        try
+        {
+            create();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    [UnitTest]
     public static void ExtractsRawPathWithoutQuery()
     {
         Check.Equal("/api/calculate", RequestRouter.ExtractPath("/api/calculate?a=b"));
@@ -335,10 +394,13 @@ public static class EngineRunnerTests
         if (!File.Exists(engine) || !File.Exists(runtimeConfig))
             return; // The engine is only checked end to end where its runtime configuration was copied.
 
+        // Test change: DotnetHost.Resolve no longer reads DOTNET_HOST_PATH (fixed host, requirements 9.2)
+        // and returns null when the host is unavailable, so the call and the guard below were adjusted.
         var host = DotnetHost.Resolve(
             Environment.ProcessPath,
-            Environment.GetEnvironmentVariable("DOTNET_HOST_PATH"),
             System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+        if (host is null)
+            return;
         var runner = new EngineRunner(host, engine, TimeSpan.FromSeconds(30));
 
         var success = runner.RunAsync(
@@ -361,9 +423,95 @@ public static class DotnetHostTests
     [UnitTest]
     public static void UsesHostThatRunsTheAdapter()
     {
-        Check.Equal("/usr/share/dotnet/dotnet", DotnetHost.Resolve("/usr/share/dotnet/dotnet", null, null));
+        // Test change: Resolve no longer takes the DOTNET_HOST_PATH value (fixed host, requirements 9.2).
+        Check.Equal("/usr/share/dotnet/dotnet", DotnetHost.Resolve("/usr/share/dotnet/dotnet", null));
         Check.Equal(@"C:\Program Files\dotnet\dotnet.exe",
-            DotnetHost.Resolve(@"C:\Program Files\dotnet\dotnet.exe", null, null));
+            DotnetHost.Resolve(@"C:\Program Files\dotnet\dotnet.exe", null));
+    }
+
+    [UnitTest]
+    public static void FailsClosedWhenHostIsUnavailable()
+    {
+        var missingRoot = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N"));
+        var missingRuntime = Path.Combine(missingRoot, "shared", "Microsoft.NETCore.App", "10.0.0");
+        var apphost = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.Web");
+
+        // Never the apphost itself, and never a bare file name resolved through PATH.
+        Check.Equal(null, DotnetHost.Resolve(apphost, missingRuntime));
+        Check.Equal(null, DotnetHost.Resolve(apphost + ".exe", null));
+        Check.Equal(null, DotnetHost.Resolve(null, null));
+        Check.Equal(null, DotnetHost.Resolve(null, ""));
+    }
+
+    [UnitTest]
+    public static void IgnoresEnvironmentSelectedHost()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "fake-host-" + Guid.NewGuid().ToString("N"));
+        var fake = Path.Combine(directory, DotnetHost.HostFileName);
+        var previous = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(fake, "x");
+            Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", fake);
+            var apphost = Path.Combine(AppContext.BaseDirectory, "ExpenseSplitter.Web");
+            Check.True(DotnetHost.Resolve(apphost, null) is null, "Expected DOTNET_HOST_PATH to be ignored.");
+            var runtime = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
+            Check.True(DotnetHost.Resolve(apphost, runtime) != fake, "Expected DOTNET_HOST_PATH to be ignored.");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DOTNET_HOST_PATH", previous);
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    [UnitTest]
+    public static void FindsHostOfTheSharedRuntime()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "dotnet-root-" + Guid.NewGuid().ToString("N"));
+        var runtime = Path.Combine(root, "shared", "Microsoft.NETCore.App", "10.0.1");
+        var host = Path.Combine(root, DotnetHost.HostFileName);
+        try
+        {
+            Directory.CreateDirectory(runtime);
+            Check.Equal(host, DotnetHost.FromRuntimeDirectory(runtime + Path.DirectorySeparatorChar));
+            // The host must exist.
+            Check.Equal(null, DotnetHost.Resolve(Path.Combine(root, "ExpenseSplitter.Web"), runtime));
+            File.WriteAllText(host, "x");
+            Check.Equal(host, DotnetHost.Resolve(Path.Combine(root, "ExpenseSplitter.Web"), runtime));
+
+            // Other layouts are refused.
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory(Path.Combine(root, "shared", "Other.App", "10.0.1")));
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory(Path.Combine(root, "x", "Microsoft.NETCore.App", "10.0.1")));
+            Check.Equal(null, DotnetHost.FromRuntimeDirectory("relative/shared/Microsoft.NETCore.App/10.0.1"));
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    [UnitTest]
+    public static void EngineRunnerWithoutHostStartsNothing()
+    {
+        var runner = new EngineRunner(null, "ExpenseSplitter.dll", TimeSpan.FromSeconds(5));
+        Check.Equal(null, runner.HostPath);
+        var result = runner.RunAsync("{}"u8.ToArray()).GetAwaiter().GetResult();
+        Check.Equal(EngineOutcome.Failure, result.Outcome);
+        Check.Equal(0, result.Body.Length);
     }
 
     [UnitTest]
