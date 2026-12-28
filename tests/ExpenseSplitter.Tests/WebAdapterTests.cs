@@ -237,6 +237,151 @@ public static class RequestRouterTests
         });
     }
 
+    [UnitTest]
+    public static void ReadsRealFilesUnchanged()
+    {
+        WithWebRoot(root =>
+        {
+            foreach (var file in new[] { Path.Combine(root, "index.html"), Path.Combine(root, "img", "logo.svg") })
+            {
+                var content = StaticFileReader.Read(file, root);
+                Check.True(content is not null, $"Expected the content of {file}.");
+                Check.Equal(Convert.ToHexString(File.ReadAllBytes(file)), Convert.ToHexString(content!));
+            }
+
+            File.WriteAllBytes(Path.Combine(root, "empty.js"), []);
+            Check.Equal(0, StaticFileReader.Read(Path.Combine(root, "empty.js"), root)!.Length);
+
+            Check.True(StaticFileReader.Read(Path.Combine(root, "missing.html"), root) is null);
+            Check.True(StaticFileReader.Read(Path.Combine(root, "img"), root) is null);
+            Check.True(StaticFileReader.Read(Path.Combine(root, "..", "ExpenseSplitter.dll"), root) is null);
+        });
+    }
+
+    [UnitTest]
+    public static void RefusesFileReplacedByALinkAfterRouting()
+    {
+        WithWebRoot(root =>
+        {
+            var outside = CreateOutside(root);
+            var decision = Route("GET", "/img/logo.svg", root: root);
+            Check.Equal(RouteKind.StaticFile, decision.Kind);
+
+            File.Delete(decision.FilePath!);
+            CreateLink(() => File.CreateSymbolicLink(decision.FilePath!, Path.Combine(outside, "logo.svg")));
+            Check.True(StaticFileReader.Read(decision.FilePath!, root) is null, "Expected the link to be refused.");
+        });
+    }
+
+    [UnitTest]
+    public static void RefusesDirectoryReplacedByALinkAfterRouting()
+    {
+        WithWebRoot(root =>
+        {
+            var outside = CreateOutside(root);
+            var decision = Route("GET", "/img/logo.svg", root: root);
+            Check.Equal(RouteKind.StaticFile, decision.Kind);
+
+            var directory = Path.Combine(root, "img");
+            var moved = Path.Combine(root, "img-real");
+            Directory.Move(directory, moved);
+            CreateLink(() => Directory.CreateSymbolicLink(directory, outside));
+            Check.True(StaticFileReader.Read(decision.FilePath!, root) is null, "Expected the link to be refused.");
+
+            // Also when the link stays inside the web root.
+            Directory.Delete(directory);
+            CreateLink(() => Directory.CreateSymbolicLink(directory, moved));
+            Check.True(StaticFileReader.Read(decision.FilePath!, root) is null,
+                "Expected the link inside the web root to be refused.");
+        });
+    }
+
+    [UnitTest]
+    public static void RefusesWebRootReplacedByALinkAfterRouting()
+    {
+        WithWebRoot(root =>
+        {
+            var outside = CreateOutside(root);
+            File.WriteAllText(Path.Combine(outside, "index.html"), "secret");
+            var decision = Route("GET", "/", root: root);
+            Check.Equal(RouteKind.StaticFile, decision.Kind);
+
+            Directory.Move(root, root + "-real");
+            CreateLink(() => Directory.CreateSymbolicLink(root, outside));
+            Check.True(StaticFileReader.Read(decision.FilePath!, root) is null, "Expected the link to be refused.");
+        });
+    }
+
+    [UnitTest]
+    public static void NeverReadsThroughALinkWhileADirectoryIsBeingReplaced()
+    {
+        WithWebRoot(root =>
+        {
+            var outside = CreateOutside(root);
+            var directory = Path.Combine(root, "img");
+            var moved = Path.Combine(root, "img-real");
+            var file = Path.Combine(directory, "logo.svg");
+            var expected = Convert.ToHexString(File.ReadAllBytes(file));
+
+            using var stop = new CancellationTokenSource();
+            var reader = Task.Run(() =>
+            {
+                var unexpected = 0;
+                while (!stop.IsCancellationRequested)
+                {
+                    var content = StaticFileReader.Read(file, root);
+                    if (content is not null && Convert.ToHexString(content) != expected)
+                        unexpected++;
+                    Thread.Yield();
+                }
+                return unexpected;
+            });
+            try
+            {
+                for (var i = 0; i < 200; i++)
+                {
+                    Retry(() => Directory.Move(directory, moved));
+                    CreateLink(() => Directory.CreateSymbolicLink(directory, outside));
+                    Thread.Yield();
+                    Retry(() => Directory.Delete(directory));
+                    Retry(() => Directory.Move(moved, directory));
+                }
+            }
+            finally
+            {
+                stop.Cancel();
+                reader.Wait();
+            }
+            Check.Equal(0, reader.Result);
+        });
+    }
+
+    /// <summary>Creates a directory next to the web root whose files must never be served.</summary>
+    private static string CreateOutside(string root)
+    {
+        var outside = Path.Combine(Path.GetDirectoryName(root)!, "outside");
+        Directory.CreateDirectory(outside);
+        File.WriteAllText(Path.Combine(outside, "logo.svg"), "secret");
+        return outside;
+    }
+
+    /// <summary>Windows refuses to move a directory while a file in it is open, so the change is retried.</summary>
+    private static void Retry(Action change)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                change();
+                return;
+            }
+            catch (Exception e) when (attempt < 500 && e is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(1);
+            }
+        }
+    }
+
     private static void CreateLink(Action create)
     {
         try

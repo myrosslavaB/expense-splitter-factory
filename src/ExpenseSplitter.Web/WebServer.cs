@@ -196,15 +196,9 @@ internal sealed class WebServer(int port, string webRoot, EngineRunner engine)
     private async Task ServeFileAsync(
         HttpListenerResponse response, string filePath, string contentType, bool sendBody)
     {
-        byte[] content;
-        try
-        {
-            // Re-check every path component right before reading, so a link created after routing is refused.
-            if (!RequestRouter.IsContainedFile(filePath, webRoot))
-                throw new IOException("The file is not inside the web root.");
-            content = await File.ReadAllBytesAsync(filePath);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        // Refuses links while opening, so a link created after routing is never followed.
+        var content = StaticFileReader.Read(filePath, webRoot);
+        if (content is null)
         {
             await WriteErrorAsync(response, 404, ErrorDocument.NotFound, "The requested resource was not found.",
                 sendBody);

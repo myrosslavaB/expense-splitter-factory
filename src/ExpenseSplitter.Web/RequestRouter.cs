@@ -133,31 +133,21 @@ internal static class RequestRouter
     }
 
     /// <summary>
-    /// Re-checks, immediately before a file is read, that <paramref name="filePath"/> still lies inside
-    /// <paramref name="webRoot"/> through real directories only.
+    /// Tells whether <see cref="StaticFileReader"/> currently accepts <paramref name="filePath"/>. The answer
+    /// can be outdated at once, so it must not be used to decide whether to open the path separately; use
+    /// <see cref="StaticFileReader.Read"/> to get the content.
     /// </summary>
     public static bool IsContainedFile(string filePath, string webRoot)
     {
-        try
-        {
-            var root = NormalizeRoot(webRoot);
-            var full = Path.GetFullPath(filePath);
-            if (!full.StartsWith(root, StringComparison.Ordinal) || full.Length == root.Length)
-                return false;
-            var segments = full[root.Length..].Split(Path.DirectorySeparatorChar);
-            return ResolveContained(webRoot, segments) == full;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
-                                      or NotSupportedException)
-        {
-            return false;
-        }
+        using var file = StaticFileReader.Open(filePath, webRoot);
+        return file is not null;
     }
 
     /// <summary>
     /// Walks from the web root through every path component. The web root and each intermediate component
     /// must be an existing real directory and the last one an existing real file; a symbolic link, junction
-    /// or other reparse point at any of them is refused, so no component can lead outside the web root.
+    /// or other reparse point at any of them is refused. This only selects the response;
+    /// <see cref="StaticFileReader"/> enforces the same rule when the file is opened.
     /// </summary>
     private static string? ResolveContained(string webRoot, string[] segments)
     {
@@ -203,7 +193,8 @@ internal static class RequestRouter
     private static bool IsLink(FileSystemInfo info) =>
         info.LinkTarget is not null || info.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
-    private static string NormalizeRoot(string webRoot)
+    /// <summary>Returns the full path of the web root with a trailing separator.</summary>
+    public static string NormalizeRoot(string webRoot)
     {
         var root = Path.GetFullPath(webRoot);
         if (!root.EndsWith(Path.DirectorySeparatorChar))
