@@ -1,7 +1,7 @@
 # Current State
 
 Date: 2026-12-28
-Stage: v2 slice S1 accepted (candidate `d50defe`). Slices S2 and S3 not started. Waiting for slice approval.
+Stage: v2 slice S1 approved (candidate `d50defe`). Baseline B2 for slice S2 ready; S2 factory run launched. Slice S3 not started.
 
 ## Approvals
 
@@ -9,7 +9,8 @@ Stage: v2 slice S1 accepted (candidate `d50defe`). Slices S2 and S3 not started.
 - Implementation: approved (baseline `4015027`).
 - v1 final delivery: pending.
 - v2 proposal (`openspec/changes/add-flexible-splits-and-settlement`): approved (D3 per-expense rounding, three slices, F1 to F3).
-- v2 S1 implementation on B1: run complete, ACCEPTED. Slice approval pending.
+- v2 S1 implementation on B1: run complete, ACCEPTED. Slice approved; candidate kept as tag `v2-s1-accepted`.
+- v2 S2 baseline B2 (`d503244`): approved to launch automatically when all readiness checks pass.
 
 ## Checks executed during setup
 
@@ -74,3 +75,16 @@ Deferred capabilities are listed in `docs/factory-roadmap.md` and have not been 
 | Unit tests | 31 of 31 passed. All 22 v1 tests kept, no line deleted or changed, 9 added (`unit-test-comparison.json`) |
 | Codex review | APPROVED, 0 findings |
 | Evidence | `evidence/runs/2026-12-28T12-55-52-001Z.json`, `evidence/d50defe46cd73c109e4ef5a3adc41ff430eb9585/` |
+
+## v2 slice S2 baseline B2
+
+| Item | Result |
+|---|---|
+| Baseline | `d5032442aaaadd9e715e00b87f4ed2415f4e39fe` (slice `add-weighted-splitting`), built on the accepted S1 candidate `d50defe` (src/ and tests/ unchanged) |
+| Specification | FR-13, FR-18 and NFR-6 moved to v2. Settlement requirements stay Future. |
+| Acceptance suite | 71 cases expected and present: AC-1 to AC-53 unchanged, AC-54 to AC-71 new. S3 cases pending. |
+| Factory changes | F1 only: self-test pinned to 71 cases |
+| Gates | build, spec:validate (2 of 2), check:trace (24 requirements), factory:test (19 of 19) and factory:preflight (23 of 23) passed |
+| Independent review | Reference oracle agrees 71 of 71. Independent check passes 53 of 53: allocation recomputed from the definition, 1304 reorderings, 128-bit bounds, 5 of 5 planted errors flagged, 11 of 11 mutants failed by S2 cases (`docs/qa/s2-independent-check.json`) |
+| S1 candidate against B2 | REJECTED 55 of 71: all 53 earlier cases pass, 16 weighted cases fail with `INVALID_SCHEMA`, AC-69 and AC-70 pass (schema errors S1 already gives) |
+| Evidence | `evidence/baselines/B2-d503244/readiness.json` |

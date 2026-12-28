@@ -1,0 +1,93 @@
+{
+  "baseline": "d5032442aaaadd9e715e00b87f4ed2415f4e39fe",
+  "slice": "add-weighted-splitting",
+  "parent": "bf5b0c3 (v2-planning merged with the accepted S1 candidate d50defe46cd73c109e4ef5a3adc41ff430eb9585, tag v2-s1-accepted)",
+  "applicationSource": "src/ and tests/ byte-identical to d50defe",
+  "expectedCaseCount": 71,
+  "caseRanges": {
+    "v1Unchanged": "AC-1..AC-35",
+    "slice1Unchanged": "AC-36..AC-53",
+    "slice2": "AC-54..AC-71"
+  },
+  "pendingSlices": {
+    "S3": "AC-72..AC-83 (suite 83), not in B2"
+  },
+  "requirementsActivated": ["FR-13", "FR-18", "NFR-6"],
+  "requirementsStillFuture": ["FR-12", "FR-19", "FR-20", "FR-21"],
+  "node": "v24.21.0",
+  "gates": [
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 4205,
+      "result": "0 warnings, 0 errors"
+    },
+    {
+      "command": "npm run spec:validate",
+      "exitCode": 0,
+      "durationMs": 1606,
+      "result": "2 passed, 0 failed"
+    },
+    {
+      "command": "npm run check:trace",
+      "exitCode": 0,
+      "durationMs": 887,
+      "result": "24 requirements, 0 failures, 1 warning (active OpenSpec change not archived, expected)"
+    },
+    {
+      "command": "npm run factory:test",
+      "exitCode": 0,
+      "durationMs": 32108,
+      "result": "19 of 19 passed (suite self-test pinned to 71 cases)"
+    },
+    {
+      "command": "npm run factory:preflight",
+      "exitCode": 0,
+      "durationMs": 12189,
+      "result": "23 of 23 checks passed",
+      "at": "2026-12-28T13:16:45.963Z",
+      "file": "docs/qa/preflight.json (identical copy: evidence/baselines/B2-d503244/preflight.json)",
+      "note": "Sanitized before commit: the home directory is replaced by %USERPROFILE%. The raw file is kept locally in evidence-raw/."
+    },
+    {
+      "command": "node docs/qa/reference-oracle.mjs acceptance/cases.json docs/qa/acceptance-review-s2.json",
+      "exitCode": 0,
+      "result": "71 of 71 agree, suite sha256 d677bf25c89049fbd9dec274f40051fd615d3b253c990e6d1cad5b2df724b712 (equal to the suite committed in B2)",
+      "note": "The oracle was extended with the S2 rules (weighted schema, weight range order, INVALID_WEIGHT, WEIGHT_OVERFLOW, weights in the allocation). Expected outputs in acceptance/cases.json were transcribed from the approved acceptance-criteria.md, not computed by the oracle."
+    },
+    {
+      "command": "node docs/qa/s2-independent-check.mjs . docs/qa/s2-independent-check.json",
+      "exitCode": 0,
+      "result": "53 of 53 checks passed",
+      "covers": {
+        "rounding": "Each successful S2 case equals a Hamilton (largest remainder, ties by lower ID) allocation recomputed from the definition without the oracle's allocator; remainder below entry count; shares sum to total and balances to zero.",
+        "determinism": "1304 reorderings of participants, expenses and split entries give identical output.",
+        "integerOverflow": "AC-60 and AC-61 have A x w above 2^63 - 1 and below 2^126; floating-point and 64-bit wraparound implementations give different shares. AC-67 weight sum is exactly 2^63.",
+        "invalidWeights": "Mutants allowing weight 0, allowing negative weights, skipping the weight-sum check, skipping the weight range check and checking all memberships before weights are each failed by AC-65/AC-71, AC-66, AC-67, AC-68 and AC-71.",
+        "deterministicAllocation": "Mutants giving remainders to the lowest IDs, breaking ties by higher ID, dropping remaining units and ignoring weights are each failed by at least one S2 case.",
+        "plantedErrors": "5 of 5 deliberately wrong expectations flagged (AC-55, AC-56, AC-61, AC-65, AC-71)."
+      },
+      "observation": "A mutant that checks all weights before any membership is not detected by the approved cases (it would differ only for an input such as weights {1: 1, 3: 0}). The order is specified in docs/requirements.md 6.5 step 7. No case was added, because B2 adds exactly the 18 approved cases."
+    },
+    {
+      "command": "npm run acceptance-test -- --baseline d5032442aaaadd9e715e00b87f4ed2415f4e39fe --candidate d50defe46cd73c109e4ef5a3adc41ff430eb9585 --evidence evidence/baselines/B2-d503244",
+      "exitCode": 1,
+      "durationMs": 30556,
+      "result": "REJECTED 55/71 (expected 71, executed 71)",
+      "earlierCasesFailed": [],
+      "newCasesFailed": ["AC-54", "AC-55", "AC-56", "AC-57", "AC-58", "AC-59", "AC-60", "AC-61", "AC-62", "AC-63", "AC-64", "AC-65", "AC-66", "AC-67", "AC-68", "AC-71"],
+      "newCasesFailedWith": "exit 2, INVALID_SCHEMA (\"split contains an unknown property\"): the S1 candidate has no weighted splitting",
+      "newCasesPassedOnS1": ["AC-69", "AC-70"],
+      "interpretation": "Expected. The S1 candidate passes all 53 earlier cases, fails every new case that needs weighted splitting, and passes the 2 new INVALID_SCHEMA cases because S1 rejects every weighted split as a schema error."
+    }
+  ],
+  "checks": {
+    "integrityViolations": [],
+    "workingTreeClean": true,
+    "earlierCasesByteIdentical": true,
+    "applicationSourceChangedSinceS1": false,
+    "factoryChanges": "factory/factory.test.mjs EXPECTED_CASES 53 -> 71 only (approved F1). Verifier, runner, agents, sandbox, MAX_ATTEMPTS and timeouts unchanged."
+  },
+  "launchCommand": "npm run factory:run -- --baseline d5032442aaaadd9e715e00b87f4ed2415f4e39fe --slice add-weighted-splitting",
+  "launched": false
+}
