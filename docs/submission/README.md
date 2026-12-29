@@ -1,8 +1,8 @@
 # Software Factories assignment: submission guide
 
-> **In the public repository** `expense-splitter-factory`, this guide is on `main` (there is no `submission` branch). The SHAs below are the SHAs recorded at run time. Before running a command, replace each SHA with its published SHA from [docs/publication/sha-map.md](../publication/sha-map.md). The root [README.md](../../README.md) lists the reproduction commands with published SHAs.
+> **In the public repository** `expense-splitter-factory`, this guide is on `main` (there is no `submission` branch). The commands in section 4 use the published SHAs and run as written. The other sections keep the SHAs recorded at run time, because the evidence files and folders are named after them; [docs/publication/sha-map.md](../publication/sha-map.md) maps each one to its published SHA.
 
-**Product:** Expense Splitter `v2.0.0`. It is a .NET 10 console application that splits shared expenses and settles balances, built by a software factory. **Read this on branch `submission`**; the product release is tag `v2.0.0` (commit `46844c8`, release commit `c902339`).
+**Product:** Expense Splitter `v2.0.0`. It is a .NET 10 console application that splits shared expenses and settles balances, built by a software factory. The product release is tag `v2.0.0` (commit `7bcaf8b`, recorded `46844c8`; release commit `699cc83`, recorded `c902339`).
 
 Everything below was produced by the factory in this repository. No application code was written or repaired by hand. Numbers are taken from committed evidence, and the commands in section 4 were re-run on 2026-12-28.
 
@@ -76,7 +76,7 @@ Prerequisites:
 Claude Code and Codex are needed only to start a new factory run, not to check the evidence.
 
 ```sh
-git switch submission
+git switch main
 npm ci
 npm run build                 # 0 warnings, 0 errors
 npm run spec:validate         # OpenSpec, strict
@@ -86,11 +86,11 @@ npm run factory:preflight     # sandbox and agent boundary probes (34 checks)
 node --test dashboard/dashboard.test.mjs
 
 # Known rounding defect is rejected; the correct candidate is accepted by the same verifier and suite
-npm run acceptance-test -- --baseline 4015027 --candidate 39c469e   # REJECTED 29/35, exit 1  (re-run 2026-12-28, 24 s)
-npm run acceptance-test -- --baseline 4015027 --candidate 4e7cce8   # ACCEPTED 35/35, exit 0  (re-run 2026-12-28, 23 s)
+npm run acceptance-test -- --baseline 27309ab --candidate bd2cc6d   # REJECTED 29/35, exit 1  (re-run 2026-12-28, 24 s)
+npm run acceptance-test -- --baseline 27309ab --candidate b4d4cf3   # ACCEPTED 35/35, exit 0  (re-run 2026-12-28, 23 s)
 
 # Delivered product against the final baseline
-npm run acceptance-test -- --baseline fb8c8f8 --candidate v2.0.0    # ACCEPTED 84/84, exit 0  (re-run 2026-12-28, 69 s)
+npm run acceptance-test -- --baseline 2b010fd --candidate v2.0.0    # ACCEPTED 84/84, exit 0  (re-run 2026-12-28, 69 s)
 
 # Try the product
 echo '{"participants":[1,2,3],"expenses":[{"payerId":1,"amount":1000}],"settle":true}' | dotnet run --project src/ExpenseSplitter -c Release
@@ -99,13 +99,24 @@ echo '{"participants":[1,2,3],"expenses":[{"payerId":1,"amount":1000}],"settle":
 node dashboard/serve.mjs
 ```
 
+SHAs in these commands and in the evidence:
+
+| Commit | Recorded SHA (evidence, video) | Published SHA (commands) |
+|---|---|---|
+| Baseline (v1) | `4015027` | `27309ab` |
+| Defective candidate | `39c469e` | `bd2cc6d` |
+| Correct candidate (`v1.0.0`) | `4e7cce8` | `b4d4cf3` |
+| Baseline B3 (v2.0.0 verifier) | `fb8c8f8` | `2b010fd` |
+
+The re-run times in the comments were measured with the recorded SHAs.
+
 Add `--evidence <empty folder>` to `acceptance-test` to keep the new evidence out of the repository. A new factory run (`npm run factory:run -- --baseline <sha> --slice <name>`) needs a clean tree and signed-in agents. It produces new candidates, so its verdict may differ from the recorded one: the agents aren't deterministic. The verifier is deterministic.
 
 ## 5. Known rounding defect rejected, correct candidate accepted (FAC-9, FAC-10)
 
 | | Defective | Correct |
 |---|---|---|
-| Commit | `39c469e55bb269da6596b08263cdd55b3b34844a` (branch `experiment/v1-rounding-defect`) | `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d` (`v1.0.0`) |
+| Commit | `39c469e55bb269da6596b08263cdd55b3b34844a` (published `bd2cc6d`, branch `experiment/v1-rounding-defect`) | `4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d` (published `b4d4cf3`, `v1.0.0`) |
 | Difference | One line in `Splitter.cs`: remainder units are not allocated | — |
 | Verifier and suite | v1 baseline `4015027` (published `27309ab`; not B1), 35 cases | Same |
 | Verdict | **REJECTED 29/35**, exit 1. Failed cases AC-3, AC-4, AC-5, AC-7, AC-10 and AC-11 | **ACCEPTED 35/35**, exit 0 |
