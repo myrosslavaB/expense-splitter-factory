@@ -92,6 +92,23 @@ node --test dashboard/dashboard.test.mjs
 
 The verifier is deterministic. It takes the acceptance suite and its own code from the baseline commit and builds the candidate commit in Docker.
 
+The commands use the published SHAs. The evidence files (such as `attribution.json`) and the demo video show the SHAs recorded at run time. They are the same commits:
+
+| Commit | Recorded SHA (evidence, video) | Published SHA (commands) |
+|---|---|---|
+| Baseline (v1) | `4015027` | `27309ab` |
+| Defective candidate | `39c469e` | `bd2cc6d` |
+| Correct candidate (`v1.0.0`) | `4e7cce8` | `b4d4cf3` |
+
+All other commits: [docs/publication/sha-map.md](docs/publication/sha-map.md).
+
+The two accepted results belong to different releases and have separate evidence:
+
+| Release | Acceptance result | Evidence |
+|---|---|---|
+| `v1.0.0` | 35/35 | [evidence/4e7cce8…/](evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/) |
+| `v2.0.0` | 84/84 | [final verification report](https://github.com/myrosslavaB/expense-splitter-factory/tree/v2.0.0/evidence/release/v2.0.0/final) |
+
 ### Known defect rejected: 29/35
 
 Candidate `bd2cc6d` (recorded `39c469e`, branch `experiment/v1-rounding-defect`) changes one line in `Splitter.cs` so that remainder units are not allocated. The verifier and the 35-case suite come from the **v1 baseline `27309ab`** (recorded `4015027`). That is not B1 (`ea121fe`, recorded `62daac3`), which is the baseline of v2 slice S1.
@@ -102,15 +119,15 @@ npm run acceptance-test -- --baseline 27309ab --candidate bd2cc6d    # REJECTED 
 
 The failed cases are AC-3, AC-4, AC-5, AC-7, AC-10 and AC-11: exactly the cases whose total has a remainder. Evidence: [evidence/experiments/v1-rounding-defect/](evidence/experiments/v1-rounding-defect/).
 
-### Correct candidate accepted: 35/35
+### Correct v1 candidate accepted: 35/35
 
 ```sh
 npm run acceptance-test -- --baseline 27309ab --candidate v1.0.0     # ACCEPTED 35/35, exit 0  (v1.0.0 = b4d4cf3, recorded 4e7cce8)
 ```
 
-Same verifier, same v1 baseline (`27309ab`, recorded `4015027`), same 35 cases.
+Same verifier, same v1 baseline (`27309ab`, recorded `4015027`), same 35 cases. Evidence (v1 only): [evidence/4e7cce8…/](evidence/4e7cce8d199ceee9ce3c9fdc1b06d8284bb64f3d/).
 
-### Final release: 84/84 acceptance, 52/52 unit tests
+### Final release v2.0.0: 84/84 acceptance, 52/52 unit tests
 
 ```sh
 npm run acceptance-test -- --baseline 2b010fd --candidate v2.0.0     # ACCEPTED 84/84, exit 0  (baseline B3, recorded fb8c8f8)
@@ -124,7 +141,7 @@ node --input-type=module -e "import { pathToFileURL } from 'node:url'; import { 
 git worktree remove ../b3-factory
 ```
 
-Recorded evidence: [evidence/release/v2.0.0/](evidence/release/v2.0.0/). To keep new evidence out of the working tree, add `--evidence <empty folder>` to `acceptance-test`.
+Recorded evidence: [final v2.0.0 verification report](https://github.com/myrosslavaB/expense-splitter-factory/tree/v2.0.0/evidence/release/v2.0.0/final), made for the release commit `699cc83` (recorded `c902339`). To keep new evidence out of the working tree, add `--evidence <empty folder>` to `acceptance-test`.
 
 ## 6. Delivery history and stop conditions
 
